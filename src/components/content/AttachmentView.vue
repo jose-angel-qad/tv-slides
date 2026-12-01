@@ -129,7 +129,7 @@ const hasText = computed(() => !!props.text?.trim())
   display: flex;
   min-height: 0;
 }
-/* The container: same card finish as the Chart card. Present in every state. */
+/* The container: the KPI tile finish (gradient surface). Present in every state. */
 .frame {
   flex: 1;
   min-width: 0;
@@ -141,7 +141,7 @@ const hasText = computed(() => !!props.text?.trim())
   padding: var(--rz-spacing-xl);
   border: 1px solid var(--rz-color-border-subtle);
   border-radius: var(--rz-radius-lg);
-  background: var(--rz-color-surface-default);
+  background: var(--rz-gradient-surface-default);
   box-shadow: var(--rz-elevation-card);
 }
 .stage {

@@ -39,7 +39,7 @@ const props = defineProps<{ data: HighlightData }>()
     :inherited-from="props.data.inheritedFrom"
     :loading="props.data.loading"
     empty-title="No file attached"
-    empty-detail="Add an image or PDF to this highlight in TV Setup, or remove it from the slideshow."
+    empty-detail="Add an image or PDF to this highlight in TV Highlights, or remove it."
     loading-title="Loading the highlight"
   />
 </template>

@@ -23,7 +23,7 @@ const props = defineProps<{ data: CompanyUpdateData }>()
     :attachment="props.data.attachment"
     :loading="props.data.loading"
     empty-title="No file attached"
-    empty-detail="Add an image or PDF to this update in TV Setup, or remove it from the slideshow."
+    empty-detail="Add an image or PDF to this company update in TV configuration, or remove it."
     loading-title="Loading the update"
   />
 </template>
