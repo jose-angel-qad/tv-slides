@@ -5,7 +5,7 @@ import * as ContentStories from './Content.stories'
 
 # Content
 
-Components for the Other slides (News, Highlight, Company Update, Welcome). These screens may carry more brand (BRAND-03).
+Components for the Other slides (News, Highlight, Company Update, Welcome). The shared loading state is `LoadingState` (Feedback). These screens may carry more brand (BRAND-03).
 
 ## News item
 
@@ -27,13 +27,14 @@ One attached image or PDF with optional text, as large as possible. Used by High
 - Loading shows a spinner (`progress_activity`) and a sentence. The spinner stops with reduced motion (A11Y-14). No attachment shows the empty state (INFO-20).
 - Props: `attachment` (`{ kind: 'image', src, alt }` or `{ kind: 'pdf', pages, pageAspect }`), `text`, `inheritedFrom`, `loading`, `emptyTitle`, `emptyDetail`, `loadingTitle`.
 
-## Person card
+## Person tile
 
-One new hire on the Welcome slide. Pending approval.
+One new user on the Welcome slide: avatar and name only. Pending approval.
 
-- Photo as a 200 px circle, or a neutral placeholder (`surface/raised` with the person icon) when there is none.
-- Name in the slide title role (Geist Bold 44), role in body strong, start date and introduction in body. All text wraps.
-- Card frame like the tiles: gradient surface, radius 24, `elevation/card`.
-- Props: `name`, `role`, `started`, `intro`, `photo`.
+- Avatar is the user's photo, cropped to a circle, or their initials on `surface/raised` when there is no photo.
+- Sizes: `md` (96 px avatar, name in the card title role, up to two lines) for the grid, `lg` (240 px, slide title role) for 1 to 3 people, `xl` (360 px) for the highlighted person.
+- `current` adds a 3 px `text/primary` ring inside the card: the grid card of the highlighted person.
+- Card frame like the KPI tile: gradient surface, radius 24, `elevation/card`.
+- Props: `name`, `photo`, `size`, `current`.
 
 <Stories />

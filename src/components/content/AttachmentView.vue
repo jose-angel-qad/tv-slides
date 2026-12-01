@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import EmptyState from '../feedback/EmptyState.vue'
+import LoadingState from '../feedback/LoadingState.vue'
 import MaterialIcon from '../icon/MaterialIcon.vue'
 import { useElementSize } from '../../utils/useElementSize'
 
@@ -76,10 +77,7 @@ const hasText = computed(() => !!props.text?.trim())
   <div class="rz-attachment-view">
     <!-- One container for every state: the file and its text always render inside this card. -->
     <section class="frame">
-      <div v-if="props.loading" class="state" role="status">
-        <MaterialIcon class="spinner" name="progress_activity" :size="64" />
-        <p class="loading-title">{{ props.loadingTitle }}</p>
-      </div>
+      <LoadingState v-if="props.loading" :title="props.loadingTitle" />
       <div v-else-if="!props.attachment" class="state">
         <EmptyState icon="image" :title="props.emptyTitle" :detail="props.emptyDetail" />
       </div>
@@ -226,24 +224,5 @@ const hasText = computed(() => !!props.text?.trim())
   align-items: center;
   justify-content: center;
   gap: var(--rz-spacing-sm);
-}
-.spinner {
-  color: var(--rz-color-text-secondary);
-  animation: rz-spin 1s linear infinite;
-}
-.loading-title {
-  margin: 0;
-  font: var(--rz-tv-type-card-title);
-  color: var(--rz-color-text-primary);
-}
-@keyframes rz-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
 }
 </style>

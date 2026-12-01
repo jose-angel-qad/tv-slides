@@ -226,9 +226,14 @@ An image or PDF from the company.
 
 ## Welcome
 Welcome slides for new hires.
+- Definition (product owner, December 1, 2026): shows the users created this week in a location, site or organization. Users are created from Users in Redzone.
+- Header: "Welcome to <location, site or organization> this week!", with Welcome in bold as the slide name.
 - Key question: Who joined us this week?
-- Must show: name and photo of each new hire; short introduction.
-- Handoff scenarios: one new hire; many new hires; no photo.
+- Must show: avatar and name of each new user. Nothing else.
+- 1 to 3 users: centered side by side, none highlighted.
+- 4 or more: a 3 x 3 grid and, on the right, a large gradient card with the highlighted user. The highlight moves to the next user each time the slide comes back in the rotation.
+- More than 9: the bottom row is cut, like a list that scrolls. As the highlight moves on, the grid scrolls so every user is shown and highlighted once.
+- Scenarios: one user, three users, six, nine, more than nine (start and scrolled), no new users, loading.
 
 ## Highlight and Company Inherited Highlight
 Definition (product owner, December 1, 2026). Not in the Knowledge Base.

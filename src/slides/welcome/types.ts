@@ -1,14 +1,15 @@
-export interface NewHire {
+export interface NewUser {
   id: string
   name: string
-  role: string
-  startedAt: Date
-  intro?: string
   photo?: string
 }
 
 export interface WelcomeData {
+  /** The location, site or organization the users were created in. Shown in the header. */
   location: string
-  page?: { index: number; count: number }
-  hires: NewHire[]
+  /** Users created this week, in creation order. */
+  users: NewUser[]
+  /** The highlighted user. It moves to the next one each time the slide comes back in the rotation. */
+  currentIndex?: number
+  loading?: boolean
 }

@@ -1,23 +1,35 @@
-import type { WelcomeData } from './types'
+import type { NewUser, WelcomeData } from './types'
+import amara from '../../assets/mock/avatars/amara-okoye.jpg'
+import kwame from '../../assets/mock/avatars/kwame-mensah.jpg'
+import daniel from '../../assets/mock/avatars/daniel-novak.jpg'
 
-// Placeholder portraits: abstract artwork, not real people. Colors are image content.
-const avatar = (bg: string, fg: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/><circle cx="200" cy="160" r="80" fill="${fg}"/><rect x="80" y="260" width="240" height="180" rx="120" fill="${fg}"/></svg>`)}`
-const at = (d: number) => new Date(2026, 10, d)
+// Users created this week at a fictional site. Three have a photo; the rest show their initials,
+// as in Redzone when a user has not added one.
+const people: NewUser[] = [
+  { id: 'u1', name: 'Amara Okoye', photo: amara },
+  { id: 'u2', name: 'Kwame Mensah', photo: kwame },
+  { id: 'u3', name: 'Daniel Novak', photo: daniel },
+  { id: 'u4', name: 'Sofía Ramírez Ortega' },
+  { id: 'u5', name: 'Priya Natarajan' },
+  { id: 'u6', name: 'Marcus Lee' },
+  { id: 'u7', name: 'Elena Petrova' },
+  { id: 'u8', name: 'Jamal Carter' },
+  { id: 'u9', name: 'Mei Chen' },
+  { id: 'u10', name: 'Luis Fernando Castillo Mendoza' },
+  { id: 'u11', name: 'Hannah Schultz' },
+  { id: 'u12', name: 'Tomás Silva' },
+  { id: 'u13', name: "Grace O'Brien" },
+  { id: 'u14', name: 'Rafael Duarte' },
+]
 
-export const welcomePositive: WelcomeData = {
-  location: 'All areas',
-  hires: [
-    { id: 'h1', name: 'Aisha Rahman', role: 'Maintenance technician, Packaging', startedAt: at(16), intro: 'Ten years on filling lines. Ask me about servo drives and fishing.', photo: avatar('#C8D7F0', '#5A6F96') },
-    { id: 'h2', name: 'Diego Hernández Villalobos', role: 'Line operator, Line 3', startedAt: at(17), intro: 'Moved here from our Monterrey plant. Loves soccer and barbecue.', photo: avatar('#E8D5C0', '#8F6A4A') },
-    { id: 'h3', name: 'Lena Fischer', role: 'Quality technician, Lab', startedAt: at(18), intro: 'Food science graduate. First job on a plant floor.' },
-  ],
-}
+const location = 'Plant 2'
 
-// One new hire.
-export const welcomeOne: WelcomeData = { location: 'All areas', hires: welcomePositive.hires.slice(0, 1) }
-
-// Many new hires: page 1 of 2.
-export const welcomeMany: WelcomeData = { ...welcomePositive, page: { index: 1, count: 2 } }
-
-export const welcomeNegative: WelcomeData = { location: 'All areas', hires: [] }
+export const welcomeOne: WelcomeData = { location, users: people.slice(0, 1) }
+export const welcomeThree: WelcomeData = { location, users: people.slice(0, 3) }
+export const welcomeSix: WelcomeData = { location, users: people.slice(0, 6), currentIndex: 0 }
+export const welcomeNine: WelcomeData = { location, users: people.slice(0, 9), currentIndex: 4 }
+// More than 9: the grid shows the next row cut at the bottom and scrolls as the highlight moves.
+export const welcomeFourteen: WelcomeData = { location, users: people, currentIndex: 1 }
+export const welcomeFourteenLater: WelcomeData = { location, users: people, currentIndex: 10 }
+export const welcomeEmpty: WelcomeData = { location, users: [] }
+export const welcomeLoading: WelcomeData = { location, users: [], loading: true }

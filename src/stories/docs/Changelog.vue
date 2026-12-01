@@ -9,6 +9,7 @@ import DocPage from './DocPage.vue'
       <li>Added the Highlight slide. It covers Highlight and Company inherited highlight, which differ only in the header title and an "Inherited from" line with the <code>network_node</code> icon. Removed the Company inherited highlight proposal and its headline and message hierarchy.</li>
       <li>Added the Attachment view (Content), shared by Highlight and Company update. It replaces the Media frame: one image or PDF at any aspect ratio, PDF pages side by side (at most 3), and text below that shrinks the attachment.</li>
       <li>Company update uses the Highlight layout without text. Removed the page counter and the "file cannot load" story.</li>
+      <li>Welcome redesigned from the product owner's definition: users created this week, header "Welcome to &lt;location&gt; this week!". 1 to 3 people side by side; 4 or more in a 3 x 3 grid with the highlighted person in a large card; more than 9 cut the next row and scroll as the highlight moves. Added the Person tile (replaces the Person card) and the shared Loading state.</li>
       <li>Added the <code>content</code> type role (Inter Regular 32/40) for free text. It reuses the existing sizes; its Figma text style is pending.</li>
     </ul>
 

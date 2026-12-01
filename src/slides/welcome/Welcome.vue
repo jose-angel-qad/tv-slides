@@ -1,88 +1,145 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import PersonCard from '../../components/content/PersonCard.vue'
+import { computed, ref } from 'vue'
+import PersonTile from '../../components/content/PersonTile.vue'
 import EmptyState from '../../components/feedback/EmptyState.vue'
+import LoadingState from '../../components/feedback/LoadingState.vue'
+import { useElementSize } from '../../utils/useElementSize'
 import type { WelcomeData } from './types'
 
-// Design plan (round 2)
+// Design plan (round 2, from the product owner's definition of December 1)
 //
-// Question: who joined us this week? (guide, kept)
-// Answer (hero): the new hires, one card each with photo and name, filling the body (up to three per
-// page). Content container: the people come from the system, so there is no positive or negative state.
+// Welcome shows the users created this week in a location, site or organization (created from
+// Users in Redzone). Header: "Welcome to <location> this week!", with Welcome in bold as the slide
+// type.
 //
-// Must show, mapped:
-// - Name and photo of each new hire: Person card, 240 px photo or a neutral placeholder, name in the
-//   slide title role.
-// - Short introduction: under the role and start date, wraps.
-// - Many new hires: pages of three ("Page 1 of 2" above the cards).
+// Question: who joined us this week?
+// Answer (hero): the new people, avatar and name only.
+// Slide type: content container. No positive or negative state.
 //
-// Not shown:
-// - "Welcome to the team" card title (round 1): it repeats the slide title.
-// - Older red wordmark (current product): the brand stays in the footer.
+// Layout by count:
+// - 1 to 3 users: large cards side by side, centered, none highlighted.
+// - 4 or more: a 3 x 3 grid on the left and, on the right, a large gradient card with the
+//   highlighted user. The highlight moves to the next user each time the slide comes back in the
+//   rotation, and the grid card of that user carries a ring.
+// - More than 9: the grid shows the next row cut at the bottom, like a list that scrolls. As the
+//   highlight moves past the third row, the grid scrolls so the highlighted user is always visible.
+//   Over the rotations every user is highlighted once.
 //
-// Layout options:
-// a) Cards inside one titled card (round 1): a title nobody needs and short cards over a dead zone.
-// b) One hire per slide page: three new hires take three rotations.
-// c) Person cards directly on the sheet, filling the height. Chosen: the people are the content.
+// Not shown: role, start date and introduction (only avatar and name), page counters.
 const props = defineProps<{ data: WelcomeData }>()
 const d = computed(() => props.data)
-const hires = computed(() => d.value.hires.slice(0, 3))
-const started = (date: Date) => `Started ${new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(date)}`
+const count = computed(() => d.value.users.length)
+const featured = computed(() => count.value >= 4)
+
+// Grid geometry. Fixed: 3 columns, 3 full rows. With more than 9 users the rows shrink so that
+// about a third of the next row shows under them (PEEK).
+const COLS = 3
+const ROWS = 3
+const PEEK = 0.35
+const GAP = 24 // spacing md
+const viewport = ref<HTMLElement | null>(null)
+const { height } = useElementSize(viewport)
+const overflow = computed(() => count.value > COLS * ROWS)
+const rowH = computed(() => {
+  const h = height.value
+  return overflow.value ? (h - ROWS * GAP) / (ROWS + PEEK) : (h - (ROWS - 1) * GAP) / ROWS
+})
+const totalRows = computed(() => Math.ceil(count.value / COLS))
+const current = computed(() => (count.value ? (d.value.currentIndex ?? 0) % count.value : 0))
+// Keep the highlighted row inside the three full rows.
+const scrollRows = computed(() => {
+  if (!overflow.value) return 0
+  const row = Math.floor(current.value / COLS)
+  return Math.min(Math.max(0, row - (ROWS - 1)), totalRows.value - ROWS)
+})
+const offset = computed(() => scrollRows.value * (rowH.value + GAP))
+const hasMoreBelow = computed(() => overflow.value && scrollRows.value + ROWS < totalRows.value)
+const highlighted = computed(() => d.value.users[current.value])
 </script>
 
 <template>
   <div class="rz-welcome">
-    <template v-if="hires.length">
-      <p v-if="d.page && d.page.count > 1" class="page">Page {{ d.page.index }} of {{ d.page.count }}</p>
-      <div class="grid" :style="{ '--cols': hires.length }">
-        <PersonCard
-          v-for="h in hires"
-          :key="h.id"
-          :name="h.name"
-          :role="h.role"
-          :started="started(h.startedAt)"
-          :intro="h.intro"
-          :photo="h.photo"
-        />
+    <section v-if="d.loading" class="frame"><LoadingState title="Loading new team members" /></section>
+    <section v-else-if="!count" class="frame">
+      <EmptyState icon="person" title="No new team members this week" :detail="`People added to ${d.location} appear here.`" />
+    </section>
+
+    <!-- 1 to 3: side by side, centered, no highlight. -->
+    <div v-else-if="!featured" class="row">
+      <PersonTile v-for="u in d.users" :key="u.id" class="row-tile" :name="u.name" :photo="u.photo" size="lg" />
+    </div>
+
+    <!-- 4 or more: grid and the highlighted user. -->
+    <div v-else class="split">
+      <div ref="viewport" class="viewport" :class="{ 'more-below': hasMoreBelow }">
+        <div
+          class="grid"
+          :style="{ gridAutoRows: `${rowH}px`, transform: `translateY(${-offset}px)` }"
+        >
+          <PersonTile
+            v-for="(u, i) in d.users"
+            :key="u.id"
+            :name="u.name"
+            :photo="u.photo"
+            size="md"
+            :current="i === current"
+          />
+        </div>
       </div>
-    </template>
-    <section v-else class="empty"><EmptyState icon="person" title="No new hires this week" /></section>
+      <PersonTile v-if="highlighted" class="featured" :name="highlighted.name" :photo="highlighted.photo" size="xl" />
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* One hire takes a centered card two thirds wide; two or three share the width. */
 .rz-welcome {
   position: absolute;
   inset: 0;
   padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-xl);
   display: flex;
-  flex-direction: column;
-  gap: var(--rz-spacing-xs);
-}
-.page {
-  margin: 0;
-  text-align: end;
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
-}
-.grid {
-  flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: var(--rz-spacing-md);
 }
-.grid[style*='--cols: 1'] {
-  grid-template-columns: minmax(0, 0.66fr);
-  justify-content: center;
-}
-.empty {
+.frame {
   flex: 1;
   display: flex;
   border: 1px solid var(--rz-color-border-subtle);
   border-radius: var(--rz-radius-lg);
-  background: var(--rz-color-surface-default);
+  background: var(--rz-gradient-surface-default);
   box-shadow: var(--rz-elevation-card);
+}
+.row {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--rz-spacing-md);
+}
+.row-tile {
+  /* Fixed geometry: 1 to 3 cards keep one size, so one person does not fill the whole TV. */
+  width: 520px;
+  height: 560px;
+}
+.split {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 640px;
+  gap: var(--rz-spacing-md);
+}
+.viewport {
+  min-height: 0;
+  overflow: hidden;
+  /* The cut row at the bottom fades out, so it reads as more to come, not as a broken card. */
+}
+.viewport.more-below {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 96px), transparent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rz-spacing-md);
+}
+.featured {
+  min-height: 0;
 }
 </style>
