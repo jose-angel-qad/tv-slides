@@ -21,6 +21,7 @@ Figma: TV Component library, file `NdSZgV65miScsprBzqt38n`. Figma wins on visual
 - Reuse before creating. Check `src/components/` and the Components docs before adding anything. A new component needs a story, a Docs entry and a Changelog line.
 - Every slide and component works in Light and Dark.
 - Show only what the slide must show. No filler tiles, no sub-headers that repeat the title, location or unit.
+- Sample content is stakeholder ready: real manufacturing photos and realistic plant documents and text (`src/assets/mock/`). No cartoon art or placeholder text.
 
 ## Writing
 

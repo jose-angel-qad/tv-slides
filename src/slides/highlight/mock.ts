@@ -1,19 +1,19 @@
 import type { HighlightData } from './types'
-import { buildingPhoto, landscapePhoto, longText, pdfFile } from '../_shared/attachmentMock'
+import { lotoProcedure, photos, texts } from '../_shared/attachmentMock'
 
-export const highlightImage: HighlightData = { attachment: buildingPhoto, text: 'Santo Domingo' }
+export const highlightImage: HighlightData = { attachment: photos.steelCrew, text: texts.short }
 
-export const highlightImageLongText: HighlightData = { attachment: buildingPhoto, text: longText }
+export const highlightImageLongText: HighlightData = { attachment: photos.welder, text: texts.long }
 
 export const highlightInherited: HighlightData = {
-  attachment: landscapePhoto,
-  text: 'Hello from the lake plant',
-  inheritedFrom: 'Nestle Water',
+  attachment: photos.inspector,
+  text: texts.inherited,
+  inheritedFrom: 'Northfield Foods, North America',
 }
 
-export const highlightPdf: HighlightData = { attachment: pdfFile(5), text: 'Safety bulletin for December. Read it before your next shift.' }
+export const highlightPdf: HighlightData = { attachment: lotoProcedure, text: texts.pdf }
 
-export const highlightPdfLongText: HighlightData = { attachment: pdfFile(5), text: longText }
+export const highlightPdfLongText: HighlightData = { attachment: lotoProcedure, text: texts.long }
 
 export const highlightEmpty: HighlightData = {}
 

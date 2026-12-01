@@ -123,6 +123,16 @@ Bar charts must look like one system. Different widths and gaps are allowed only
 - If a chart needs a different geometry, write the reason in a comment next to the value.
 - Fix existing charts to follow these rules before building slides that use them.
 
+### Sample content (stakeholder ready)
+
+Stories are shown to stakeholders, so the content must look like a real Redzone customer: a modern, world-class manufacturing product, never a toy.
+
+- Photos: real manufacturing photography from `src/assets/mock/` (plant floor, operators with PPE, lines, equipment). No cartoon art, flat shapes, emoji, clip art or generic stock unrelated to manufacturing. If none fits, ask the user for more images in `docs/agent/questions.md` and use the closest real photo meanwhile.
+- Documents: realistic plant documents (SOPs, safety procedures, checklists, quality reports) with real structure: header with document ID and revision, numbered sections, tables, sign-off lines. See `src/assets/mock/pdf/` (lockout/tagout procedure, 5 pages). Create new ones in the same style when a slide needs them.
+- Text and data: plausible plant language and numbers (lines, SKUs, shifts, OEE, cases, changeovers, safety milestones). No lorem ipsum, no "Hello world", no placeholder or joke text.
+- Names: fictional companies, sites and people (for example "Northfield Foods"). Never a real customer.
+- Optimize assets before adding them: JPEG, longest side 1400 px, quality about 72 (`sips -s format jpeg -s formatOptions 72 -Z 1400`), descriptive kebab-case names.
+
 ## Step 5. Craft bar
 
 The slide must look as finished as Run Throughput. Check every point:

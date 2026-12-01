@@ -233,13 +233,14 @@ Welcome slides for new hires.
 ## Highlight and Company Inherited Highlight
 Definition (product owner, December 1, 2026). Not in the Knowledge Base.
 - Both are created in TV Set Up > TV Highlights. A Highlight is assigned to a TV configuration. A Company Inherited Highlight is not assigned: it comes from a parent site or organization, and the location inherits it.
-- The two differ only in the header title ("Highlight" or "Company Inherited Highlight") and one line under the text that says where it was inherited from. In the redesign that line starts with the Material icon `network_node` at 48 px.
+- The two differ only in the header title ("Highlight" or "Company Inherited Highlight") and one line under the text that says where it was inherited from. In the redesign the Material icon `network_node` sits right before the source name.
 - Content: one attachment (an image or a PDF) and text. The text is one string of unlimited length with no hierarchy.
 - Current product: with text and no attachment, the slide shows nothing. With a PDF, the text is not shown and two PDF pages are shown. Images and PDFs of any proportion are fitted to the slide.
 - Key question: What is the company highlighting today?
 
 Redesign rules:
 - Base case: an image and some text.
+- One container card holds the attachment and the text in every state (also in Company Update).
 - Text in one style, centered under the attachment. No headline, no hierarchy.
 - PDF: the pages that fit in one view, side by side (2 or 3), and no more. Space for the text below.
 - Long text: the attachment stays centered horizontally and gets smaller. No scroll (the TV is not interactive). The attachment keeps at least 40% of the body and the text stops at 10 lines with an ellipsis (proposal: see questions.md).

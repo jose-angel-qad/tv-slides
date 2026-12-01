@@ -19,10 +19,11 @@ One alert, chat or high five. Pending approval.
 
 One attached image or PDF with optional text, as large as possible. Used by Highlight, Company inherited highlight and Company update. Pending approval.
 
-- The attachment sits on top, centered, at its own aspect ratio (contain): never cropped or stretched. Images and PDFs can have any proportion. The card finish sits on the file: radius 24, 1 px `border/subtle`, `elevation/card`.
+- Every state renders inside one container card (Chart card finish: `surface/default`, radius 24, 1 px `border/subtle`, `elevation/card`, 40 px padding).
+- The attachment sits on top, centered, at its own aspect ratio (contain): never cropped or stretched. Images and PDFs can have any proportion. Inside the container the file has radius 16; PDF pages add a 1 px `border/subtle` edge.
 - A PDF shows as many pages side by side as fit at full height, at most 3. Pages that do not fit are not shown; nothing scrolls or advances (A11Y-15).
 - Text sits below in one style, the `content` role (Inter Regular 32/40), centered, with no hierarchy, at most about 90 characters per line. Long text makes the attachment smaller, always centered horizontally. The attachment keeps at least 40% of the body, and the text stops at 10 lines with an ellipsis.
-- Inherited content adds one line under the text: the `network_node` icon at 48 px and "Inherited from" plus the source name, in body, `text/secondary`.
+- Inherited content adds one line under the text: "Inherited from" in body (`text/secondary`), then the `network_node` icon (36 px) and the source name in body strong (`text/primary`), so the icon reads as part of the name.
 - Loading shows a spinner (`progress_activity`) and a sentence. The spinner stops with reduced motion (A11Y-14). No attachment shows the empty state (INFO-20).
 - Props: `attachment` (`{ kind: 'image', src, alt }` or `{ kind: 'pdf', pages, pageAspect }`), `text`, `inheritedFrom`, `loading`, `emptyTitle`, `emptyDetail`, `loadingTitle`.
 
