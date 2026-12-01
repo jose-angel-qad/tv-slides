@@ -214,8 +214,9 @@ const hasText = computed(() => !!props.text?.trim())
   color: var(--rz-color-text-primary);
 }
 .inherited-icon {
+  /* Same color as the source name: the icon and the name are one element. */
   flex: none;
-  color: var(--rz-color-text-secondary);
+  color: var(--rz-color-text-primary);
 }
 .state {
   flex: 1;

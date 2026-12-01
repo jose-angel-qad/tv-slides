@@ -3,7 +3,7 @@ import { lotoProcedure, photos, texts } from '../_shared/attachmentMock'
 
 export const highlightImage: HighlightData = { attachment: photos.steelCrew, text: texts.short }
 
-export const highlightImageLongText: HighlightData = { attachment: photos.welder, text: texts.long }
+export const highlightImageLongText: HighlightData = { attachment: photos.steelWorker, text: texts.long }
 
 export const highlightInherited: HighlightData = {
   attachment: photos.inspector,

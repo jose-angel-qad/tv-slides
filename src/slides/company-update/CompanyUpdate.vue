@@ -22,8 +22,8 @@ const props = defineProps<{ data: CompanyUpdateData }>()
   <AttachmentView
     :attachment="props.data.attachment"
     :loading="props.data.loading"
-    empty-title="No company updates right now"
-    empty-detail="New updates from the company appear here."
+    empty-title="No file attached"
+    empty-detail="Add an image or PDF to this update in TV Setup, or remove it from the slideshow."
     loading-title="Loading the update"
   />
 </template>

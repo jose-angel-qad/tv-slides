@@ -177,6 +177,7 @@ Format per entry:
 
 ## Company update
 - Resolved (December 1): one image or PDF, no text, same layout as Highlight. A PDF shows the pages that fit in one view (at most 3).
+- Empty state copy (December 1): "No file attached" / "Add an image or PDF to this update in TV Setup, or remove it from the slideshow." Question: is TV Setup where a Company update gets its file? Confirm the path.
 - Question: should the slide say when a PDF has more pages than fit (for example "2 of 5 pages")?
 - Assumption used: no indicator; only the pages that fit are shown.
 - Where it shows: `src/slides/company-update/`
