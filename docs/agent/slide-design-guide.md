@@ -219,9 +219,10 @@ Recent alerts, chats and high fives.
 ## Company Update
 An image or PDF from the company.
 - Key question: What is the company sharing today?
-- Must show: the image or PDF, as large as possible.
-- Open questions: how are PDFs with several pages shown?
-- Handoff scenarios: portrait image; landscape image; PDF.
+- Definition (product owner, December 1, 2026): one attachment, an image or a PDF, and no text. Same layout and attachment behavior as Highlight.
+- Must show: the image or PDF, as large as possible, at its own aspect ratio (any proportion fits the slide).
+- PDF: the pages that fit in one view, side by side, at most 3. No more pages are shown.
+- Scenarios: image (landscape), image (portrait), PDF attached, empty state, loading. No positive or negative state.
 
 ## Welcome
 Welcome slides for new hires.
@@ -229,8 +230,26 @@ Welcome slides for new hires.
 - Must show: name and photo of each new hire; short introduction.
 - Handoff scenarios: one new hire; many new hires; no photo.
 
-## Company Inherited Highlight
-Not in the Knowledge Base. Only captured with no data.
-- Key question: to be defined.
-- Must show: to be defined.
-- Open questions: what does this slide show?
+## Highlight and Company Inherited Highlight
+Definition (product owner, December 1, 2026). Not in the Knowledge Base.
+- Both are created in TV Set Up > TV Highlights. A Highlight is assigned to a TV configuration. A Company Inherited Highlight is not assigned: it comes from a parent site or organization, and the location inherits it.
+- The two differ only in the header title ("Highlight" or "Company Inherited Highlight") and one line under the text that says where it was inherited from. In the redesign that line starts with the Material icon `network_node` at 48 px.
+- Content: one attachment (an image or a PDF) and text. The text is one string of unlimited length with no hierarchy.
+- Current product: with text and no attachment, the slide shows nothing. With a PDF, the text is not shown and two PDF pages are shown. Images and PDFs of any proportion are fitted to the slide.
+- Key question: What is the company highlighting today?
+
+Redesign rules:
+- Base case: an image and some text.
+- Text in one style, centered under the attachment. No headline, no hierarchy.
+- PDF: the pages that fit in one view, side by side (2 or 3), and no more. Space for the text below.
+- Long text: the attachment stays centered horizontally and gets smaller. No scroll (the TV is not interactive). The attachment keeps at least 40% of the body and the text stops at 10 lines with an ellipsis (proposal: see questions.md).
+
+Scenarios:
+- Image (base)
+- Image with long text
+- Company Inherited Highlight (the source name after the `network_node` icon)
+- PDF attached (text below)
+- PDF attached with long text (the PDF shrinks like the image)
+- Empty state
+- Loading (spinner)
+- Text only is not built: open question.

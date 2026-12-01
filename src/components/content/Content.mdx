@@ -5,7 +5,7 @@ import * as ContentStories from './Content.stories'
 
 # Content
 
-Components for the Other slides (News, Company Update, Welcome). These screens may carry more brand (BRAND-03).
+Components for the Other slides (News, Highlight, Company Update, Welcome). These screens may carry more brand (BRAND-03).
 
 ## News item
 
@@ -15,15 +15,16 @@ One alert, chat or high five. Pending approval.
 - Meta line in body (Inter 28, `text/secondary`): type in words, author, time. Text in Inter SemiBold 32, wraps, never cut or scrolled (A11Y-15).
 - Props: `type` (`alert`, `chat`, `high-five`), `time`, `author`, `text`.
 
-## Media frame
+## Attachment view
 
-An uploaded image or PDF page, as large as possible (Company Update). Pending approval.
+One attached image or PDF with optional text, as large as possible. Used by Highlight, Company inherited highlight and Company update. Pending approval.
 
-- Contain fit: the file keeps its aspect ratio, centered, never cropped or stretched, as large as its container allows.
-- The card finish sits on the file itself: radius 24, 1 px `border/subtle`, `elevation/card`. No padding or caption around it.
-- A multi-page PDF shows "Page 1 of 3" under the file (Inter 28, `text/secondary`); pages advance with the slide (A11Y-15).
-- No file, loading and a file that cannot load each show a plain sentence on a card (INFO-20, INFO-21). Loading is static (A11Y-13).
-- Props: `src`, `alt`, `page`, `loading`.
+- The attachment sits on top, centered, at its own aspect ratio (contain): never cropped or stretched. Images and PDFs can have any proportion. The card finish sits on the file: radius 24, 1 px `border/subtle`, `elevation/card`.
+- A PDF shows as many pages side by side as fit at full height, at most 3. Pages that do not fit are not shown; nothing scrolls or advances (A11Y-15).
+- Text sits below in one style, the `content` role (Inter Regular 32/40), centered, with no hierarchy, at most about 90 characters per line. Long text makes the attachment smaller, always centered horizontally. The attachment keeps at least 40% of the body, and the text stops at 10 lines with an ellipsis.
+- Inherited content adds one line under the text: the `network_node` icon at 48 px and "Inherited from" plus the source name, in body, `text/secondary`.
+- Loading shows a spinner (`progress_activity`) and a sentence. The spinner stops with reduced motion (A11Y-14). No attachment shows the empty state (INFO-20).
+- Props: `attachment` (`{ kind: 'image', src, alt }` or `{ kind: 'pdf', pages, pageAspect }`), `text`, `inheritedFrom`, `loading`, `emptyTitle`, `emptyDetail`, `loadingTitle`.
 
 ## Person card
 

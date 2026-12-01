@@ -176,9 +176,9 @@ Format per entry:
 - Where it shows: `src/slides/news/`
 
 ## Company update
-- Question: how are PDFs with several pages shown?
-- Options: one page per slide rotation with "Page 1 of 3"; all pages in sequence within one dwell time; first page only.
-- Assumption used: one page per rotation with "Page N of M" in the caption. Never scrolled.
+- Resolved (December 1): one image or PDF, no text, same layout as Highlight. A PDF shows the pages that fit in one view (at most 3).
+- Question: should the slide say when a PDF has more pages than fit (for example "2 of 5 pages")?
+- Assumption used: no indicator; only the pages that fit are shown.
 - Where it shows: `src/slides/company-update/`
 
 ## Welcome
@@ -198,16 +198,21 @@ Format per entry:
 - Assumption used: a list, one row per characteristic, with control status (hero), latest value, control limits and Cpk against 1.33. The charts live on X-Bar R.
 - Where it shows: `src/slides/spc-dashboard/`
 
-## Company inherited highlight (proposal)
-- Question: what does this slide show? It was only captured empty and is not in the Knowledge Base.
-- Options: a company-level Company Update inherited by every site; a KPI highlight rolled up from the parent company; a recognition message.
-- Assumption used: a highlight shared by the company with every site (headline, short message, optional image). Proposed key question: "What is the company celebrating or asking of every site today?"
-- Where it shows: `src/slides/company-inherited-highlight/`
+## Highlight and Company inherited highlight
+- Resolved (December 1): defined by the product owner. One slide, `src/slides/highlight/`; the old proposal is removed.
+- Question: build a text only case? Today a highlight with text and no attachment shows nothing.
+- Options: keep showing nothing (or the empty state); show the text alone, centered, at the content role.
+- Assumption used: not built. The slide shows the empty state when there is no attachment.
+- Question: where should long text stop?
+- Proposal: the slide stops at 10 lines (about 900 characters at 90 per line) with an ellipsis, and the attachment keeps at least 40% of the body. In TV Setup, limit the field to 500 characters: about 6 lines on the TV, so the image stays above half the body and the text reads in under 30 seconds at a normal pace. Nothing scrolls.
+- Question: a loading spinner loops, and A11Y-13 says nothing loops. Accept the spinner as an exception for loading?
+- Assumption used: spinner as requested, stopped with reduced motion (A11Y-14). If accepted, A11Y-13 should name the exception.
+- Question: the new `content` type role (Inter Regular 32/40) needs a Figma text style.
+- Where it shows: `src/slides/highlight/`, `src/components/content/AttachmentView.vue`
 
 ## Round 2 proposals and remaining assumptions
 - Maintenance status: PM, WO, CL and OD are spelled out as Preventive due, Work orders, Checklist items and Overdue, with limits 5, 10, 50 and 1. Confirm the meanings and limits.
 - SPC dashboard: one row per characteristic (control status, latest value against the control limits, Cpk). The data has no spec limits or target, so they are not shown. Confirm the data and whether a full chart is wanted for the worst characteristic.
-- Company inherited highlight: assumed to be a company-wide highlight (headline, message, optional image) inherited by every site. Confirm what the slide is.
 - Leaderboard: what earns 4, 2, 1 or 0 points in an hour is not on the slide; the key only lists the values.
 - Scoreboard: ramp up, power hour, huddles and SKUs are left out (four columns). Confirm which columns plants need.
 - Up/Down stream: positive schedule minutes are read as ahead.

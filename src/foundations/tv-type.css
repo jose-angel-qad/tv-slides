@@ -72,4 +72,7 @@
   /* Body (text): context lines, axis labels, legend, footer */
   --rz-tv-type-body: var(--rz-font-weight-regular) var(--rz-tv-font-size-sm) / var(--rz-tv-line-height-2xs) var(--rz-font-family-text);
   --rz-tv-type-body-strong: var(--rz-font-weight-semibold) var(--rz-tv-font-size-sm) / var(--rz-tv-line-height-2xs) var(--rz-font-family-text);
+
+  /* Content (text): free text people write for a slide (Highlight). One style, no hierarchy. */
+  --rz-tv-type-content: var(--rz-font-weight-regular) var(--rz-tv-font-size-md) / var(--rz-tv-line-height-sm) var(--rz-font-family-text);
 }

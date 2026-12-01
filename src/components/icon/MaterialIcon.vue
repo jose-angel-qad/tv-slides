@@ -17,6 +17,9 @@ import person from '@material-symbols/svg-600/outlined/person.svg?raw'
 import image from '@material-symbols/svg-600/outlined/image.svg?raw'
 import inbox from '@material-symbols/svg-600/outlined/inbox.svg?raw'
 import checklist from '@material-symbols/svg-600/outlined/checklist.svg?raw'
+// Attachments (Highlight, Company update): inherited source and loading.
+import networkNode from '@material-symbols/svg-600/outlined/network_node.svg?raw'
+import progressActivity from '@material-symbols/svg-600/outlined/progress_activity.svg?raw'
 // Run state icons (Run status badge): filled, like the status glyphs.
 import playArrowFill from '@material-symbols/svg-600/outlined/play_arrow-fill.svg?raw'
 import resumeFill from '@material-symbols/svg-600/outlined/resume-fill.svg?raw'
@@ -42,6 +45,8 @@ const ICONS = {
   image,
   inbox,
   checklist,
+  network_node: networkNode,
+  progress_activity: progressActivity,
   play_arrow_fill: playArrowFill,
   resume_fill: resumeFill,
   trending_up_fill: trendingUpFill,

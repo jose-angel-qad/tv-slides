@@ -33,4 +33,4 @@ Example images are in `docs/agent/kb-examples/` (local only, not in git). They s
 | Other | Company Update | Attach an image or PDF | `company-update-1.png` |
 | Other | Welcome | Welcome slides for new hires | `welcome-1.png`, `welcome-2.png` |
 
-Not in the Knowledge Base, found in the audit: Maintenance Status, SPC Dashboard, Company Inherited Highlight. Their definitions are pending.
+Not in the Knowledge Base, found in the audit: Maintenance Status and SPC Dashboard (definitions pending), and Highlight and Company Inherited Highlight (defined by the product owner on December 1, 2026: see the Slide Design Guide).
