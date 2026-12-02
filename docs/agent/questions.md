@@ -188,8 +188,9 @@ Format per entry:
 - Where it shows: `src/slides/company-update/`
 
 ## Welcome
-- Question: how many new hires per page, how long do they stay, and is the old red wordmark header needed?
-- Assumption used: 3 per page, shown during their first week. The header is the standard Slide header; the brand stays in the footer.
+- Resolved (December 1): users created this week in a location, site or organization, header "Welcome to <location> this week!". 1 to 3 side by side; 4 or more in a 3 x 3 grid with the highlighted user in a large card; more than 9 cut the next row and scroll as the highlight moves.
+- Question: what does "this week" mean, the calendar week (Monday to Sunday) or the last 7 days? Assumption used: the current calendar week.
+- Question: in which order do users show and get highlighted? Assumption used: creation order, oldest first; the highlight moves to the next user each time the slide comes back.
 - Where it shows: `src/slides/welcome/`
 
 ## Maintenance status (proposal)
