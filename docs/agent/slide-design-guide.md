@@ -217,8 +217,8 @@ Categorized line log messages from the last 24 hours.
 - Row, in order of importance: type (Material icon and word in an aligned column: Alert `warning`, High five `front_hand`, Good catch `sports_handball`, Rally cry `campaign` in the new `status/info` blue), the message (long text and line breaks allowed), and the time at the right edge, subtle. Time only: "2:40 PM" today, "Yesterday, 10:56 PM" within the last 24 hours.
 - Many messages: the last row is cut at the bottom and fades out. Halfway through the slide's time on screen the list scrolls once, so the first cut row sits at the top. One scroll at most, no pages.
 - Ticker: removed in this version (BRAND-01, the footer is brand only). A footer variant with scrolling text could come later.
-- Base case: a normal day with two messages from last night, more than fit (last row cut).
-- Edge cases: after the one scroll, few messages, long messages with line breaks, no news today, loading.
+- Base case: Many messages (last row cut).
+- Edge cases: Many messages, after the scroll; Three messages; Long messages with line breaks; No messages; Loading.
 
 ## Company Update
 An image or PDF from the company.
