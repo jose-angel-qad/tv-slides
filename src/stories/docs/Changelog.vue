@@ -4,6 +4,11 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 2, 2026: Shift throughput review</h2>
+    <ul>
+      <li>Shift throughput: the crew tile no longer uses the <code>quiet</code> prop. A crew on or above target shows the positive status ("On target" or "Above target"), a short crew shows the negative one. The <code>quiet</code> prop stays available in Crew size indicator.</li>
+    </ul>
+
     <h2>December 2, 2026: News (pending approval)</h2>
     <ul>
       <li>News redesigned from the product owner's definition: line log messages from the last 24 hours sent as Alert, High five, Good catch or Rally cry, newest first. Plain messages never show. No pages and no ticker: the last row is cut and fades out, and the list scrolls once halfway through the slide's time.</li>

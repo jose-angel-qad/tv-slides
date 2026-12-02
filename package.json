@@ -8,6 +8,7 @@
     "build": "vite build",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build",
+    "build-storybook:publish": "STORYBOOK_PUBLISH=1 storybook build -o storybook-publish",
     "tokens:check": "node scripts/check-contrast.mjs"
   },
   "dependencies": {

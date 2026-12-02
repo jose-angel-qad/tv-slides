@@ -21,7 +21,7 @@ import type { ShiftThroughputData } from './types'
 // Must show, mapped:
 // - Shift name: hero subtitle with the shift span ("Shift 2 · 2:00 PM to 10:00 PM").
 // - Units produced and gap to plan: hero value and Status band.
-// - Crew size against target: Crew size indicator, quiet (neutral when on target, negative below).
+// - Crew size against target: Crew size indicator (positive when on or above target, negative below).
 // - Units per hour: Hourly bar chart with the target line and the current hour hatched.
 //
 // Not shown:
@@ -60,7 +60,7 @@ const { width, height } = useElementSize(chartEl)
       :band-status="pace.status"
       :band-text="pace.label"
     />
-    <CrewSizeIndicator v-if="d.crewTarget > 0" class="crew" quiet :crew="d.crew" :target="d.crewTarget" />
+    <CrewSizeIndicator v-if="d.crewTarget > 0" class="crew" :crew="d.crew" :target="d.crewTarget" />
     <StatTile v-else class="crew" title="Average crew" subtitle="No crew target" :value="formatRate(d.crew)" unit="people" :show-status="false" />
     <ChartCard class="chart" :title="`${cap(d.unit.plural)} per hour`">
       <template #actions>

@@ -8,3 +8,4 @@ screenshots
 *.log
 references/
 docs/agent/kb-examples/
+storybook-publish
