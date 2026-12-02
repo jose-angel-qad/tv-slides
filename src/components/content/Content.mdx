@@ -12,10 +12,12 @@ Components for the Other slides (News, Highlight, Company Update, Welcome). The 
 One line log message with a category (Alert, High five, Good catch or Rally cry), as a row of the News compact log. Plain messages never reach News. Pending approval.
 
 - Row, in order of importance: type, message, time.
-- Type: a fixed 240 px column with a filled 32 px Material icon and the type in body-strong, both in the type's content color, with no pill. Alert `warning` (`status/negative`), High five `front_hand` and Good catch `sports_handball` (`status/positive`), Rally cry `campaign` (`status/info`). Icon and word, never color alone (A11Y-10).
+- Type: a fixed 260 px column with an icon tile (radius md, `status/*/subtle` background, 1 px `subtle-border` ring, filled Material icon in the content color) and the type in body-strong. Alert `warning` (`status/negative`), High five `front_hand` and Good catch `sports_handball` (`status/positive`), Rally cry `campaign` (`status/info`). Icon and word, never color alone (A11Y-10).
 - Message in the content role; it keeps the author's line breaks and wraps.
-- Time at the right edge in body, `text/secondary`: "2:40 PM" today, "Yesterday, 10:56 PM" within the last 24 hours (`formatNewsTime`).
-- Props: `type` (`alert`, `high-five`, `good-catch`, `rally-cry`), `time`, `text`.
+- Sizes: `md` (compact log, 56 px tile, 32 px icon) and `lg` (1 to 4 messages, 72 px tile, 44 px icon).
+- Time at the right edge in the clock-date role (Geist 28) with tabular figures, `text/secondary`: "2:40 PM" today, "Yesterday, 10:56 PM" within the last 24 hours (`formatNewsTime`).
+- Props: `type` (`alert`, `high-five`, `good-catch`, `rally-cry`), `time`, `text`, `size` (`md`, `lg`).
+- The row surface is the News slide's: each row floats on its own surface (radius md, 8 px apart), and alert rows get a soft negative wash that fades to the right.
 
 ## Attachment view
 
