@@ -233,7 +233,8 @@ Welcome slides for new hires.
 - 1 to 3 users: centered side by side, none highlighted.
 - 4 or more: a 3 x 3 grid and, on the right, a large gradient card with the highlighted user. The highlight moves to the next user each time the slide comes back in the rotation.
 - More than 9: the bottom row is cut, like a list that scrolls. As the highlight moves on, the grid scrolls so every user is shown and highlighted once.
-- Scenarios: one user, three users, six, nine, more than nine (start and scrolled), no new users, loading.
+- Base case: nine new users (full 3 x 3 grid and the highlighted user).
+- Edge cases: one user, three users, six users, more than nine (grid cut at the bottom, and scrolled), no new users, loading.
 
 ## Highlight and Company Inherited Highlight
 Definition (product owner, December 1, 2026). Not in the Knowledge Base.
