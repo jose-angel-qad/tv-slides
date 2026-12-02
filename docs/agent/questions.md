@@ -189,7 +189,7 @@ Format per entry:
 
 ## Welcome
 - Resolved (December 1): users created this week in a location, site or organization, header "Welcome to <location> this week!". 1 to 3 side by side; 4 or more in a 3 x 3 grid with the highlighted user in a large card; more than 9 cut the next row and scroll as the highlight moves.
-- Resolved (December 3): rounded square photos (4:5 portrait in the large card when the photo allows it), a shared highlight tint instead of the ring, an optional job title, and a spotlight container with a "New this week" top bar and the company logo.
+- Resolved (December 3): rounded square photos (always a 4:5 portrait in the large card, the square avatar without a photo), background color from the photo instead of the ring, job title on every card (only the name when it is not filled in Admin), and a container with a "New this week!" top bar and the company logo for every layout.
 - Question: what does "this week" mean, the calendar week (Monday to Sunday) or the last 7 days? Assumption used: the current calendar week.
 - Question: in which order do users show and get highlighted? Assumption used: creation order, oldest first; the highlight moves to the next user each time the slide comes back.
 - Where it shows: `src/slides/welcome/`
@@ -228,8 +228,7 @@ Format per entry:
 
 ## Welcome
 - Question: the six avatar colors (`color/avatar/background-1` to `6`) are new Foundations tokens. Add them as Figma variables in both modes?
-- Question: the ambient background of the side-by-side cards (1 to 3 people) blurs the photo at 80 px with 70% opacity (50% in Light). Confirm the strength on a real TV.
-- Pending (December 3): Figma variables for `color/surface/highlight-subtle` and `color/surface/highlight`; remove `color/border/highlight`.
+- Question: the ambient background of the large and side-by-side cards blurs the photo at 80 px with 70% opacity (45% in Light). Confirm the strength on a real TV.
+- Pending (December 3): remove the `color/border/highlight` Figma variable.
 - Question: where does the company logo come from (company settings, TV configuration) and in which formats? Assumption used: an image for Light and an optional Dark variant; without a Dark variant the Light one shows in both modes.
-- Question: is the job title available in the user profile for every plant? Assumption used: optional, off by default; a user without one keeps an empty two-line slot.
 - Where it shows: `src/components/content/PersonTile.vue`, `src/slides/welcome/`

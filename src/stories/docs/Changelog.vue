@@ -11,11 +11,11 @@ import DocPage from './DocPage.vue'
 
     <h2>December 3, 2026: Welcome review (pending approval)</h2>
     <ul>
-      <li>Person tile: photos are rounded squares instead of circles (a circle reads as a video call), slightly larger in the grid (104 px). The large card shows a 4:5 portrait (352 x 440 px) when the photo is at least as tall as it is wide and 400 px tall, otherwise a rounded square. Center crop, a little above the middle. Added the Person tile story.</li>
-      <li>Highlight: removed the ring on the active grid card. The active card and the large card share one tint, <code>color/surface/highlight-subtle</code> (grid) and <code>color/surface/highlight</code> (large card), added for Dark and Light. Removed <code>color/border/highlight</code>. Other cards keep full opacity.</li>
-      <li>Job title: optional (<code>showJobTitles</code> on the slide, <code>showTitle</code> on the tile, off by default), below the name in <code>text/secondary</code> at 28 px or more, up to two lines, never cut. Cards keep room for two lines, so names line up with or without a title.</li>
-      <li>The large card sits in a spotlight container (surface gradient, border, radius lg) with a top bar: "New this week" and the company logo (Light and Dark variants; without a logo the top bar shows only the label). No padding at the sides or bottom. The large card no longer has an ambient background; 1 to 3 people side by side keep it.</li>
-      <li>New stories: Grid with job titles, Grid without a company logo, Highlighted user with a small photo.</li>
+      <li>Person tile: photos are rounded squares instead of circles (a circle reads as a video call), slightly larger in the grid (104 px). The large card always shows a 4:5 portrait (352 x 440 px) cropped from the photo, or the square avatar without a photo. Center crop, a little above the middle. Added the Person tile story.</li>
+      <li>Highlight: removed the ring on the active grid card. Background color always comes from the photo (or the avatar color without one): the large card has an ambient background and the active grid card a soft wash of the same tint. Other cards keep full opacity. Removed <code>color/border/highlight</code>.</li>
+      <li>Job title: every user shows it below the name in <code>text/secondary</code> at 28 px or more; without one (not filled in Admin) only the name shows. Grid and side-by-side cards cut name and title to one line; the large card shows both in full.</li>
+      <li>Every Welcome layout sits in a container (surface gradient, border, radius lg) with a top bar: "New this week!" in the card title role and <code>text/primary</code>, and the company logo (Light and Dark variants), which fits the label's line so the top bar keeps its height. 4 or more: the large card fills the container at the sides and bottom. 1 to 3: the container wraps the cards.</li>
+      <li>New story: Grid without a company logo.</li>
     </ul>
 
     <h2>December 2, 2026: News (pending approval)</h2>

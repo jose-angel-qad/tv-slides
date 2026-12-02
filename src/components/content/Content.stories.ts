@@ -4,7 +4,7 @@ import NewsItem from './NewsItem.vue'
 import PersonTile from './PersonTile.vue'
 import marcus from '../../assets/mock/avatars/marcus-johnson.jpg'
 import sofia from '../../assets/mock/avatars/sofia-ramirez-ortega.jpg'
-import kevinSmall from '../../assets/mock/avatars/kevin-oconnor-small.jpg'
+import kevin from '../../assets/mock/avatars/kevin-oconnor.jpg'
 
 const meta: Meta = { title: 'Components/Content' }
 export default meta
@@ -23,24 +23,25 @@ export const News: StoryObj = {
   }),
 }
 
-// Person tile: grid cards (md), the highlighted grid card (current, soft tint) and the large card (xl,
-// strong tint): a 4:5 portrait when the photo allows it, a rounded square for a small photo.
+// Person tile: grid cards (md, name and title on one line each; one without a title), the highlighted
+// grid card (current, a soft wash of the photo's tint) and the large card (xl: a 4:5 portrait from the
+// photo with an ambient background, or the square avatar).
 export const Person: StoryObj = {
   name: 'Person tile',
   render: () => ({
     components: { StoryFrame, PersonTile },
-    setup: () => ({ marcus, sofia, kevinSmall }),
+    setup: () => ({ marcus, sofia, kevin }),
     template: `<StoryFrame>
       <div style="display: grid; grid-template-columns: repeat(4, 360px); grid-auto-rows: 248px; gap: 24px">
-        <PersonTile name="Marcus Johnson" :photo="marcus" />
-        <PersonTile name="Sofía Ramírez Ortega" :photo="sofia" current />
-        <PersonTile name="Marcus Johnson" :photo="marcus" title="Line lead, packaging" show-title />
-        <PersonTile name="Christopher Montgomery-Whitfield" title="Continuous improvement manager" show-title />
+        <PersonTile name="Marcus Johnson" :photo="marcus" title="Line lead, packaging" />
+        <PersonTile name="Sofía Ramírez Ortega" :photo="sofia" title="Quality technician" current />
+        <PersonTile name="Kevin O’Connor" :photo="kevin" />
+        <PersonTile name="Christopher Montgomery-Whitfield" title="Continuous improvement manager" />
       </div>
       <div style="display: flex; gap: 24px; height: 680px">
-        <PersonTile style="width: 560px" name="Sofía Ramírez Ortega" :photo="sofia" title="Quality technician" show-title size="xl" />
-        <PersonTile style="width: 560px" name="Kevin O’Connor" :photo="kevinSmall" size="xl" />
-        <PersonTile style="width: 560px" name="Daniela Morales" :color-index="6" title="Machine operator" show-title size="xl" />
+        <PersonTile style="width: 560px" name="Sofía Ramírez Ortega" :photo="sofia" title="Quality technician" size="xl" />
+        <PersonTile style="width: 560px" name="Christopher Montgomery-Whitfield" title="Continuous improvement manager" size="xl" />
+        <PersonTile style="width: 560px" name="Daniela Morales" :color-index="6" title="Machine operator" size="xl" />
       </div>
     </StoryFrame>`,
   }),

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-// Inventory: "Welcome info bar" (Content). One new user on the Welcome slide: photo, name and an
-// optional job title.
+// Inventory: "Welcome info bar" (Content). One new user on the Welcome slide: photo, name and job
+// title.
 //
 // Photo: a rounded square, not a circle (a circle reads as a video call). Without a photo, two
 // initials on one of the six avatar colors (color/avatar/background-1 to 6), picked from the name so
@@ -10,18 +10,18 @@ import { computed, ref } from 'vue'
 // where the face sits in a portrait.
 //
 // Sizes (fixed geometry, photo size):
-//   md 104 px square: a card in the Welcome grid. Name in the card title role, one line, ellipsis.
-//   lg 320 px square: one of 1 to 3 people side by side, with an ambient background taken from the
-//     photo. Slide title role, one line, ellipsis.
-//   xl 352 px wide: the highlighted person. Portrait 4:5 (352 x 440) when the photo allows it: it is
-//     at least as tall as it is wide and at least PORTRAIT_MIN_HEIGHT pixels tall. Otherwise, and
-//     without a photo, a 352 px rounded square. Slide title role, wraps (never cut).
-// Highlight: the highlighted person's grid card (`current`) and the xl card share one tint,
-// color/surface/highlight-subtle in the grid and color/surface/highlight in the large card. No ring,
+//   md 104 px square: a card in the Welcome grid. Card title role for the name.
+//   lg 320 px square: one of 1 to 3 people side by side. Slide title role for the name.
+//   xl the highlighted person: a 4:5 portrait (352 x 440) cropped from any photo, or a 352 px rounded
+//     square with the initials when there is no photo. Slide title role for the name.
+// Text: md and lg show the name and the job title on one line each, with an ellipsis. xl shows both
+// in full (they wrap). Without a job title (not filled in Admin) the tile shows only the name.
+// Job title: text/secondary in a regular weight, subtle through weight and color, 28 px or more
+// (body in md, slide location in lg and xl).
+// Background color always comes from the photo: its dominant color (or the avatar color when the
+// user has no photo). lg and xl take an ambient background (the blurred photo, the tint and a surface
+// scrim); the highlighted person's grid card (`current`) takes a soft wash of the same tint. No ring,
 // and the other cards keep full opacity.
-// Job title (`showTitle`, off by default): below the name, in text/secondary and a regular weight,
-// at 28 px or more (body in md, slide location in lg and xl). Up to two lines, never cut. The tile
-// always keeps room for two lines when titles are on, so names line up with or without a title.
 // `colorIndex` (1 to 6) sets the avatar color when the data assigns one.
 // Initials use display roles at a size that reads in the square (slide title in md, secondary KPI
 // value in lg and xl): they are a picture of the name, not a value.
@@ -33,18 +33,13 @@ const props = withDefaults(
     current?: boolean
     colorIndex?: number
     title?: string
-    showTitle?: boolean
   }>(),
   {
     size: 'md',
-    showTitle: false,
   },
 )
-// Below this height (source pixels) a portrait crop would look soft on a 1080p TV: square instead.
-const PORTRAIT_MIN_HEIGHT = 400
 const failed = ref(false)
 const hasPhoto = computed(() => !!props.photo && !failed.value)
-const portrait = ref(false)
 const initials = computed(() =>
   props.name
     .split(/[\s-]+/)
@@ -60,13 +55,6 @@ const colorVar = computed(() => {
   for (const ch of props.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return `var(--rz-color-avatar-background-${(h % 6) + 1})`
 })
-
-function onLoad(e: Event) {
-  const img = e.target as HTMLImageElement
-  portrait.value =
-    props.size === 'xl' && img.naturalHeight >= PORTRAIT_MIN_HEIGHT && img.naturalWidth <= img.naturalHeight
-  if (props.size === 'lg') readDominant(e)
-}
 
 // Dominant color of the photo: the most common hue among colorful pixels, weighted by saturation.
 const dominant = ref<string | null>(null)
@@ -122,26 +110,30 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
 </script>
 
 <template>
-  <article class="rz-person-tile" :class="[`size-${props.size}`, { current: props.current, 'with-title': props.showTitle }]">
-    <div v-if="props.size === 'lg'" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
-      <div class="ambient-tint" :style="{ '--tint': tint }" />
+  <article
+    class="rz-person-tile"
+    :class="[`size-${props.size}`, { current: props.current }]"
+    :style="{ '--tint': tint }"
+  >
+    <div v-if="props.size !== 'md'" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
+      <div class="ambient-tint" />
       <img v-if="hasPhoto" class="ambient-photo" :src="props.photo" alt="" />
       <!-- Without a photo (Light): a blurred mesh of the avatar color stands in for the blurred photo. -->
-      <div v-else class="ambient-photo ambient-mesh" :style="{ '--tint': tint }" />
+      <div v-else class="ambient-photo ambient-mesh" />
     </div>
     <img
       v-if="hasPhoto"
       class="avatar"
-      :class="{ portrait }"
+      :class="{ portrait: props.size === 'xl' }"
       :src="props.photo"
       :alt="props.name"
-      @load="onLoad"
+      @load="readDominant"
       @error="failed = true"
     />
     <div v-else class="avatar initials" :style="{ background: colorVar }" aria-hidden="true">{{ initials }}</div>
     <div class="text">
       <h2 class="name">{{ props.name }}</h2>
-      <p v-if="props.showTitle" class="title">{{ props.title }}</p>
+      <p v-if="props.title" class="title">{{ props.title }}</p>
     </div>
   </article>
 </template>
@@ -165,9 +157,16 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   background: var(--rz-gradient-surface-default);
   box-shadow: var(--rz-elevation-card);
 }
-/* The highlighted person's grid card: the soft step of the highlight tint, no ring. */
+/* The highlighted person's grid card: a soft wash of the photo's tint over the card, no ring.
+   Light values in the unscoped block below. */
 .rz-person-tile.current {
-  background: var(--rz-color-surface-highlight-subtle);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tint) 34%, transparent) 0%,
+      color-mix(in srgb, var(--tint) 14%, transparent) 100%
+    ),
+    var(--rz-gradient-surface-default);
 }
 .avatar {
   position: relative;
@@ -201,20 +200,19 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Job title: subtle through weight and color. Two lines at most, never cut: the tile keeps room for
-   two lines, so a card with a one-line title or none lines up with the others. */
+/* Job title: subtle through weight and color. Grid and side-by-side cards: one line, ellipsis. */
 .title {
   margin: 0;
   max-width: 100%;
   font: var(--rz-tv-type-body);
-  min-height: calc(2 * var(--rz-tv-line-height-2xs));
   color: var(--rz-color-text-secondary);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .size-md {
-  /* Fits photo, name and a two-line title in a grid row of 248 px. */
+  /* Fits photo, name and title in a grid row of about 226 px (more than 9 users). */
   gap: var(--rz-spacing-2xs);
   padding: var(--rz-spacing-xs) var(--rz-spacing-md);
 }
@@ -254,22 +252,23 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
 .size-lg .title,
 .size-xl .title {
   font: var(--rz-tv-type-slide-location);
-  min-height: calc(2 * var(--rz-tv-line-height-md));
 }
-/* The highlighted person: the strong step of the highlight tint. It sits flush in the Welcome
-   spotlight container, so no border or shadow of its own. */
+/* The highlighted person sits flush in the Welcome spotlight container: no border or shadow. */
 .size-xl {
   border: 0;
   box-shadow: none;
-  background: var(--rz-color-surface-highlight);
 }
-/* The highlighted card shows the whole name. */
-.size-xl .name {
+/* The highlighted card shows the whole name and job title. */
+.size-xl .name,
+.size-xl .title {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.size-xl .title {
+  text-wrap: balance;
+}
 
-/* Ambient background (lg). Dark values here; Light values in the unscoped block below. */
+/* Ambient background (lg and xl). Dark values here; Light values in the unscoped block below. */
 .ambient {
   position: absolute;
   inset: 0;
@@ -318,6 +317,15 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
    Same structure as Dark, across the whole card: the blurred photo (or a blurred mesh of the avatar
    color), a light tint of the dominant color and a surface scrim. Cards with and without a photo use
    the same layers and opacities, so they look alike. */
+[data-theme='light'] .rz-person-tile.current {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tint) 18%, transparent) 0%,
+      color-mix(in srgb, var(--tint) 6%, transparent) 100%
+    ),
+    var(--rz-gradient-surface-default);
+}
 [data-theme='light'] .rz-person-tile .ambient-tint {
   opacity: 0.08;
 }

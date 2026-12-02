@@ -11,8 +11,6 @@ const ROLES: Record<string, string> = {
   'color.gradient.surface.start': 'Tile gradient, top',
   'color.gradient.surface.end': 'Tile gradient, bottom',
   'color.border.subtle': '1 px card and sheet border',
-  'color.surface.highlight-subtle': 'Highlighted person, soft: the active card in the Welcome grid',
-  'color.surface.highlight': 'Highlighted person, strong: the large Welcome card. Same tint as highlight-subtle',
   'color.text.primary': 'Values, titles, slide header',
   'color.text.secondary': 'Context, units, axis, legend, positive status text',
   'color.data.neutral': 'On-target bars and in-progress hatching',

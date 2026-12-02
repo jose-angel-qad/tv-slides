@@ -17,25 +17,25 @@ import type { WelcomeData } from './types'
 // Slide type: content container. No positive or negative state.
 //
 // Layout by count:
-// - 1 to 3 users: large cards side by side, centered, none highlighted. They keep the vertical
-//   proportion and the ambient background of the highlighted card.
-// - 4 or more: a 3 x 3 grid on the left and, on the right, a large gradient card with the
-//   highlighted user. The highlight moves to the next user each time the slide comes back in the
-//   rotation. That user's grid card and the large card share one tint (color/surface/highlight-subtle
-//   in the grid, color/surface/highlight in the large card): no ring, and the other cards keep full
-//   opacity.
-// - The large card sits in a spotlight container (surface gradient, border, radius lg) with a top bar:
-//   "New this week" at the left and the company logo, Light or Dark variant, at the right. No
-//   padding at the sides or the bottom, so the card fills the container. Without a logo the top bar
-//   shows only the label.
+// - Every layout sits in a spotlight container (surface gradient, border, radius lg) with a top bar:
+//   "New this week!" at the left (card title role, text/primary) and the company logo, Light or Dark
+//   variant, at the right. The logo fits the label's line, so the top bar keeps its height with or
+//   without a logo.
+// - 1 to 3 users: the container wraps large cards side by side, centered, none highlighted. Each card
+//   has an ambient background from the photo.
+// - 4 or more: a 3 x 3 grid on the left and, on the right, the container with the highlighted user's
+//   large card, flush at the sides and the bottom. The highlight moves to the next user each time
+//   the slide comes back in the rotation. That user's grid card takes a soft wash of the same photo
+//   tint as the large card: no ring, and the other cards keep full opacity.
 // - More than 9: the grid shows the next row cut at the bottom, like a list that scrolls. As the
 //   highlight moves past the third row, the grid scrolls so the highlighted user is always visible.
 //   Over the rotations every user is highlighted once.
 //
-// Photos are rounded squares (a circle reads as a video call); the large card shows a 4:5 portrait
-// when the photo allows it (Person tile).
-// Names: one line with an ellipsis in the grid and the side-by-side cards; the large card shows the
-// whole name. Job titles (`showJobTitles`, off by default) go below the name, up to two lines.
+// Photos are rounded squares (a circle reads as a video call); the large card always shows a 4:5
+// portrait cropped from the photo, or the square avatar when there is no photo (Person tile).
+// Background color always comes from the photo, or from the avatar color without one.
+// Text: every user shows the job title below the name, unless it is not filled in Admin. Grid and
+// side-by-side cards cut name and title to one line; the large card shows both in full.
 //
 // Not shown: start date and introduction, page counters.
 const props = defineProps<{ data: WelcomeData }>()
@@ -49,16 +49,12 @@ const COLS = 3
 const ROWS = 3
 const PEEK = 0.35
 const GAP = 24 // spacing md
-// With job titles a card needs 248 px (photo, name, two title lines). Rows never get shorter, so with
-// more than 9 users less of the next row shows.
-const MIN_ROW_WITH_TITLES = 248
 const viewport = ref<HTMLElement | null>(null)
 const { height } = useElementSize(viewport)
 const overflow = computed(() => count.value > COLS * ROWS)
 const rowH = computed(() => {
   const h = height.value
-  const row = overflow.value ? (h - ROWS * GAP) / (ROWS + PEEK) : (h - (ROWS - 1) * GAP) / ROWS
-  return d.value.showJobTitles ? Math.max(row, MIN_ROW_WITH_TITLES) : row
+  return overflow.value ? (h - ROWS * GAP) / (ROWS + PEEK) : (h - (ROWS - 1) * GAP) / ROWS
 })
 const totalRows = computed(() => Math.ceil(count.value / COLS))
 const current = computed(() => (count.value ? (d.value.currentIndex ?? 0) % count.value : 0))
@@ -80,20 +76,28 @@ const highlighted = computed(() => d.value.users[current.value])
       <EmptyState icon="person" title="No new team members this week" :detail="`People added to ${d.location} appear here.`" />
     </section>
 
-    <!-- 1 to 3: side by side, centered, no highlight. -->
-    <div v-else-if="!featured" class="row">
-      <PersonTile
-        v-for="u in d.users"
-        :key="u.id"
-        class="row-tile"
-        :name="u.name"
-        :photo="u.photo"
-        :color-index="u.avatarColor"
-        :title="u.jobTitle"
-        :show-title="d.showJobTitles"
-        size="lg"
-      />
-    </div>
+    <!-- 1 to 3: side by side, centered, no highlight, inside the container. -->
+    <section v-else-if="!featured" class="spotlight wrap">
+      <header class="topbar">
+        <p class="label">New this week!</p>
+        <template v-if="d.companyLogo">
+          <img class="logo logo-light" :src="d.companyLogo.light" :alt="d.companyLogo.name" />
+          <img class="logo logo-dark" :src="d.companyLogo.dark ?? d.companyLogo.light" :alt="d.companyLogo.name" />
+        </template>
+      </header>
+      <div class="row">
+        <PersonTile
+          v-for="u in d.users"
+          :key="u.id"
+          class="row-tile"
+          :name="u.name"
+          :photo="u.photo"
+          :color-index="u.avatarColor"
+          :title="u.jobTitle"
+          size="lg"
+        />
+      </div>
+    </section>
 
     <!-- 4 or more: grid and the highlighted user. -->
     <div v-else class="split">
@@ -109,15 +113,14 @@ const highlighted = computed(() => d.value.users[current.value])
             :photo="u.photo"
             :color-index="u.avatarColor"
             :title="u.jobTitle"
-            :show-title="d.showJobTitles"
-            size="md"
+                size="md"
             :current="i === current"
           />
         </div>
       </div>
       <section v-if="highlighted" class="spotlight">
         <header class="topbar">
-          <p class="label">New this week</p>
+          <p class="label">New this week!</p>
           <template v-if="d.companyLogo">
             <img class="logo logo-light" :src="d.companyLogo.light" :alt="d.companyLogo.name" />
             <img class="logo logo-dark" :src="d.companyLogo.dark ?? d.companyLogo.light" :alt="d.companyLogo.name" />
@@ -130,8 +133,7 @@ const highlighted = computed(() => d.value.users[current.value])
           :photo="highlighted.photo"
           :color-index="highlighted.avatarColor"
           :title="highlighted.jobTitle"
-          :show-title="d.showJobTitles"
-          size="xl"
+            size="xl"
         />
       </section>
     </div>
@@ -154,18 +156,21 @@ const highlighted = computed(() => d.value.users[current.value])
   background: var(--rz-gradient-surface-default);
   box-shadow: var(--rz-elevation-card);
 }
+/* 1 to 3: the container hugs the cards and sits centered. */
+.spotlight.wrap {
+  margin: 0 auto;
+}
 .row {
   flex: 1;
+  min-height: 0;
   display: flex;
-  justify-content: center;
-  align-items: center;
   gap: var(--rz-spacing-md);
+  padding: 0 var(--rz-spacing-md) var(--rz-spacing-md);
 }
 .row-tile {
-  /* Fixed geometry: 1 to 3 cards keep one size and the vertical proportion of the highlighted card
-     (640 x 828), so one person does not fill the whole TV. */
+  /* Fixed geometry: 1 to 3 cards keep one width, so one person does not fill the whole TV. They
+     take the container's height. */
   width: 560px;
-  aspect-ratio: 640 / 828;
 }
 .split {
   flex: 1;
@@ -208,12 +213,14 @@ const highlighted = computed(() => d.value.users[current.value])
 }
 .label {
   margin: 0;
-  font: var(--rz-tv-type-body-strong);
-  color: var(--rz-color-text-secondary);
+  font: var(--rz-tv-type-card-title);
+  letter-spacing: var(--rz-tv-tracking-card-title);
+  color: var(--rz-color-text-primary);
 }
 .logo {
   display: block;
-  /* Fixed geometry: a small logo, 40 px tall, at most 240 px wide. */
+  /* Fixed geometry: 40 px tall, the label's line height, so the logo fits the top bar without
+     changing its height. At most 240 px wide. */
   height: 40px;
   max-width: 240px;
   object-fit: contain;
