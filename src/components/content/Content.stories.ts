@@ -5,15 +5,16 @@ import NewsItem from './NewsItem.vue'
 const meta: Meta = { title: 'Components/Content' }
 export default meta
 
-// News item: type icon, type in words with author and time, then the text, which wraps.
+// News item: type badge (icon and word), date and time, then the message, which keeps its line breaks.
 export const News: StoryObj = {
   name: 'News item',
   render: () => ({
     components: { StoryFrame, NewsItem },
     template: `<StoryFrame :width="1400">
-      <NewsItem type="alert" author="Quality" time="7:40 PM" text="Hold on lot 4471-B until the seal integrity check is complete. Do not ship pallets from Line 3 until Quality releases them on the hold board." />
-      <NewsItem type="chat" author="Sam Patel" time="6:55 PM" text="Forklift training moved to Thursday at 2:00 PM in the break room." />
-      <NewsItem type="high-five" author="Plant manager" time="5:30 PM" text="30 days without a recordable injury. Thank you, everyone." />
+      <NewsItem type="alert" date="Nov 18" time="2:40 PM" text="Metal detector on Line 3 rejected 4 packs in a row. Line 3 is on hold until Quality checks the last 30 minutes of product." />
+      <NewsItem type="high-five" date="Nov 18" time="2:05 PM" text="Great changeover on Line 3 today: done in 18 minutes, 7 under target." />
+      <NewsItem type="good-catch" date="Nov 18" time="1:20 PM" :text="'Emily spotted a loose guard on the case packer before startup.\\nMaintenance fixed it in 10 minutes.'" />
+      <NewsItem type="rally-cry" date="Nov 18" time="12:30 PM" text="Let’s close the week at 95% OEE. Every minute of uptime counts!" />
     </StoryFrame>`,
   }),
 }

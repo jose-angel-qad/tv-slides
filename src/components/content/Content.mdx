@@ -9,11 +9,12 @@ Components for the Other slides (News, Highlight, Company Update, Welcome). The 
 
 ## News item
 
-One alert, chat or high five. Pending approval.
+One line log message with a category: Alert, High five, Good catch or Rally cry. Plain messages never reach News. Pending approval.
 
-- 72 px tile on `surface/raised` with the type icon: alerts use the warning status icon, chats and high fives outlined content icons in `text/secondary`.
-- Meta line in body (Inter 28, `text/secondary`): type in words, author, time. Text in Inter SemiBold 32, wraps, never cut or scrolled (A11Y-15).
-- Props: `type` (`alert`, `chat`, `high-five`), `time`, `author`, `text`.
+- Meta line: the type badge, then the date and time in body (Inter 28, `text/secondary`).
+- Type badge: the Run status badge pill (`status/*/subtle` background and border, filled 32 px Material icon, the type in body-strong). Alert `warning` on negative, High five `front_hand` and Good catch `sports_handball` on positive, Rally cry `campaign` on neutral. Icon and word, never color alone (A11Y-10).
+- Message in the content role, keeps the author's line breaks and wraps.
+- Props: `type` (`alert`, `high-five`, `good-catch`, `rally-cry`), `date`, `time`, `text`.
 
 ## Attachment view
 

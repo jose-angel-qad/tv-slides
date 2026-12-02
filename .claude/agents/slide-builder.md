@@ -54,7 +54,7 @@ Build the scenarios that fit the slide type. Do not create states that cannot ha
 | Data with a target | Hourly OEE, Hourly Counts, Units/Man Hour, Throughput, Run Speed, Discrete, Cycles, Fast Cycles, Operations, X-Bar R, Shift and Run dashboards, Up/Down Stream, Scoreboard, Maintenance Status, SPC Dashboard | `Positive` (on target) and `Negative` (below target) |
 | Data without a target | Pareto, Line Balance, Counts (if no target rate), Leaderboard | `Default` and one extreme case from the guide's scenarios (for example a clear bottleneck, a tie) |
 | Content container | Highlight and Company Inherited Highlight, Company Update, Welcome | The content is attached in TV Setup or inherited from a parent site. No positive or negative state. Highlight and Company Update use the shared Attachment view (`src/components/content/AttachmentView.vue`); follow their definitions in the Slide Design Guide and build exactly the scenarios listed there. Welcome follows its definition in the Slide Design Guide (avatar and name only, grid with a highlighted person). |
-| Feed | News | `Few items`, `Many items` (paginated), `Long text`, `No news` |
+| Feed | News | Today's line log messages with a category (Alert, High five, Good catch, Rally cry). Follow its definition in the Slide Design Guide: base case a normal day (last card cut), one scroll at most, no pages, no ticker; build the edge cases listed there. |
 
 Add the guide's handoff scenarios when time allows. Mock data is realistic: real-looking names, formatted numbers, one long name.
 

@@ -17,6 +17,10 @@ import person from '@material-symbols/svg-600/outlined/person.svg?raw'
 import image from '@material-symbols/svg-600/outlined/image.svg?raw'
 import inbox from '@material-symbols/svg-600/outlined/inbox.svg?raw'
 import checklist from '@material-symbols/svg-600/outlined/checklist.svg?raw'
+// News types (line log categories): filled, like the badge icons.
+import frontHandFill from '@material-symbols/svg-600/outlined/front_hand-fill.svg?raw'
+import sportsHandballFill from '@material-symbols/svg-600/outlined/sports_handball-fill.svg?raw'
+import campaignFill from '@material-symbols/svg-600/outlined/campaign-fill.svg?raw'
 // Attachments (Highlight, Company update): inherited source and loading.
 import networkNode from '@material-symbols/svg-600/outlined/network_node.svg?raw'
 import progressActivity from '@material-symbols/svg-600/outlined/progress_activity.svg?raw'
@@ -45,6 +49,9 @@ const ICONS = {
   image,
   inbox,
   checklist,
+  front_hand_fill: frontHandFill,
+  sports_handball_fill: sportsHandballFill,
+  campaign_fill: campaignFill,
   network_node: networkNode,
   progress_activity: progressActivity,
   play_arrow_fill: playArrowFill,

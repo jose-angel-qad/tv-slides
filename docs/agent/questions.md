@@ -171,8 +171,9 @@ Format per entry:
 - Where it shows: `src/slides/leaderboard/`
 
 ## News
-- Question: which item types exist, how long do items stay, and how many per page?
-- Assumption used: alert (warning icon), chat and high five (outlined icons); items from the last 24 hours; 4 per page, newest first, pages instead of a ticker.
+- Resolved (December 2): only line log messages sent as Alert, High five, Good catch or Rally cry; plain messages never show. Each item shows the type (icon and word), date and time, and the message with its line breaks. No ticker in this version. No pages: the last card is cut and the list scrolls once halfway through the slide's time.
+- Question: are the items today's or the current shift's? Assumption used: today's, newest first (what the product owner sees in testing).
+- Question: should Rally cry get its own color? There is no blue status token, so it uses neutral.
 - Where it shows: `src/slides/news/`
 
 ## Company update

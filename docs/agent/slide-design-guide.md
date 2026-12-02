@@ -210,11 +210,14 @@ X-Bar R for the selected characteristic.
 # Other slides
 
 ## News
-Recent alerts, chats and high fives.
-- Key question: What happened recently that I should know?
-- Must show: latest items with their time; item type (alert, chat or high five).
-- Claude idea: show items one page at a time instead of a scrolling ticker.
-- Handoff scenarios: many items; long item text.
+Today's categorized line log messages.
+- Definition (product owner, December 2, 2026): a message sent in a location's line log shows on News only when it is sent as Alert, High five, Good catch or Rally cry. A plain text message (Message) never shows. Items are today's, newest first (current product; the order can change if needed).
+- Key question: What happened today on this location that I should know?
+- Must show: per message, the type (badge with Material icon and word: Alert `warning`, High five `front_hand`, Good catch `sports_handball`, Rally cry `campaign`), the date and time, and the message, which allows long text and line breaks.
+- Many messages: the last card is cut at the bottom and fades out. Halfway through the slide's time on screen the list scrolls once, so the first cut card sits at the top. One scroll at most, no pages.
+- Ticker: removed in this version (BRAND-01, the footer is brand only). A footer variant with scrolling text could come later.
+- Base case: a normal day, more messages than fit (last card cut).
+- Edge cases: after the one scroll, few messages, long messages with line breaks, no news today, loading.
 
 ## Company Update
 An image or PDF from the company.

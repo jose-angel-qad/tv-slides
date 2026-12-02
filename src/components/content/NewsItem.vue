@@ -1,63 +1,85 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import MaterialIcon, { type MaterialIconName } from '../icon/MaterialIcon.vue'
-import StatusIcon from '../status/StatusIcon.vue'
+import { STATUS_CONTENT_COLOR, STATUS_SUBTLE_BORDER_COLOR, STATUS_SUBTLE_COLOR, type Status } from '../status/status'
 
-// Inventory: "News item" (Content). One alert, chat or high five on the News slide.
-// Type icon in a 72 px tile, then a line with the type in words and the time, then the text,
-// which wraps (never cut, never scrolls, A11Y-15). Alerts use the warning status icon (they ask
-// for attention); chats and high fives use outlined content icons in text/secondary.
-export type NewsType = 'alert' | 'chat' | 'high-five'
-const props = defineProps<{ type: NewsType; time: string; author?: string; text: string }>()
-const LABEL: Record<NewsType, string> = { alert: 'Alert', chat: 'Chat', 'high-five': 'High five' }
-const ICON: Record<Exclude<NewsType, 'alert'>, MaterialIconName> = { chat: 'chat', 'high-five': 'celebration' }
-const meta = computed(() => [LABEL[props.type], props.author, props.time].filter(Boolean).join(' · '))
+// Inventory: "News item" (Content). One line log message on the News slide.
+// A line log message shows on News only when it has a category: Alert, High five, Good catch or Rally cry.
+// Plain messages stay in the line log.
+//
+// Layout: a meta line (type badge, then date and time in body, text/secondary) and the message in the
+// content role, which keeps the author's line breaks and wraps (never cut inside the item).
+// Type badge: the Run status badge pill (subtle background, subtle border, filled 32 px icon and the
+// type in body-strong), so the type is an icon and a word, never color alone (A11Y-10).
+//   Alert       warning      negative   asks for attention, like the current red triangle
+//   High five   front_hand   positive   recognition
+//   Good catch  sports_handball positive a hazard caught in time
+//   Rally cry   campaign     neutral    a call to the team (no blue status token; neutral keeps it calm)
+export type NewsType = 'alert' | 'high-five' | 'good-catch' | 'rally-cry'
+const TYPE: Record<NewsType, { label: string; icon: MaterialIconName; status: Status }> = {
+  alert: { label: 'Alert', icon: 'warning_fill', status: 'negative' },
+  'high-five': { label: 'High five', icon: 'front_hand_fill', status: 'positive' },
+  'good-catch': { label: 'Good catch', icon: 'sports_handball_fill', status: 'positive' },
+  'rally-cry': { label: 'Rally cry', icon: 'campaign_fill', status: 'neutral' },
+}
+const props = defineProps<{ type: NewsType; date: string; time: string; text: string }>()
+const t = computed(() => TYPE[props.type])
 </script>
 
 <template>
   <article class="rz-news-item">
-    <div class="tile">
-      <StatusIcon v-if="props.type === 'alert'" status="warning" :size="44" />
-      <MaterialIcon v-else :name="ICON[props.type]" :size="44" />
-    </div>
-    <div class="content">
-      <p class="meta">{{ meta }}</p>
-      <p class="text">{{ props.text }}</p>
-    </div>
+    <p class="meta">
+      <span
+        class="badge"
+        :style="{
+          color: STATUS_CONTENT_COLOR[t.status],
+          background: STATUS_SUBTLE_COLOR[t.status],
+          borderColor: STATUS_SUBTLE_BORDER_COLOR[t.status],
+        }"
+      >
+        <MaterialIcon :name="t.icon" :size="32" />
+        <span>{{ t.label }}</span>
+      </span>
+      <span class="when">{{ props.date }}, {{ props.time }}</span>
+    </p>
+    <p class="text">{{ props.text }}</p>
   </article>
 </template>
 
 <style scoped>
 .rz-news-item {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: var(--rz-spacing-md);
-  align-items: start;
-}
-.tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--rz-radius-md);
-  background: var(--rz-color-surface-raised);
-  color: var(--rz-color-text-secondary);
-}
-.content {
   display: flex;
   flex-direction: column;
-  gap: var(--rz-spacing-3xs);
+  gap: var(--rz-spacing-xs);
   min-width: 0;
 }
 .meta {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--rz-spacing-sm);
+}
+/* Same pill as the Run status badge. Fixed geometry: 32 px icon, 52 px tall pill. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rz-spacing-2xs);
+  padding: var(--rz-spacing-2xs) var(--rz-spacing-sm) var(--rz-spacing-2xs) var(--rz-spacing-xs);
+  border: 1px solid;
+  border-radius: var(--rz-radius-full);
+  font: var(--rz-tv-type-body-strong);
+  white-space: nowrap;
+}
+.when {
   font: var(--rz-tv-type-body);
   color: var(--rz-color-text-secondary);
+  white-space: nowrap;
 }
 .text {
   margin: 0;
-  font: var(--rz-tv-type-status-band);
+  font: var(--rz-tv-type-content);
   color: var(--rz-color-text-primary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 </style>
