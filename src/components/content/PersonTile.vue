@@ -15,10 +15,10 @@ import { computed, ref } from 'vue'
 //   1. A tint: the photo's dominant color (read from a 32 x 32 canvas, ignoring the face, skin hues and
 //      near-gray, near-white and near-black pixels, then normalized to one saturation and lightness), or the avatar color
 //      without a photo or when the photo has no clear color. It is content color, not a UI token.
-//   2. The photo itself, blurred far past recognition: strong in Dark (the look of YouTube's ambient
-//      mode), a faint texture inside the halo in Light.
-//   3. Dark: a scrim of the surface color, lighter at the top. Light: no scrim; the tint is a soft
-//      halo behind the avatar mixed into the light surface, so the card stays light and calm.
+//   2. The photo itself, blurred far past recognition (the look of YouTube's ambient mode), across
+//      the whole card. In Light, a card without a photo gets a blurred mesh of its avatar color in
+//      the same place, so it looks like the photo cards.
+//   3. A scrim of the surface color, lighter at the top, so the name always sits on a calm base.
 // `current` marks the grid card of the highlighted person (3 px border/highlight ring inside the card).
 // `colorIndex` (1 to 6) sets the avatar color when the data assigns one.
 // Initials use display roles at a size that reads in the circle (slide title in md, secondary KPI
@@ -105,6 +105,8 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
     <div v-if="props.size !== 'md'" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
       <div class="ambient-tint" :style="{ '--tint': tint }" />
       <img v-if="hasPhoto" class="ambient-photo" :src="props.photo" alt="" />
+      <!-- Without a photo (Light): a blurred mesh of the avatar color stands in for the blurred photo. -->
+      <div v-else class="ambient-photo ambient-mesh" :style="{ '--tint': tint }" />
     </div>
     <img
       v-if="hasPhoto"
@@ -230,6 +232,10 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   filter: blur(80px) saturate(1.4);
   opacity: 0.7;
 }
+/* The mesh is the Light stand-in for a photo; Dark keeps the flat avatar color it already had. */
+.ambient-mesh {
+  display: none;
+}
 /* Scrim: the surface color over the lower half, where the name sits. */
 .ambient::after {
   content: '';
@@ -246,27 +252,35 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
 
 <style>
 /* Light mode ambient. Unscoped on purpose: a scoped :global() would drop the rest of the selector.
-   A soft halo instead of a full wash: the card keeps its light surface, and the photo's color (or the
-   avatar color) glows behind the avatar and fades out before the edges. Every card uses the same mix,
-   so photo and initials cards weigh the same. */
+   Same structure as Dark, across the whole card: the blurred photo (or a blurred mesh of the avatar
+   color), a light tint of the dominant color and a surface scrim. Cards with and without a photo use
+   the same layers and opacities, so they look alike. */
 [data-theme='light'] .rz-person-tile .ambient-tint {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    ellipse 85% 60% at 50% 42%,
-    color-mix(in oklab, var(--tint) 34%, var(--rz-color-surface-default)) 0%,
-    color-mix(in oklab, var(--tint) 14%, var(--rz-color-surface-default)) 55%,
-    var(--rz-color-surface-default) 100%
-  );
-  opacity: 1;
+  opacity: 0.12;
+}
+[data-theme='light'] .rz-person-tile .has-photo .ambient-tint {
+  opacity: 0.28;
 }
 [data-theme='light'] .rz-person-tile .ambient-photo {
-  opacity: 0.16;
-  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 42%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 55% at 50% 42%, #000 0%, transparent 75%);
+  filter: blur(80px) saturate(1.5);
+  opacity: 0.6;
+}
+[data-theme='light'] .rz-person-tile .ambient-mesh {
+  display: block;
+  filter: blur(48px) saturate(1.2);
+  /* Light, mid and dark areas of the avatar color, toned toward gray like a real photo. */
+  background:
+    radial-gradient(60% 45% at 22% 18%, color-mix(in oklab, var(--tint) 35%, white) 0%, transparent 70%),
+    radial-gradient(55% 45% at 82% 34%, color-mix(in oklab, var(--tint) 45%, #8c8c8c) 0%, transparent 70%),
+    radial-gradient(75% 55% at 45% 88%, color-mix(in oklab, var(--tint) 40%, #3c3c3c) 0%, transparent 70%),
+    color-mix(in oklab, var(--tint) 30%, #a6a6a6);
 }
 [data-theme='light'] .rz-person-tile .ambient::after {
-  background: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--rz-color-surface-default) 10%, transparent) 0%,
+    color-mix(in srgb, var(--rz-color-surface-default) 35%, transparent) 60%,
+    color-mix(in srgb, var(--rz-color-surface-default) 55%, transparent) 100%
+  );
 }
 </style>
