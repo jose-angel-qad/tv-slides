@@ -17,7 +17,8 @@ import type { WelcomeData } from './types'
 // Slide type: content container. No positive or negative state.
 //
 // Layout by count:
-// - 1 to 3 users: large cards side by side, centered, none highlighted.
+// - 1 to 3 users: large cards side by side, centered, none highlighted. They keep the vertical
+//   proportion and the ambient background of the highlighted card.
 // - 4 or more: a 3 x 3 grid on the left and, on the right, a large gradient card with the
 //   highlighted user. The highlight moves to the next user each time the slide comes back in the
 //   rotation, and the grid card of that user carries a ring.
@@ -69,7 +70,7 @@ const highlighted = computed(() => d.value.users[current.value])
 
     <!-- 1 to 3: side by side, centered, no highlight. -->
     <div v-else-if="!featured" class="row">
-      <PersonTile v-for="u in d.users" :key="u.id" class="row-tile" :name="u.name" :photo="u.photo" size="lg" />
+      <PersonTile v-for="u in d.users" :key="u.id" class="row-tile" :name="u.name" :photo="u.photo" :color-index="u.avatarColor" size="lg" />
     </div>
 
     <!-- 4 or more: grid and the highlighted user. -->
@@ -84,12 +85,13 @@ const highlighted = computed(() => d.value.users[current.value])
             :key="u.id"
             :name="u.name"
             :photo="u.photo"
+            :color-index="u.avatarColor"
             size="md"
             :current="i === current"
           />
         </div>
       </div>
-      <PersonTile v-if="highlighted" class="featured" :name="highlighted.name" :photo="highlighted.photo" size="xl" />
+      <PersonTile v-if="highlighted" class="featured" :name="highlighted.name" :photo="highlighted.photo" :color-index="highlighted.avatarColor" size="xl" />
     </div>
   </div>
 </template>
@@ -118,9 +120,10 @@ const highlighted = computed(() => d.value.users[current.value])
   gap: var(--rz-spacing-md);
 }
 .row-tile {
-  /* Fixed geometry: 1 to 3 cards keep one size, so one person does not fill the whole TV. */
-  width: 520px;
-  height: 560px;
+  /* Fixed geometry: 1 to 3 cards keep one size and the vertical proportion of the highlighted card
+     (640 x 828), so one person does not fill the whole TV. */
+  width: 560px;
+  aspect-ratio: 640 / 828;
 }
 .split {
   flex: 1;

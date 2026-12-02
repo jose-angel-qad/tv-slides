@@ -2,6 +2,8 @@ export interface NewUser {
   id: string
   name: string
   photo?: string
+  /** Avatar color (1 to 6) when the system assigns one; otherwise it comes from the name. */
+  avatarColor?: number
 }
 
 export interface WelcomeData {
