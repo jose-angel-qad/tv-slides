@@ -256,31 +256,32 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
    color), a light tint of the dominant color and a surface scrim. Cards with and without a photo use
    the same layers and opacities, so they look alike. */
 [data-theme='light'] .rz-person-tile .ambient-tint {
-  opacity: 0.12;
+  opacity: 0.08;
 }
 [data-theme='light'] .rz-person-tile .has-photo .ambient-tint {
-  opacity: 0.28;
+  opacity: 0.2;
 }
 [data-theme='light'] .rz-person-tile .ambient-photo {
   filter: blur(80px) saturate(1.5);
-  opacity: 0.6;
+  opacity: 0.45;
 }
 [data-theme='light'] .rz-person-tile .ambient-mesh {
   display: block;
-  filter: blur(48px) saturate(1.2);
+  filter: blur(48px) saturate(1.1);
+  opacity: 0.55;
   /* Light, mid and dark areas of the avatar color, toned toward gray like a real photo. */
   background:
-    radial-gradient(60% 45% at 22% 18%, color-mix(in oklab, var(--tint) 35%, white) 0%, transparent 70%),
-    radial-gradient(55% 45% at 82% 34%, color-mix(in oklab, var(--tint) 45%, #8c8c8c) 0%, transparent 70%),
-    radial-gradient(75% 55% at 45% 88%, color-mix(in oklab, var(--tint) 40%, #3c3c3c) 0%, transparent 70%),
-    color-mix(in oklab, var(--tint) 30%, #a6a6a6);
+    radial-gradient(65% 50% at 22% 18%, color-mix(in oklab, var(--tint) 25%, white) 0%, transparent 70%),
+    radial-gradient(55% 45% at 82% 34%, color-mix(in oklab, var(--tint) 35%, #a8a8a8) 0%, transparent 70%),
+    radial-gradient(75% 55% at 45% 88%, color-mix(in oklab, var(--tint) 30%, #6e6e6e) 0%, transparent 70%),
+    color-mix(in oklab, var(--tint) 24%, #c4c4c4);
 }
 [data-theme='light'] .rz-person-tile .ambient::after {
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--rz-color-surface-default) 10%, transparent) 0%,
-    color-mix(in srgb, var(--rz-color-surface-default) 35%, transparent) 60%,
-    color-mix(in srgb, var(--rz-color-surface-default) 55%, transparent) 100%
+    color-mix(in srgb, var(--rz-color-surface-default) 15%, transparent) 0%,
+    color-mix(in srgb, var(--rz-color-surface-default) 40%, transparent) 60%,
+    color-mix(in srgb, var(--rz-color-surface-default) 60%, transparent) 100%
   );
 }
 </style>
