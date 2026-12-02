@@ -25,6 +25,9 @@ import type { WelcomeData } from './types'
 //   highlight moves past the third row, the grid scrolls so the highlighted user is always visible.
 //   Over the rotations every user is highlighted once.
 //
+// Names: one line with an ellipsis in the grid and the side-by-side cards; the highlighted card
+// shows the whole name over an ambient background taken from the photo.
+//
 // Not shown: role, start date and introduction (only avatar and name), page counters.
 const props = defineProps<{ data: WelcomeData }>()
 const d = computed(() => props.data)
@@ -124,7 +127,8 @@ const highlighted = computed(() => d.value.users[current.value])
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 640px;
-  gap: var(--rz-spacing-md);
+  /* A wider gap than inside the grid, so the highlighted card reads as its own element. */
+  gap: var(--rz-spacing-xl);
 }
 .viewport {
   min-height: 0;

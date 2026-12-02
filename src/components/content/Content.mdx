@@ -31,10 +31,10 @@ One attached image or PDF with optional text, as large as possible. Used by High
 
 One new user on the Welcome slide: avatar and name only. Pending approval.
 
-- Avatar is the user's photo, cropped to a circle, or their initials on `surface/raised` when there is no photo.
-- Sizes: `md` (96 px avatar, name in the card title role, up to two lines) for the grid, `lg` (240 px, slide title role) for 1 to 3 people, `xl` (360 px) for the highlighted person.
+- Avatar is the user's photo, cropped to a circle, or two initials on one of six avatar colors (`color/avatar/background-1` to `6`), picked from the name so each person keeps the same color.
+- Sizes: `md` (96 px avatar, card title role) for the grid and `lg` (240 px, slide title role) for 1 to 3 people. Both show the name on one line with an ellipsis.
+- `xl` (360 px) is the highlighted person: the full name wraps, and the card takes an ambient background from the photo (the photo blurred and scaled up behind the card, with a surface scrim under the name). Without a photo, the ambient is the avatar color.
 - `current` adds a 3 px `text/primary` ring inside the card: the grid card of the highlighted person.
-- Card frame like the KPI tile: gradient surface, radius 24, `elevation/card`.
 - Props: `name`, `photo`, `size`, `current`.
 
 <Stories />

@@ -218,3 +218,8 @@ Format per entry:
 - Scoreboard: ramp up, power hour, huddles and SKUs are left out (four columns). Confirm which columns plants need.
 - Up/Down stream: positive schedule minutes are read as ahead.
 - Run speed: a late finish is a warning (amber) while behind pace is negative on the hero.
+
+## Welcome
+- Question: the six avatar colors (`color/avatar/background-1` to `6`) are new Foundations tokens. Add them as Figma variables in both modes?
+- Question: the ambient background of the highlighted card blurs the photo at 80 px with 70% opacity (50% in Light). Confirm the strength on a real TV.
+- Where it shows: `src/components/content/PersonTile.vue`, `src/slides/welcome/`
