@@ -70,6 +70,8 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: 'status.warning.content', bg: 'status.warning.subtle', min: 4.5, use: 'Run status badge' },
   { fg: 'status.negative.content', bg: 'status.negative.subtle', min: 4.5, use: 'Run status badge' },
   { fg: 'text.secondary', bg: 'status.neutral.subtle', min: 4.5, use: 'Run status badge, neutral' },
+  { fg: 'status.info.content', bg: 'status.info.subtle', min: 4.5, use: 'News type, rally cry' },
+  { fg: 'status.info.content', bg: 'surface.default', min: 4.5, use: 'News type, rally cry' },
   { fg: 'data.neutral', bg: 'surface.default', min: 3, use: 'Bars' },
   { fg: 'status.negative.content', bg: 'surface.default', min: 3, use: 'Bars, below target' },
   { fg: 'brand.foreground', bg: 'brand.background', min: 4.5, use: 'Footer text' },

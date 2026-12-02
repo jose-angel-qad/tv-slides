@@ -1,10 +1,14 @@
 import type { NewsData, NewsEntry } from './types'
 
-// Today's categorized line log messages at a fictional plant (Northfield Foods), newest first.
-const at = (h: number, m = 0) => new Date(2026, 10, 18, h, m)
+// Categorized line log messages from the last 24 hours at a fictional plant (Northfield Foods),
+// newest first. "Now" matches the header clock (Wed, Nov 18, 8:20 PM).
+const at = (h: number, m = 0, day = 18) => new Date(2026, 10, day, h, m)
+const now = at(20, 20)
 const location = 'Packaging area'
 
 const today: NewsEntry[] = [
+  { id: 'n0', type: 'high-five', at: at(18, 45), text: 'Second shift closed the hold on Line 3 in 40 minutes. Nice work, Quality team.' },
+  { id: 'n00', type: 'rally-cry', at: at(16, 10), text: 'Night shift: 1,200 cases left to hit today’s plan. Let’s finish strong.' },
   { id: 'n1', type: 'alert', at: at(14, 40), text: 'Metal detector on Line 3 rejected 4 packs in a row. Line 3 is on hold until Quality checks the last 30 minutes of product.' },
   { id: 'n2', type: 'high-five', at: at(14, 5), text: 'Great changeover on Line 3 today: done in 18 minutes, 7 under target. Thanks, Marcus and Sofía!' },
   { id: 'n3', type: 'good-catch', at: at(13, 20), text: 'Emily spotted a loose guard on the case packer before startup.\nMaintenance fixed it in 10 minutes. No one got hurt.' },
@@ -12,17 +16,20 @@ const today: NewsEntry[] = [
   { id: 'n5', type: 'alert', at: at(11, 15), text: 'Missed quality check: Line 1, metal detector. Complete it before the next run starts.' },
   { id: 'n6', type: 'high-five', at: at(9, 50), text: '5S audit scorecard: Packaging scored 96, the best score this quarter.' },
   { id: 'n7', type: 'good-catch', at: at(8, 10), text: 'Spill near dock door 4 found and cleaned before the forklift shift started.' },
+  { id: 'n8', type: 'alert', at: at(22, 56, 17), text: 'Case sealer on Line 2 jammed twice on the night shift. Maintenance replaced the tape head.' },
+  { id: 'n9', type: 'rally-cry', at: at(21, 30, 17), text: 'Great week so far: zero recordable injuries. Keep the walkways clear.' },
 ]
 
-// Base case: a normal day. More than fits, so the last card is cut and fades out.
-export const newsDay: NewsData = { location, items: today }
+// Base case: a normal day, with two messages from last night. More than fits: the last row is cut.
+export const newsDay: NewsData = { location, now, items: today }
 // The one scroll, halfway through the slide's time.
 export const newsDayScrolled: NewsData = { ...newsDay, scrolled: true }
 // Few messages: everything fits, no fade, no scroll.
-export const newsFew: NewsData = { location, items: today.slice(0, 2) }
+export const newsFew: NewsData = { location, now, items: today.slice(0, 3) }
 // Long messages with line breaks: they wrap and keep the breaks, never cut inside a card.
 export const newsLong: NewsData = {
   location,
+  now,
   items: [
     {
       id: 'l1',
@@ -36,7 +43,8 @@ export const newsLong: NewsData = {
       at: at(14, 30),
       text: 'Customer audit tomorrow at 9:00 AM.\n1. Clean and label every station before the end of the shift.\n2. Keep the hold area closed and tagged.\n3. Have your training records ready.\nWe passed the last one with zero findings. Let’s do it again!',
     },
-    today[1],
+    today[3],
+    today[2],
   ],
 }
 export const newsEmpty: NewsData = { location, items: [] }

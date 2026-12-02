@@ -9,12 +9,13 @@ Components for the Other slides (News, Highlight, Company Update, Welcome). The 
 
 ## News item
 
-One line log message with a category: Alert, High five, Good catch or Rally cry. Plain messages never reach News. Pending approval.
+One line log message with a category (Alert, High five, Good catch or Rally cry), as a row of the News compact log. Plain messages never reach News. Pending approval.
 
-- Meta line: the type badge, then the date and time in body (Inter 28, `text/secondary`).
-- Type badge: the Run status badge pill (`status/*/subtle` background and border, filled 32 px Material icon, the type in body-strong). Alert `warning` on negative, High five `front_hand` and Good catch `sports_handball` on positive, Rally cry `campaign` on neutral. Icon and word, never color alone (A11Y-10).
-- Message in the content role, keeps the author's line breaks and wraps.
-- Props: `type` (`alert`, `high-five`, `good-catch`, `rally-cry`), `date`, `time`, `text`.
+- Row, in order of importance: type, message, time.
+- Type: a fixed 240 px column with a filled 32 px Material icon and the type in body-strong, both in the type's content color, with no pill. Alert `warning` (`status/negative`), High five `front_hand` and Good catch `sports_handball` (`status/positive`), Rally cry `campaign` (`status/info`). Icon and word, never color alone (A11Y-10).
+- Message in the content role; it keeps the author's line breaks and wraps.
+- Time at the right edge in body, `text/secondary`: "2:40 PM" today, "Yesterday, 10:56 PM" within the last 24 hours (`formatNewsTime`).
+- Props: `type` (`alert`, `high-five`, `good-catch`, `rally-cry`), `time`, `text`.
 
 ## Attachment view
 

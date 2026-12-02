@@ -56,3 +56,13 @@ export function formatClock(seconds: number): string {
   const ss = String(s % 60).padStart(2, '0')
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
+
+// News item time: "2:40 PM" today, "Yesterday, 10:56 PM" for yesterday, "Nov 16, 10:56 PM" before that.
+export function formatNewsTime(d: Date, now = new Date(), locale = LOCALE): string {
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const days = Math.round((day(now) - day(d)) / 86_400_000)
+  if (days === 0) return formatTime(d, locale)
+  if (days === 1) return `Yesterday, ${formatTime(d, locale)}`
+  const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d)
+  return `${date}, ${formatTime(d, locale)}`
+}

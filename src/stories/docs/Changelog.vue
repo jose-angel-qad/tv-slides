@@ -6,8 +6,9 @@ import DocPage from './DocPage.vue'
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
     <h2>December 2, 2026: News (pending approval)</h2>
     <ul>
-      <li>News redesigned from the product owner's definition: today's line log messages sent as Alert, High five, Good catch or Rally cry, newest first. Plain messages never show. No pages and no ticker: the last card is cut and fades out, and the list scrolls once halfway through the slide's time.</li>
-      <li>News item: the type is now a badge with a filled Material icon and its name (Run status badge pill), then the date and time, then the message, which keeps its line breaks. Removed the author, the chat type and the 72 px icon tile. Added the <code>front_hand</code>, <code>sports_handball</code> and <code>campaign</code> filled icons.</li>
+      <li>News redesigned from the product owner's definition: line log messages from the last 24 hours sent as Alert, High five, Good catch or Rally cry, newest first. Plain messages never show. No pages and no ticker: the last row is cut and fades out, and the list scrolls once halfway through the slide's time.</li>
+      <li>News is a compact log: one card, a row per message split by hairlines, 8 to 10 messages at a glance. News item rows: type (filled Material icon and word in an aligned column), the message with its line breaks, and the time at the right in <code>text/secondary</code> ("Yesterday, 10:56 PM" within 24 hours, new <code>formatNewsTime</code>). Removed the author, the chat type and the date on today's items. Added the <code>front_hand</code>, <code>sports_handball</code> and <code>campaign</code> filled icons.</li>
+      <li>Added <code>color/status/info/content</code>, <code>subtle</code> and <code>subtle-border</code> (blue, Dark and Light): informational, not a performance status. Used by Rally cry. Figma variables pending.</li>
     </ul>
 
     <h2>December 1, 2026: Highlight and Company update (pending approval)</h2>
