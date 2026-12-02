@@ -45,7 +45,7 @@ const colorVar = computed(() => {
 
 <template>
   <article class="rz-person-tile" :class="[`size-${props.size}`, { current: props.current }]">
-    <div v-if="props.size !== 'md'" class="ambient" aria-hidden="true">
+    <div v-if="props.size !== 'md'" class="ambient" :class="{ 'from-color': !hasPhoto }" aria-hidden="true">
       <img v-if="hasPhoto" :src="props.photo" alt="" />
       <div v-else class="ambient-color" :style="{ background: colorVar }" />
     </div>
@@ -179,5 +179,17 @@ const colorVar = computed(() => {
 /* Light mode: a softer ambient. Unscoped on purpose: a scoped :global() would drop the rest of the selector. */
 [data-theme='light'] .rz-person-tile .ambient img {
   opacity: 0.5;
+}
+/* Light mode without a photo: a subtle wash of the avatar color that stays colored to the bottom,
+   from a stronger tint at the top to a lighter one under the name. */
+[data-theme='light'] .rz-person-tile .ambient.from-color .ambient-color {
+  opacity: 0.45;
+}
+[data-theme='light'] .rz-person-tile .ambient.from-color::after {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--rz-color-surface-default) 0%, transparent) 0%,
+    color-mix(in srgb, var(--rz-color-surface-default) 45%, transparent) 100%
+  );
 }
 </style>

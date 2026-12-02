@@ -17,7 +17,7 @@ const people: NewUser[] = [
   { id: 'u2', name: 'Sofía Ramírez Ortega', photo: sofia },
   { id: 'u3', name: 'Minh Nguyen', photo: minh },
   { id: 'u4', name: 'Emily Carter', photo: emily },
-  { id: 'u5', name: 'Daniela Morales' },
+  { id: 'u5', name: 'Daniela Morales', avatarColor: 6 },
   { id: 'u6', name: 'Luis Fernando Castillo Mendoza', photo: luis },
   { id: 'u7', name: 'Kevin O’Connor', photo: kevin },
   { id: 'u8', name: 'Aaliyah Brooks', avatarColor: 5 },
