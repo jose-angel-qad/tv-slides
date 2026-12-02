@@ -215,7 +215,7 @@ Categorized line log messages from the last 24 hours.
 - Key question: What happened today on this location that I should know?
 - Layout (December 2 review): 5 or more messages show as rows of one log card, split by hairlines (7 to 8 one-line messages at a glance). 1 to 4 messages show as one card each, taller, sharing the slide height.
 - Every type has a tinted icon tile; alerts look like the others (same hierarchy, no extra color).
-- New: a message shown on the slide for the first time gets a soft gradient and a border in its type's tone, and its time reads "New, 6:45 PM" in the time's own style. Its icon tile keeps its tint. It is the only emphasis on the slide. Log rows have square corners; only the 1 to 4 message cards are rounded.
+- New: a message shown on the slide for the first time gets a soft gradient and a border in its type's tone, and its time reads "New, 6:45 PM" in the time's own style. Its icon tile keeps its tint. It is the only emphasis on the slide. A new message is a highlighted card inside the log, with rounded corners (radius md); plain log rows have square corners and straight hairlines. The 1 to 4 message cards are rounded too.
 - Rows rise and fade in, 50 ms apart, when the slide comes back.
 - Many messages: the last row is cut at the bottom and dims softly (to 45%, not to nothing). Halfway through the slide's time on screen the list scrolls once, so the first cut row sits at the top. One scroll at most, no pages.
 - Ticker: removed in this version (BRAND-01, the footer is brand only). A footer variant with scrolling text could come later.

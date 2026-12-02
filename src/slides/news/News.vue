@@ -140,8 +140,13 @@ const few = computed(() => d.value.items.length <= 4)
 }
 .log .row {
   padding: var(--rz-spacing-sm) var(--rz-spacing-md);
-  /* Rows, not cards: square corners, so the hairlines and the new row's border are straight lines. */
+  /* Plain rows are not cards: square corners, so the hairlines are straight lines. */
   border-radius: 0;
+}
+/* A new message is a highlighted card inside the log, so it keeps rounded corners (md: the log's
+   lg radius minus its xs padding, so the corners nest). */
+.log .row.new {
+  border-radius: var(--rz-radius-md);
 }
 .log .row + .row {
   border-top-color: var(--rz-color-border-subtle);
