@@ -213,13 +213,14 @@ X-Bar R for the selected characteristic.
 Categorized line log messages from the last 24 hours.
 - Definition (product owner, December 2, 2026): a message sent in a location's line log shows on News only when it is sent as Alert, High five, Good catch or Rally cry. A plain text message (Message) never shows. Newest first (current product; the order can change if needed).
 - Key question: What happened today on this location that I should know?
-- Layout (December 2 review): a compact log, a row per message, so 7 to 9 one-line messages fit at a glance. Each row floats on its own surface (radius md, 8 px apart), the type has a tinted icon tile, and alert rows get a soft negative wash. Rows rise and fade in, 50 ms apart, when the slide comes back.
-- 1 to 4 messages: the same rows, taller (up to 240 px) with a 72 px tile, sharing the slide height.
-- Row, in order of importance: type (Material icon and word in an aligned column: Alert `warning`, High five `front_hand`, Good catch `sports_handball`, Rally cry `campaign` in the new `status/info` blue), the message (long text and line breaks allowed), and the time at the right edge, subtle. Time only: "2:40 PM" today, "Yesterday, 10:56 PM" within the last 24 hours.
+- Layout (December 2 review): 5 or more messages show as rows of one log card, split by hairlines (7 to 8 one-line messages at a glance). 1 to 4 messages show as one card each, taller, sharing the slide height.
+- Every type has a tinted icon tile; alerts look like the others (same hierarchy, no extra color).
+- New: a message shown on the slide for the first time gets a soft gradient and a border in its type's tone, and its time reads "New, 6:45 PM". It is the only emphasis on the slide.
+- Rows rise and fade in, 50 ms apart, when the slide comes back.
 - Many messages: the last row is cut at the bottom and fades out. Halfway through the slide's time on screen the list scrolls once, so the first cut row sits at the top. One scroll at most, no pages.
 - Ticker: removed in this version (BRAND-01, the footer is brand only). A footer variant with scrolling text could come later.
-- Base case: Many messages (last row cut).
-- Edge cases: Many messages, after the scroll; Three messages; Long messages with line breaks; No messages; Loading.
+- Base case: Log with new messages.
+- Edge cases: Log after the scroll; Cards for three messages; Log with long messages; No messages today; Loading.
 
 ## Company Update
 An image or PDF from the company.

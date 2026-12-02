@@ -7,6 +7,8 @@ export interface NewsEntry {
   at: Date
   /** The message as written, line breaks included. */
   text: string
+  /** First time the message is shown on this slide: highlighted, and its time reads "New, 6:45 PM". */
+  isNew?: boolean
 }
 
 export interface NewsData {
