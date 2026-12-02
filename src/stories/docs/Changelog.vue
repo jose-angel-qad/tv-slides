@@ -16,6 +16,7 @@ import DocPage from './DocPage.vue'
       <li>Job title: every user shows it below the name in <code>text/secondary</code> at 28 px or more; without one (not filled in Admin) only the name shows. Grid and side-by-side cards cut name and title to one line; the large card shows both in full.</li>
       <li>Every Welcome layout sits in a container (surface gradient, border, radius lg) with a top bar: "New this week!" in the card title role and <code>text/primary</code>, and the company logo (Light and Dark variants), which fits the label's line so the top bar keeps its height. 4 or more: the large card fills the container at the sides and bottom. 1 to 3: the container wraps the cards.</li>
       <li>New story: Grid without a company logo.</li>
+      <li>Welcome review fixes: 1 to 3 people show a 4:5 portrait too (320 x 400 px), initials stay square. With more than 9 users the cards shrink only enough to show 48 px of the next row, and that row dims to 30% with a soft fade.</li>
     </ul>
 
     <h2>December 2, 2026: News (pending approval)</h2>

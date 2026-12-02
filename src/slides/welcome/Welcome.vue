@@ -22,7 +22,7 @@ import type { WelcomeData } from './types'
 //   variant, at the right. The logo fits the label's line, so the top bar keeps its height with or
 //   without a logo.
 // - 1 to 3 users: the container wraps large cards side by side, centered, none highlighted. Each card
-//   has an ambient background from the photo.
+//   has an ambient background from the photo and a 4:5 portrait (initials stay square).
 // - 4 or more: a 3 x 3 grid on the left and, on the right, the container with the highlighted user's
 //   large card, flush at the sides and the bottom. The highlight moves to the next user each time
 //   the slide comes back in the rotation. That user's grid card takes a soft wash of the same photo
@@ -44,17 +44,17 @@ const count = computed(() => d.value.users.length)
 const featured = computed(() => count.value >= 4)
 
 // Grid geometry. Fixed: 3 columns, 3 full rows. With more than 9 users the rows shrink so that
-// about a third of the next row shows under them (PEEK).
+// just enough of the next row shows under them to tell there is more (PEEK, fixed geometry).
 const COLS = 3
 const ROWS = 3
-const PEEK = 0.35
+const PEEK = 48 // px of the next row
 const GAP = 24 // spacing md
 const viewport = ref<HTMLElement | null>(null)
 const { height } = useElementSize(viewport)
 const overflow = computed(() => count.value > COLS * ROWS)
 const rowH = computed(() => {
   const h = height.value
-  return overflow.value ? (h - ROWS * GAP) / (ROWS + PEEK) : (h - (ROWS - 1) * GAP) / ROWS
+  return overflow.value ? (h - ROWS * GAP - PEEK) / ROWS : (h - (ROWS - 1) * GAP) / ROWS
 })
 const totalRows = computed(() => Math.ceil(count.value / COLS))
 const current = computed(() => (count.value ? (d.value.currentIndex ?? 0) % count.value : 0))
@@ -183,10 +183,10 @@ const highlighted = computed(() => d.value.users[current.value])
 .viewport {
   min-height: 0;
   overflow: hidden;
-  /* The cut row at the bottom fades out, so it reads as more to come, not as a broken card. */
 }
 .viewport.more-below {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 96px), transparent);
+  /* A soft fade, a little stronger than News: the cut row dims, so it reads as more to come. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 88px), rgb(0 0 0 / 0.3));
 }
 .grid {
   display: grid;

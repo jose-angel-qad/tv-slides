@@ -189,7 +189,7 @@ Format per entry:
 
 ## Welcome
 - Resolved (December 1): users created this week in a location, site or organization, header "Welcome to <location> this week!". 1 to 3 side by side; 4 or more in a 3 x 3 grid with the highlighted user in a large card; more than 9 cut the next row and scroll as the highlight moves.
-- Resolved (December 3): rounded square photos (always a 4:5 portrait in the large card, the square avatar without a photo), background color from the photo instead of the ring, job title on every card (only the name when it is not filled in Admin), and a container with a "New this week!" top bar and the company logo for every layout.
+- Resolved (December 3): rounded square photos (always a 4:5 portrait in the large card, the square avatar without a photo), background color from the photo instead of the ring, job title on every card (only the name when it is not filled in Admin), and a container with a "New this week!" top bar and the company logo for every layout. 1 to 3 users show 4:5 portraits too; the cut row is a 48 px strip that dims to 30%.
 - Question: what does "this week" mean, the calendar week (Monday to Sunday) or the last 7 days? Assumption used: the current calendar week.
 - Question: in which order do users show and get highlighted? Assumption used: creation order, oldest first; the highlight moves to the next user each time the slide comes back.
 - Where it shows: `src/slides/welcome/`

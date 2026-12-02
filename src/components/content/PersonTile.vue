@@ -11,7 +11,8 @@ import { computed, ref } from 'vue'
 //
 // Sizes (fixed geometry, photo size):
 //   md 104 px square: a card in the Welcome grid. Card title role for the name.
-//   lg 320 px square: one of 1 to 3 people side by side. Slide title role for the name.
+//   lg one of 1 to 3 people side by side: a 4:5 portrait (320 x 400) cropped from the photo, or a
+//     320 px square with the initials when there is no photo. Slide title role for the name.
 //   xl the highlighted person: a 4:5 portrait (352 x 440) cropped from any photo, or a 352 px rounded
 //     square with the initials when there is no photo. Slide title role for the name.
 // Text: md and lg show the name and the job title on one line each, with an ellipsis. xl shows both
@@ -124,7 +125,7 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
     <img
       v-if="hasPhoto"
       class="avatar"
-      :class="{ portrait: props.size === 'xl' }"
+      :class="{ portrait: props.size !== 'md' }"
       :src="props.photo"
       :alt="props.name"
       @load="readDominant"
@@ -235,6 +236,9 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   height: 352px;
   border-radius: var(--rz-radius-lg);
   box-shadow: var(--rz-elevation-card);
+}
+.size-lg .avatar.portrait {
+  height: 400px;
 }
 .size-xl .avatar.portrait {
   height: 440px;
