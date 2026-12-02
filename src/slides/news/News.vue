@@ -26,7 +26,7 @@ import type { NewsData } from './types'
 // icon tile per type (alerts look like the rest: same hierarchy), time in Geist with tabular figures,
 // and a short staggered entrance. 1 to 4 messages: one card each, taller, sharing the slide height.
 // New: a message shown for the first time gets a soft gradient and a border in its type's tone, and
-// its time reads "New, 6:45 PM". It is the only emphasis on the slide.
+// its time reads "New, 6:45 PM" in the time's own style. It is the only emphasis on the slide.
 //
 // Not shown: author (not in the definition), ticker in the footer (BRAND-01: footer is brand only).
 const props = defineProps<{ data: NewsData }>()
@@ -111,9 +111,10 @@ const few = computed(() => d.value.items.length <= 4)
   min-height: 0;
   overflow: hidden;
 }
-/* The cut row fades out at the bottom, so it reads as more to come (as in Welcome). */
+/* The cut row dims at the bottom, so it reads as more to come. Subtle: it only dims to 45%, so the
+   row stays readable and does not look like it disappears. */
 .viewport:has(.more-below) {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / 0.45));
 }
 .list {
   position: relative;
@@ -128,8 +129,8 @@ const few = computed(() => d.value.items.length <= 4)
   animation-delay: calc(var(--i) * 50ms);
 }
 
-/* Log (5 or more): rows of one card, split by hairlines. A small inset keeps a new row's highlight
-   inside the card. */
+/* Log (5 or more): rows of one card, split by straight hairlines. A small inset keeps a new row's
+   highlight inside the card. */
 .log {
   border: 1px solid var(--rz-color-border-subtle);
   border-radius: var(--rz-radius-lg);
@@ -139,7 +140,8 @@ const few = computed(() => d.value.items.length <= 4)
 }
 .log .row {
   padding: var(--rz-spacing-sm) var(--rz-spacing-md);
-  border-radius: var(--rz-radius-md);
+  /* Rows, not cards: square corners, so the hairlines and the new row's border are straight lines. */
+  border-radius: 0;
 }
 .log .row + .row {
   border-top-color: var(--rz-color-border-subtle);
@@ -181,10 +183,6 @@ const few = computed(() => d.value.items.length <= 4)
   background:
     linear-gradient(90deg, var(--tone-subtle) 0%, transparent 60%),
     var(--rz-gradient-surface-default);
-}
-/* On the gradient, the tile takes the surface color so it keeps its shape. */
-.row.new :deep(.tile) {
-  background: var(--rz-color-surface-default);
 }
 
 /* Entrance each time the slide comes back: rows rise 8 px and fade in, 50 ms apart. */

@@ -16,7 +16,7 @@ One line log message with a category (Alert, High five, Good catch or Rally cry)
 - Message in the content role; it keeps the author's line breaks and wraps.
 - Sizes: `md` (compact log, 56 px tile, 32 px icon) and `lg` (1 to 4 messages, 72 px tile, 44 px icon).
 - Time at the right edge in the clock-date role (Geist 28) with tabular figures, `text/secondary`: "2:40 PM" today, "Yesterday, 10:56 PM" within the last 24 hours (`formatNewsTime`).
-- New: `isNew` starts the time with "New," in body-strong and the type's content color ("New, 6:45 PM").
+- New: `isNew` starts the time with "New," in the same style as the time ("New, 6:45 PM"). The row's gradient and border carry the emphasis; the tile keeps its tint.
 - Props: `type` (`alert`, `high-five`, `good-catch`, `rally-cry`), `time`, `text`, `size` (`md`, `lg`), `isNew`.
 - Types, icons and tones live in `newsType.ts` (`NEWS_TYPE`, `newsToneVars`).
 - The row surface is the News slide's: rows of one log card (5 or more messages) or one card per message (1 to 4). A new message gets a soft gradient and a border in its type's tone.

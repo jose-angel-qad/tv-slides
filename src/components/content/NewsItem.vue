@@ -18,8 +18,8 @@ import { NEWS_TYPE, newsToneVars, type NewsType } from './newsType'
 // - Message: content role (Inter 32/40), keeps the author's line breaks and wraps.
 // - Time: right edge, clock-date role (Geist 28) with tabular figures, so the times line up in a
 //   column, in text/secondary. The least important part: the order already says which came first.
-// - New: a message shown for the first time starts the time with "New," in body-strong and the type's
-//   content color ("New, 6:45 PM"). The row highlight belongs to the News slide.
+// - New: a message shown for the first time starts the time with "New," in the same style as the
+//   time ("New, 6:45 PM"). The row highlight belongs to the News slide.
 // Sizes (fixed geometry): md, the compact log, 56 px tile and 32 px icon; lg, 1 to 4 messages,
 // 72 px tile and 44 px icon.
 export type { NewsType } from './newsType'
@@ -38,7 +38,7 @@ const toneVars = computed(() => newsToneVars(props.type))
       <span class="label">{{ t.label }}</span>
     </p>
     <p class="text">{{ props.text }}</p>
-    <p class="time"><span v-if="props.isNew" class="new">New,&nbsp;</span>{{ props.time }}</p>
+    <p class="time">{{ props.isNew ? `New, ${props.time}` : props.time }}</p>
   </article>
 </template>
 
@@ -85,10 +85,6 @@ const toneVars = computed(() => newsToneVars(props.type))
   color: var(--rz-color-text-primary);
   white-space: pre-line;
   overflow-wrap: anywhere;
-}
-.new {
-  font: var(--rz-tv-type-body-strong);
-  color: var(--tone);
 }
 .time {
   display: flex;
