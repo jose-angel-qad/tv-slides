@@ -43,6 +43,14 @@ export interface ContrastPair {
 // Pairs every slide depends on. Token keys without the "color." prefix.
 // surface.raised is translucent; it sits on the tile gradient, so it is measured over gradient.surface.end.
 export const CONTRAST_PAIRS: ContrastPair[] = [
+  { fg: 'border.highlight', bg: 'surface.default', min: 3, use: 'Highlighted card ring' },
+  { fg: 'border.highlight', bg: 'gradient.surface.end', min: 3, use: 'Highlighted card ring' },
+  { fg: 'avatar.foreground', bg: 'avatar.background-1', min: 4.5, use: 'Avatar initials' },
+  { fg: 'avatar.foreground', bg: 'avatar.background-2', min: 4.5, use: 'Avatar initials' },
+  { fg: 'avatar.foreground', bg: 'avatar.background-3', min: 4.5, use: 'Avatar initials' },
+  { fg: 'avatar.foreground', bg: 'avatar.background-4', min: 4.5, use: 'Avatar initials' },
+  { fg: 'avatar.foreground', bg: 'avatar.background-5', min: 4.5, use: 'Avatar initials' },
+  { fg: 'avatar.foreground', bg: 'avatar.background-6', min: 4.5, use: 'Avatar initials' },
   { fg: 'text.primary', bg: 'surface.default', min: 7, use: 'Key values' },
   { fg: 'text.primary', bg: 'background.default', min: 7, use: 'Key values' },
   { fg: 'text.primary', bg: 'surface.raised', over: 'gradient.surface.end', min: 7, use: 'Key values, nav buttons' },
@@ -58,6 +66,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: 'status.positive.on-fill', bg: 'status.positive.fill', min: 4.5, use: 'Status band' },
   { fg: 'status.warning.on-fill', bg: 'status.warning.fill', min: 4.5, use: 'Status band' },
   { fg: 'status.negative.on-fill', bg: 'status.negative.fill', min: 4.5, use: 'Status band' },
+  { fg: 'status.positive.content', bg: 'status.positive.subtle', min: 4.5, use: 'Run status badge' },
+  { fg: 'status.warning.content', bg: 'status.warning.subtle', min: 4.5, use: 'Run status badge' },
+  { fg: 'status.negative.content', bg: 'status.negative.subtle', min: 4.5, use: 'Run status badge' },
+  { fg: 'text.secondary', bg: 'status.neutral.subtle', min: 4.5, use: 'Run status badge, neutral' },
+  { fg: 'status.info.content', bg: 'status.info.subtle', min: 4.5, use: 'News type, rally cry' },
+  { fg: 'status.info.content', bg: 'surface.default', min: 4.5, use: 'News type, rally cry' },
   { fg: 'data.neutral', bg: 'surface.default', min: 3, use: 'Bars' },
   { fg: 'status.negative.content', bg: 'surface.default', min: 3, use: 'Bars, below target' },
   { fg: 'brand.foreground', bg: 'brand.background', min: 4.5, use: 'Footer text' },

@@ -4,6 +4,74 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 2, 2026: Shift throughput review</h2>
+    <ul>
+      <li>Shift throughput: the crew tile no longer uses the <code>quiet</code> prop. A crew on or above target shows the positive status ("On target" or "Above target"), a short crew shows the negative one. The <code>quiet</code> prop stays available in Crew size indicator.</li>
+    </ul>
+
+    <h2>December 2, 2026: News (pending approval)</h2>
+    <ul>
+      <li>News redesigned from the product owner's definition: line log messages from the last 24 hours sent as Alert, High five, Good catch or Rally cry, newest first. Plain messages never show. No pages and no ticker: the last row is cut and fades out, and the list scrolls once halfway through the slide's time.</li>
+      <li>News is a compact log: one card, a row per message split by hairlines, 8 to 10 messages at a glance. News item rows: type (filled Material icon and word in an aligned column), the message with its line breaks, and the time at the right in <code>text/secondary</code> ("Yesterday, 10:56 PM" within 24 hours, new <code>formatNewsTime</code>). Removed the author, the chat type and the date on today's items. Added the <code>front_hand</code>, <code>sports_handball</code> and <code>campaign</code> filled icons.</li>
+      <li>News polish: 5 or more messages show as rows of one log card, 1 to 4 as one card each, taller. Every type has a tinted icon tile (alerts too: no extra wash). A new message, shown for the first time, gets a soft gradient and border in its type's tone and reads "New, 6:45 PM" (News item <code>isNew</code>). Time uses Geist with tabular figures, and rows enter with a short stagger. Types moved to <code>newsType.ts</code>.</li>
+      <li>News review fixes: "New," uses the time's own style, the icon tile keeps its tint on a new row, plain log rows have square corners so the hairlines are straight, while a new message stays a rounded highlighted card inside the log, and the cut row only dims to 45% instead of fading out.</li>
+      <li>Added <code>color/status/info/content</code>, <code>subtle</code> and <code>subtle-border</code> (blue, Dark and Light): informational, not a performance status. Used by Rally cry. Figma variables pending.</li>
+    </ul>
+
+    <h2>December 1, 2026: Highlight and Company update (pending approval)</h2>
+    <ul>
+      <li>Added the Highlight slide. It covers Highlight and Company inherited highlight, which differ only in the header title and an "Inherited from" line with the <code>network_node</code> icon. Removed the Company inherited highlight proposal and its headline and message hierarchy.</li>
+      <li>Added the Attachment view (Content), shared by Highlight and Company update. It replaces the Media frame: one image or PDF at any aspect ratio, PDF pages side by side (at most 3), and text below that shrinks the attachment.</li>
+      <li>Company update uses the Highlight layout without text. Removed the page counter and the "file cannot load" story.</li>
+      <li>Welcome redesigned from the product owner's definition: users created this week, header "Welcome to &lt;location&gt; this week!". 1 to 3 people side by side; 4 or more in a 3 x 3 grid with the highlighted person in a large card; more than 9 cut the next row and scroll as the highlight moves. Added the Person tile (replaces the Person card) and the shared Loading state.</li>
+      <li>Added <code>color/avatar/foreground</code> and <code>color/border/highlight</code> (ring on the highlighted Welcome card: near white in Dark, gray in Light). Light avatar colors are intense with white initials. Welcome cards for 1 to 3 people take the highlighted card's proportion and ambient background. The ambient tint now comes from the photo's dominant color, so photo and initials cards look balanced in Light.</li>
+      <li>Added six avatar colors, <code>color/avatar/background-1</code> to <code>6</code> (Dark and Light, initials at 7.9:1 or more). The highlighted Welcome card takes an ambient background from the photo. Names in the grid show on one line.</li>
+      <li>Added the <code>content</code> type role (Inter Regular 32/40) for free text. It reuses the existing sizes; its Figma text style is pending.</li>
+    </ul>
+
+    <h2>November 29, 2026: Shared pieces from the pilot review (pending approval)</h2>
+    <ul>
+      <li>Crew size indicator: new <code>quiet</code> prop. On or above target it stays neutral ("Target 6.0"); only a short crew shows a status. Round 2 slides use it; Run throughput is unchanged.</li>
+      <li>Progress bar: new <code>lg</code> size (48 px track) for a slide's main progress view; hatching matches the charts.</li>
+      <li>Chart card: the title wraps instead of running past the card edge (long product names, INFO-23).</li>
+      <li>Metric cell: the second line wraps inside the cell instead of running past it.</li>
+      <li>Bar list: new <code>noData</code> row flag (no bar, value in text/secondary), for assets that are not reporting and zero values.</li>
+      <li>Step flow chart: rebuilt for Line balance. The WIP between steps is the bar, the steps are labels with their completed count, and the WIP limit is a dashed labeled line.</li>
+      <li>Person card: fills the height it is given with content centered; photo 240 px.</li>
+      <li>Material icon: added <code>checklist</code> (outlined), for pending data sheets.</li>
+      <li>Added Fact card (Card): secondary facts as one group next to a hero tile. Used by Discrete location, Discrete station, Shift (Fast cycles), Operations and X-Bar R. Facts are 16 px apart.</li>
+      <li>Chart geometry: <code>evenGrid()</code> gives even gridlines (500, 1,000, 1,500) for round 2 hourly charts.</li>
+      <li>Line chart: new <code>bands</code> prop marks stops (negative) and slowdowns (warning) as tinted periods with an icon and a label. Axis and target line come from Chart geometry.</li>
+      <li>Foundations: added <code>color/status/{positive, warning, negative, neutral}/subtle</code> and <code>/subtle-border</code> in Dark and Light, for the Run status badge. Content text on subtle passes 4.5:1 in both modes.</li>
+      <li>Added Run status badge (Status): a line's run state as a tinted pill with its own filled icon (Running, Slow running, Ramp up, Changeover, Stopped, Breakdown, Inactive). Added the seven run state icons to Material icon.</li>
+      <li>Added <code>chartGeometry.ts</code> (Data viz): bar 62% of its slot up to 104 px, 8 px gap floor, radius <code>min(10, bar x 0.15)</code>, shared target line, axis and hatching. Applied to Hourly bar chart (no visible change), Mini hourly bars, Bar list and Step flow chart.</li>
+      <li>Mini hourly bars: redrawn in SVG with the shared geometry (62% bars instead of fixed 4 px gaps, scaled radius, the full chart's hatching and a data/axis baseline).</li>
+      <li>Bar list: end radius from the geometry (4.8 px instead of 8 px) and the shared hatching.</li>
+      <li>Location table (Table): now the shared row layout. Row cards on the sheet, headers on the sheet, location name with a detail line, rows that fill the page between 112 and 184 px.</li>
+      <li>Added Metric cell (Table): the row hero, value and target in a raised container instead of a larger font.</li>
+      <li>Media frame (Content): no card padding or caption row; the file carries the card finish. New <code>loading</code> prop and a No content message. The update's name moves to the slide header.</li>
+    </ul>
+
+    <h2>November 29, 2026: Round 2 slides (pending approval)</h2>
+    <ul>
+      <li>Hourly bar chart: new optional <code>gridValues</code> prop for scales with meaningful steps. Hourly OEE passes 50% and 100%. Without it, the axis keeps every other nice step.</li>
+      <li>Hourly bar chart: a value label that the target line crosses gets a surface-colored plate, so the dashes no longer show between the digits. Labels clear of the line are unchanged.</li>
+      <li>Mini hourly bars: the current hour keeps a minimum height of 8 px, so a stopped line's hatch stays visible. The slide may name the bars with a column header instead of a text summary.</li>
+    </ul>
+
+    <h2>November 28, 2026: Overnight slides (pending approval)</h2>
+    <ul>
+      <li>Added Person card (Content). Used by Welcome.</li>
+      <li>Added Media frame (Content). Used by Company update.</li>
+      <li>Added News item (Content), Empty state message (Feedback) and the content icons campaign, chat, celebration, person, image and inbox (Icon, outlined). Used by News.</li>
+      <li>Added Location table (Table), Status value (Status), Mini hourly bars (Data viz) and the T4 Table template. Used by Shift dashboard and the other multiple location slides.</li>
+      <li>Added Step flow chart (Data viz): steps in process order with labeled WIP. Used by Line balance.</li>
+      <li>Added Line chart (Data viz): one metric over time with labeled reference lines. Used by Counts.</li>
+      <li>Added Bar list (Data viz) and the T2 List + support template.</li>
+      <li>Added Progress bar (Data display): completed of planned with an optional pace marker. Used by Run speed.</li>
+      <li>Hourly bar chart: new optional <code>format</code> and <code>tickFormat</code> props, so OEE and rates show their unit (84.2%). Counts keep the default.</li>
+    </ul>
+
     <h2>November 28, 2026: Guidelines and figures</h2>
     <ul>
       <li>Added the Guidelines pages (Overview, Accessibility, Information design, Brand expression) in English and Spanish, with a Language switch in the Storybook toolbar.</li>

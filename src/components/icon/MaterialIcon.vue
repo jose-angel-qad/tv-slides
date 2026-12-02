@@ -9,6 +9,29 @@ import remove600 from '@material-symbols/svg-600/outlined/remove.svg?raw'
 import chevronLeft from '@material-symbols/svg-600/outlined/chevron_left.svg?raw'
 import chevronRight from '@material-symbols/svg-600/outlined/chevron_right.svg?raw'
 import settings from '@material-symbols/svg-600/outlined/settings.svg?raw'
+// Content icons (Other slides): item types and empty states. Outlined, not filled: they are not status.
+import campaign from '@material-symbols/svg-600/outlined/campaign.svg?raw'
+import chat from '@material-symbols/svg-600/outlined/chat.svg?raw'
+import celebration from '@material-symbols/svg-600/outlined/celebration.svg?raw'
+import person from '@material-symbols/svg-600/outlined/person.svg?raw'
+import image from '@material-symbols/svg-600/outlined/image.svg?raw'
+import inbox from '@material-symbols/svg-600/outlined/inbox.svg?raw'
+import checklist from '@material-symbols/svg-600/outlined/checklist.svg?raw'
+// News types (line log categories): filled, like the badge icons.
+import frontHandFill from '@material-symbols/svg-600/outlined/front_hand-fill.svg?raw'
+import sportsHandballFill from '@material-symbols/svg-600/outlined/sports_handball-fill.svg?raw'
+import campaignFill from '@material-symbols/svg-600/outlined/campaign-fill.svg?raw'
+// Attachments (Highlight, Company update): inherited source and loading.
+import networkNode from '@material-symbols/svg-600/outlined/network_node.svg?raw'
+import progressActivity from '@material-symbols/svg-600/outlined/progress_activity.svg?raw'
+// Run state icons (Run status badge): filled, like the status glyphs.
+import playArrowFill from '@material-symbols/svg-600/outlined/play_arrow-fill.svg?raw'
+import resumeFill from '@material-symbols/svg-600/outlined/resume-fill.svg?raw'
+import trendingUpFill from '@material-symbols/svg-600/outlined/trending_up-fill.svg?raw'
+import swapHorizFill from '@material-symbols/svg-600/outlined/swap_horiz-fill.svg?raw'
+import stopFill from '@material-symbols/svg-600/outlined/stop-fill.svg?raw'
+import errorFill from '@material-symbols/svg-600/outlined/error-fill.svg?raw'
+import doNotDisturbOnFill from '@material-symbols/svg-600/outlined/do_not_disturb_on-fill.svg?raw'
 
 // Inlined as SVG so they render crisply on TVs without a web font. Color is currentColor.
 const ICONS = {
@@ -19,6 +42,25 @@ const ICONS = {
   chevron_left: chevronLeft,
   chevron_right: chevronRight,
   settings,
+  campaign,
+  chat,
+  celebration,
+  person,
+  image,
+  inbox,
+  checklist,
+  front_hand_fill: frontHandFill,
+  sports_handball_fill: sportsHandballFill,
+  campaign_fill: campaignFill,
+  network_node: networkNode,
+  progress_activity: progressActivity,
+  play_arrow_fill: playArrowFill,
+  resume_fill: resumeFill,
+  trending_up_fill: trendingUpFill,
+  swap_horiz_fill: swapHorizFill,
+  stop_fill: stopFill,
+  error_fill: errorFill,
+  do_not_disturb_on_fill: doNotDisturbOnFill,
 } as const
 export type MaterialIconName = keyof typeof ICONS
 

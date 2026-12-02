@@ -20,6 +20,7 @@ const scale = [
   { role: 'Status line (badge) text', style: 'status/line', token: 'status-line', family: 'Inter', weight: 'Medium', size: 'sm (28)', lh: 'xs (36)', tracking: '0', sample: 'On schedule' },
   { role: 'Body: card subtitle, context, axis labels, legend, footer', style: 'body/default', token: 'body', family: 'Inter', weight: 'Regular', size: 'sm (28)', lh: '2xs (34)', tracking: '0', sample: '8h 22m left' },
   { role: 'Body strong: current x-axis tick (Now)', style: 'body/strong', token: 'body-strong', family: 'Inter', weight: 'SemiBold', size: 'sm (28)', lh: '2xs (34)', tracking: '0', sample: 'Now' },
+  { role: 'Content: free text written for a slide (Highlight)', style: 'content/default', token: 'content', family: 'Inter', weight: 'Regular', size: 'md (32)', lh: 'sm (40)', tracking: '0', sample: 'Santo Domingo' },
 ]
 
 // Global layer: Figma variables in the "TV type" collection, bound to every text style.
@@ -79,7 +80,7 @@ const lineHeights = [['2xs', 34], ['xs', 36], ['sm', 40], ['md', 48], ['lg', 52]
     </table>
 
     <h2>Semantic layer: text styles</h2>
-    <p>16 text styles. Each one is a Figma text style bound to the variables above and a token, <code>--rz-tv-type-{role}</code>, written as a <code>font</code> shorthand. Samples are at real size on the 1920 x 1080 canvas.</p>
+    <p>17 text styles (<code>content/default</code> is new and still needs its Figma text style). Each one is a Figma text style bound to the variables above and a token, <code>--rz-tv-type-{role}</code>, written as a <code>font</code> shorthand. Samples are at real size on the 1920 x 1080 canvas.</p>
     <table>
       <thead><tr><th>Role</th><th>Style and token</th><th>Family</th><th>Weight</th><th>Size</th><th>Line height</th><th>Tracking</th></tr></thead>
       <tbody>
