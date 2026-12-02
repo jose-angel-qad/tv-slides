@@ -16,8 +16,9 @@ import { computed, ref } from 'vue'
 //      near-gray, near-white and near-black pixels, then normalized to one saturation and lightness), or the avatar color
 //      without a photo or when the photo has no clear color. It is content color, not a UI token.
 //   2. The photo itself, blurred far past recognition: strong in Dark (the look of YouTube's ambient
-//      mode), a faint texture in Light so the tint leads.
-//   3. A scrim of the surface color, lighter at the top, so the name always sits on a calm base.
+//      mode), a faint texture inside the halo in Light.
+//   3. Dark: a scrim of the surface color, lighter at the top. Light: no scrim; the tint is a soft
+//      halo behind the avatar mixed into the light surface, so the card stays light and calm.
 // `current` marks the grid card of the highlighted person (3 px border/highlight ring inside the card).
 // `colorIndex` (1 to 6) sets the avatar color when the data assigns one.
 // Initials use display roles at a size that reads in the circle (slide title in md, secondary KPI
@@ -78,7 +79,7 @@ function readDominant(e: Event) {
     if (best.w < 8) return // fewer than ~20 colorful pixels: no clear color, keep the avatar color
     const hue = best.h / best.w
     // Normalized so every photo gives a tint as strong as the avatar colors.
-    dominant.value = `hsl(${Math.round(hue * 360)} 55% 50%)`
+    dominant.value = `hsl(${Math.round(hue * 360)} 48% 52%)`
   } catch {
     dominant.value = null
   }
@@ -102,7 +103,7 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
 <template>
   <article class="rz-person-tile" :class="[`size-${props.size}`, { current: props.current }]">
     <div v-if="props.size !== 'md'" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
-      <div class="ambient-tint" :style="{ background: tint }" />
+      <div class="ambient-tint" :style="{ '--tint': tint }" />
       <img v-if="hasPhoto" class="ambient-photo" :src="props.photo" alt="" />
     </div>
     <img
@@ -218,6 +219,7 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   height: 140%;
 }
 .ambient-tint {
+  background: var(--tint);
   opacity: 0.9;
 }
 .has-photo .ambient-tint {
@@ -244,19 +246,27 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
 
 <style>
 /* Light mode ambient. Unscoped on purpose: a scoped :global() would drop the rest of the selector.
-   The tint leads (stronger at the top, lighter under the name, never fading to white) and the photo
-   is only a faint texture, so photo and initials cards have the same weight. */
+   A soft halo instead of a full wash: the card keeps its light surface, and the photo's color (or the
+   avatar color) glows behind the avatar and fades out before the edges. Every card uses the same mix,
+   so photo and initials cards weigh the same. */
 [data-theme='light'] .rz-person-tile .ambient-tint {
-  opacity: 0.4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse 85% 60% at 50% 42%,
+    color-mix(in oklab, var(--tint) 34%, var(--rz-color-surface-default)) 0%,
+    color-mix(in oklab, var(--tint) 14%, var(--rz-color-surface-default)) 55%,
+    var(--rz-color-surface-default) 100%
+  );
+  opacity: 1;
 }
 [data-theme='light'] .rz-person-tile .ambient-photo {
-  opacity: 0.15;
+  opacity: 0.16;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 42%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 42%, #000 0%, transparent 75%);
 }
 [data-theme='light'] .rz-person-tile .ambient::after {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--rz-color-surface-default) 0%, transparent) 0%,
-    color-mix(in srgb, var(--rz-color-surface-default) 45%, transparent) 100%
-  );
+  background: none;
 }
 </style>
