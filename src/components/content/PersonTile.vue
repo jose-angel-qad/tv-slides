@@ -10,10 +10,14 @@ import { computed, ref } from 'vue'
 //   md 96 px: a card in the Welcome grid. Name in the card title role, one line, ellipsis.
 //   lg 320 px: one of 1 to 3 people shown side by side, with the same vertical proportion and
 //     ambient background as xl. Slide title role, one line, ellipsis.
-//   xl 360 px: the highlighted person. Slide title role, wraps (never cut), and an ambient
-//     background: the photo itself, blurred and scaled up behind the card, so the card takes the
-//     photo's colors (like YouTube's ambient mode). Without a photo, the ambient is the avatar color.
-//     A scrim of the surface color keeps the name on a calm, readable base.
+//   xl 360 px: the highlighted person. Slide title role, wraps (never cut).
+// Ambient background (lg and xl), one recipe for every card so photo and initials cards weigh the same:
+//   1. A tint: the photo's dominant color (read from a 32 x 32 canvas, ignoring the face, skin hues and
+//      near-gray, near-white and near-black pixels, then normalized to one saturation and lightness), or the avatar color
+//      without a photo or when the photo has no clear color. It is content color, not a UI token.
+//   2. The photo itself, blurred far past recognition: strong in Dark (the look of YouTube's ambient
+//      mode), a faint texture in Light so the tint leads.
+//   3. A scrim of the surface color, lighter at the top, so the name always sits on a calm base.
 // `current` marks the grid card of the highlighted person (3 px border/highlight ring inside the card).
 // `colorIndex` (1 to 6) sets the avatar color when the data assigns one.
 // Initials use display roles at a size that reads in the circle (slide title in md, secondary KPI
@@ -41,15 +45,74 @@ const colorVar = computed(() => {
   for (const ch of props.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return `var(--rz-color-avatar-background-${(h % 6) + 1})`
 })
+
+// Dominant color of the photo: the most common hue among colorful pixels, weighted by saturation.
+const dominant = ref<string | null>(null)
+function readDominant(e: Event) {
+  dominant.value = null
+  const img = e.target as HTMLImageElement
+  try {
+    const size = 32
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = size
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return
+    ctx.drawImage(img, 0, 0, size, size)
+    const px = ctx.getImageData(0, 0, size, size).data
+    const buckets = Array.from({ length: 12 }, () => ({ w: 0, h: 0, s: 0 }))
+    for (let i = 0; i < px.length; i += 4) {
+      // Skip the face: an ellipse in the middle of the portrait. Clothes and background carry the color.
+      const x = ((i / 4) % size) / size - 0.5
+      const y = Math.floor(i / 4 / size) / size - 0.45
+      if ((x * x) / 0.09 + (y * y) / 0.12 < 1) continue
+      const [h, s, l] = rgbToHsl(px[i], px[i + 1], px[i + 2])
+      if (s < 0.18 || l < 0.12 || l > 0.9) continue
+      // Skip skin hues (about 10 to 45 degrees), which would turn every card peach.
+      if (h > 0.028 && h < 0.125) continue
+      const b = buckets[Math.floor(h * 12) % 12]
+      b.w += s
+      b.h += h * s
+      b.s += s * s
+    }
+    const best = buckets.reduce((a, b) => (b.w > a.w ? b : a))
+    if (best.w < 8) return // fewer than ~20 colorful pixels: no clear color, keep the avatar color
+    const hue = best.h / best.w
+    // Normalized so every photo gives a tint as strong as the avatar colors.
+    dominant.value = `hsl(${Math.round(hue * 360)} 55% 50%)`
+  } catch {
+    dominant.value = null
+  }
+}
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  r /= 255
+  g /= 255
+  b /= 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const l = (max + min) / 2
+  if (max === min) return [0, 0, l]
+  const d = max - min
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [h / 6, s, l]
+}
+const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value : colorVar.value))
 </script>
 
 <template>
   <article class="rz-person-tile" :class="[`size-${props.size}`, { current: props.current }]">
-    <div v-if="props.size !== 'md'" class="ambient" :class="{ 'from-color': !hasPhoto }" aria-hidden="true">
-      <img v-if="hasPhoto" :src="props.photo" alt="" />
-      <div v-else class="ambient-color" :style="{ background: colorVar }" />
+    <div v-if="props.size !== 'md'" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
+      <div class="ambient-tint" :style="{ background: tint }" />
+      <img v-if="hasPhoto" class="ambient-photo" :src="props.photo" alt="" />
     </div>
-    <img v-if="hasPhoto" class="avatar" :src="props.photo" :alt="props.name" @error="failed = true" />
+    <img
+      v-if="hasPhoto"
+      class="avatar"
+      :src="props.photo"
+      :alt="props.name"
+      @load="props.size !== 'md' && readDominant($event)"
+      @error="failed = true"
+    />
     <div v-else class="avatar initials" :style="{ background: colorVar }" aria-hidden="true">{{ initials }}</div>
     <h2 class="name">{{ props.name }}</h2>
   </article>
@@ -140,26 +203,30 @@ const colorVar = computed(() => {
   overflow-wrap: anywhere;
 }
 
-/* Ambient background (lg and xl): the photo blurred far past recognition, so only its colors remain. */
+/* Ambient background (lg and xl). Dark values here; Light values in the unscoped block below. */
 .ambient {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
 }
-.ambient img,
-.ambient-color {
+.ambient-tint,
+.ambient-photo {
   position: absolute;
   inset: -20%;
   width: 140%;
   height: 140%;
+}
+.ambient-tint {
+  opacity: 0.9;
+}
+.has-photo .ambient-tint {
+  opacity: 0.35;
+}
+.ambient-photo {
   object-fit: cover;
   filter: blur(80px) saturate(1.4);
   opacity: 0.7;
-}
-.ambient-color {
-  filter: blur(40px);
-  opacity: 0.9;
 }
 /* Scrim: the surface color over the lower half, where the name sits. */
 .ambient::after {
@@ -176,16 +243,16 @@ const colorVar = computed(() => {
 </style>
 
 <style>
-/* Light mode: a softer ambient. Unscoped on purpose: a scoped :global() would drop the rest of the selector. */
-[data-theme='light'] .rz-person-tile .ambient img {
-  opacity: 0.5;
+/* Light mode ambient. Unscoped on purpose: a scoped :global() would drop the rest of the selector.
+   The tint leads (stronger at the top, lighter under the name, never fading to white) and the photo
+   is only a faint texture, so photo and initials cards have the same weight. */
+[data-theme='light'] .rz-person-tile .ambient-tint {
+  opacity: 0.4;
 }
-/* Light mode without a photo: a subtle wash of the avatar color that stays colored to the bottom,
-   from a stronger tint at the top to a lighter one under the name. */
-[data-theme='light'] .rz-person-tile .ambient.from-color .ambient-color {
-  opacity: 0.45;
+[data-theme='light'] .rz-person-tile .ambient-photo {
+  opacity: 0.15;
 }
-[data-theme='light'] .rz-person-tile .ambient.from-color::after {
+[data-theme='light'] .rz-person-tile .ambient::after {
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--rz-color-surface-default) 0%, transparent) 0%,
