@@ -173,6 +173,8 @@ Format per entry:
 ## News
 - Resolved (December 2): only line log messages sent as Alert, High five, Good catch or Rally cry; plain messages never show. Compact log rows: type (icon and word), message with its line breaks, time at the right ("Yesterday, 10:56 PM" within 24 hours). No ticker, no pages: the last row is cut and the list scrolls once halfway through the slide's time.
 - Resolved (December 2): Rally cry is blue, with the new `status/info` tokens (content, subtle, subtle-border).
+- Resolved (December 2, closed): 5 or more messages as square rows of one log card, 1 to 4 as one rounded card each. Every type has a tinted icon tile. A new message is a rounded highlighted card inside the log (soft gradient and border in its type's tone, tile keeps its tint) and reads "New, 6:45 PM" in the time's own style. The cut row dims to 45%.
+- Question: should the ticker come back as a footer variant with scrolling text? Assumption used: no ticker in this version (BRAND-01).
 - Question: what counts as new? Assumption used: a message shown on the slide for the first time (the data sets `isNew`). If most messages are new (for example the first showing of the day), the highlight loses its meaning; a cap could apply.
 - Question: are the items the last 24 hours or the current shift? Assumption used: the last 24 hours, newest first.
 - Pending: Figma variables for `status/info/content`, `status/info/subtle` and `status/info/subtle-border`.
