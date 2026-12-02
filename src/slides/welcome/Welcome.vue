@@ -25,8 +25,8 @@ import type { WelcomeData } from './types'
 //   has an ambient background from the photo and a 4:5 portrait (initials stay square).
 // - 4 or more: a 3 x 3 grid on the left and, on the right, the container with the highlighted user's
 //   large card, flush at the sides and the bottom. The highlight moves to the next user each time
-//   the slide comes back in the rotation. That user's grid card takes a soft wash of the same photo
-//   tint as the large card: no ring, and the other cards keep full opacity.
+//   the slide comes back in the rotation. That user's grid card takes the same ambient background as
+//   the large card: no ring, and the other cards keep full opacity.
 // - More than 9: the grid shows the next row cut at the bottom, like a list that scrolls. As the
 //   highlight moves past the third row, the grid scrolls so the highlighted user is always visible.
 //   Over the rotations every user is highlighted once.

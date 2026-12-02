@@ -41,7 +41,7 @@ One new user on the Welcome slide: photo, name and job title. Pending approval.
 - Sizes: `md` (104 px photo, card title role) for the grid and `lg` (a 4:5 portrait, 320 x 400 px, or the 320 px square avatar without a photo; slide title role) for 1 to 3 people. Both cut the name and the job title to one line with an ellipsis.
 - `xl` is the highlighted person: always a 4:5 portrait (352 x 440 px) cropped from the photo, or the 352 px square avatar when there is no photo. Name and job title show in full (they wrap). The card sits flush in the Welcome spotlight container, so it has no border or shadow.
 - Job title: below the name in `text/secondary`, subtle through weight and color (body, 28 px, in `md`; slide location, 44 px, in `lg` and `xl`). Without a title (not filled in Admin) only the name shows.
-- Background color always comes from the photo (its dominant color, ignoring the face and skin hues), or from the avatar color without a photo. `lg` and `xl` take an ambient background (the blurred photo, the tint and a surface scrim). `current` (the highlighted person's grid card) takes a soft wash of the same tint. No ring, and the other cards keep full opacity.
+- Background color always comes from the photo (its dominant color, ignoring the face and skin hues), or from the avatar color without a photo. `lg` and `xl` take an ambient background (the blurred photo, the tint and a surface scrim). `current` (the highlighted person's grid card) takes the same ambient background as the large card. No ring, and the other cards keep full opacity.
 - Props: `name`, `photo`, `size`, `current`, `colorIndex`, `title`.
 
 <Stories />

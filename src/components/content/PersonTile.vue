@@ -21,8 +21,8 @@ import { computed, ref } from 'vue'
 // (body in md, slide location in lg and xl).
 // Background color always comes from the photo: its dominant color (or the avatar color when the
 // user has no photo). lg and xl take an ambient background (the blurred photo, the tint and a surface
-// scrim); the highlighted person's grid card (`current`) takes a soft wash of the same tint. No ring,
-// and the other cards keep full opacity.
+// scrim); the highlighted person's grid card (`current`) takes the same ambient background as the
+// large card, so both read as one person. No ring, and the other cards keep full opacity.
 // `colorIndex` (1 to 6) sets the avatar color when the data assigns one.
 // Initials use display roles at a size that reads in the square (slide title in md, secondary KPI
 // value in lg and xl): they are a picture of the name, not a value.
@@ -116,7 +116,7 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
     :class="[`size-${props.size}`, { current: props.current }]"
     :style="{ '--tint': tint }"
   >
-    <div v-if="props.size !== 'md'" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
+    <div v-if="props.size !== 'md' || props.current" class="ambient" :class="{ 'has-photo': hasPhoto }" aria-hidden="true">
       <div class="ambient-tint" />
       <img v-if="hasPhoto" class="ambient-photo" :src="props.photo" alt="" />
       <!-- Without a photo (Light): a blurred mesh of the avatar color stands in for the blurred photo. -->
@@ -157,17 +157,6 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   border-radius: var(--rz-radius-lg);
   background: var(--rz-gradient-surface-default);
   box-shadow: var(--rz-elevation-card);
-}
-/* The highlighted person's grid card: a soft wash of the photo's tint over the card, no ring.
-   Light values in the unscoped block below. */
-.rz-person-tile.current {
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--tint) 34%, transparent) 0%,
-      color-mix(in srgb, var(--tint) 14%, transparent) 100%
-    ),
-    var(--rz-gradient-surface-default);
 }
 .avatar {
   position: relative;
@@ -272,7 +261,7 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
   text-wrap: balance;
 }
 
-/* Ambient background (lg and xl). Dark values here; Light values in the unscoped block below. */
+/* Ambient background (lg, xl and the current grid card). Dark values here; Light values in the unscoped block below. */
 .ambient {
   position: absolute;
   inset: 0;
@@ -321,15 +310,6 @@ const tint = computed(() => (hasPhoto.value && dominant.value ? dominant.value :
    Same structure as Dark, across the whole card: the blurred photo (or a blurred mesh of the avatar
    color), a light tint of the dominant color and a surface scrim. Cards with and without a photo use
    the same layers and opacities, so they look alike. */
-[data-theme='light'] .rz-person-tile.current {
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--tint) 18%, transparent) 0%,
-      color-mix(in srgb, var(--tint) 6%, transparent) 100%
-    ),
-    var(--rz-gradient-surface-default);
-}
 [data-theme='light'] .rz-person-tile .ambient-tint {
   opacity: 0.08;
 }

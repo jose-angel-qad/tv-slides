@@ -240,7 +240,7 @@ Welcome slides for new hires.
 - Every layout sits in a container with a top bar: "New this week!" at the left (card title role, text/primary) and the company logo at the right (Light and Dark variants; it fits the label's line, so the top bar keeps its height; no logo, no gap).
 - 1 to 3 users: the container wraps the cards, centered side by side, none highlighted.
 - 4 or more: a 3 x 3 grid and, on the right, the container with the highlighted user's large card filling the rest. The highlight moves to the next user each time the slide comes back in the rotation.
-- Highlight: background color always comes from the photo (or the avatar color without one). The large card has an ambient background; the active grid card a soft wash of the same tint. No ring; the other cards keep full opacity.
+- Highlight: background color always comes from the photo (or the avatar color without one). The large card has an ambient background; the active grid card the same ambient background, so both read as one person. No ring; the other cards keep full opacity.
 - Text: grid and side-by-side cards cut name and job title to one line; the large card shows both in full.
 - More than 9: the bottom row is cut, like a list that scrolls. The cards shrink only enough to show a strip of that row (48 px), which dims softly to 30%. As the highlight moves on, the grid scrolls so every user is shown and highlighted once.
 - Base case: Grid with nine new users.

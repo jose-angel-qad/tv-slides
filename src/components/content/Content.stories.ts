@@ -24,7 +24,7 @@ export const News: StoryObj = {
 }
 
 // Person tile: grid cards (md, name and title on one line each; one without a title), the highlighted
-// grid card (current, a soft wash of the photo's tint) and the large card (xl: a 4:5 portrait from the
+// grid card (current, the same ambient background as the large card) and the large card (xl: a 4:5 portrait from the
 // photo with an ambient background, or the square avatar).
 export const Person: StoryObj = {
   name: 'Person tile',
