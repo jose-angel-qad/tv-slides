@@ -21,15 +21,23 @@ import type { WelcomeData } from './types'
 //   proportion and the ambient background of the highlighted card.
 // - 4 or more: a 3 x 3 grid on the left and, on the right, a large gradient card with the
 //   highlighted user. The highlight moves to the next user each time the slide comes back in the
-//   rotation, and the grid card of that user carries a ring.
+//   rotation. That user's grid card and the large card share one tint (color/surface/highlight-subtle
+//   in the grid, color/surface/highlight in the large card): no ring, and the other cards keep full
+//   opacity.
+// - The large card sits in a spotlight container (surface gradient, border, radius lg) with a top bar:
+//   "New this week" at the left and the company logo, Light or Dark variant, at the right. No
+//   padding at the sides or the bottom, so the card fills the container. Without a logo the top bar
+//   shows only the label.
 // - More than 9: the grid shows the next row cut at the bottom, like a list that scrolls. As the
 //   highlight moves past the third row, the grid scrolls so the highlighted user is always visible.
 //   Over the rotations every user is highlighted once.
 //
-// Names: one line with an ellipsis in the grid and the side-by-side cards; the highlighted card
-// shows the whole name over an ambient background taken from the photo.
+// Photos are rounded squares (a circle reads as a video call); the large card shows a 4:5 portrait
+// when the photo allows it (Person tile).
+// Names: one line with an ellipsis in the grid and the side-by-side cards; the large card shows the
+// whole name. Job titles (`showJobTitles`, off by default) go below the name, up to two lines.
 //
-// Not shown: role, start date and introduction (only avatar and name), page counters.
+// Not shown: start date and introduction, page counters.
 const props = defineProps<{ data: WelcomeData }>()
 const d = computed(() => props.data)
 const count = computed(() => d.value.users.length)
@@ -41,12 +49,16 @@ const COLS = 3
 const ROWS = 3
 const PEEK = 0.35
 const GAP = 24 // spacing md
+// With job titles a card needs 248 px (photo, name, two title lines). Rows never get shorter, so with
+// more than 9 users less of the next row shows.
+const MIN_ROW_WITH_TITLES = 248
 const viewport = ref<HTMLElement | null>(null)
 const { height } = useElementSize(viewport)
 const overflow = computed(() => count.value > COLS * ROWS)
 const rowH = computed(() => {
   const h = height.value
-  return overflow.value ? (h - ROWS * GAP) / (ROWS + PEEK) : (h - (ROWS - 1) * GAP) / ROWS
+  const row = overflow.value ? (h - ROWS * GAP) / (ROWS + PEEK) : (h - (ROWS - 1) * GAP) / ROWS
+  return d.value.showJobTitles ? Math.max(row, MIN_ROW_WITH_TITLES) : row
 })
 const totalRows = computed(() => Math.ceil(count.value / COLS))
 const current = computed(() => (count.value ? (d.value.currentIndex ?? 0) % count.value : 0))
@@ -70,7 +82,17 @@ const highlighted = computed(() => d.value.users[current.value])
 
     <!-- 1 to 3: side by side, centered, no highlight. -->
     <div v-else-if="!featured" class="row">
-      <PersonTile v-for="u in d.users" :key="u.id" class="row-tile" :name="u.name" :photo="u.photo" :color-index="u.avatarColor" size="lg" />
+      <PersonTile
+        v-for="u in d.users"
+        :key="u.id"
+        class="row-tile"
+        :name="u.name"
+        :photo="u.photo"
+        :color-index="u.avatarColor"
+        :title="u.jobTitle"
+        :show-title="d.showJobTitles"
+        size="lg"
+      />
     </div>
 
     <!-- 4 or more: grid and the highlighted user. -->
@@ -86,12 +108,32 @@ const highlighted = computed(() => d.value.users[current.value])
             :name="u.name"
             :photo="u.photo"
             :color-index="u.avatarColor"
+            :title="u.jobTitle"
+            :show-title="d.showJobTitles"
             size="md"
             :current="i === current"
           />
         </div>
       </div>
-      <PersonTile v-if="highlighted" class="featured" :name="highlighted.name" :photo="highlighted.photo" :color-index="highlighted.avatarColor" size="xl" />
+      <section v-if="highlighted" class="spotlight">
+        <header class="topbar">
+          <p class="label">New this week</p>
+          <template v-if="d.companyLogo">
+            <img class="logo logo-light" :src="d.companyLogo.light" :alt="d.companyLogo.name" />
+            <img class="logo logo-dark" :src="d.companyLogo.dark ?? d.companyLogo.light" :alt="d.companyLogo.name" />
+          </template>
+        </header>
+        <PersonTile
+          :key="highlighted.id"
+          class="featured"
+          :name="highlighted.name"
+          :photo="highlighted.photo"
+          :color-index="highlighted.avatarColor"
+          :title="highlighted.jobTitle"
+          :show-title="d.showJobTitles"
+          size="xl"
+        />
+      </section>
     </div>
   </div>
 </template>
@@ -146,7 +188,52 @@ const highlighted = computed(() => d.value.users[current.value])
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--rz-spacing-md);
 }
-.featured {
+.spotlight {
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--rz-color-border-subtle);
+  border-radius: var(--rz-radius-lg);
+  background: var(--rz-gradient-surface-default);
+  box-shadow: var(--rz-elevation-card);
+}
+/* Top bar: padding only here. The card below fills the container at the sides and the bottom. */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--rz-spacing-sm) var(--rz-spacing-md);
+}
+.label {
+  margin: 0;
+  font: var(--rz-tv-type-body-strong);
+  color: var(--rz-color-text-secondary);
+}
+.logo {
+  display: block;
+  /* Fixed geometry: a small logo, 40 px tall, at most 240 px wide. */
+  height: 40px;
+  max-width: 240px;
+  object-fit: contain;
+}
+.logo-light {
+  display: none;
+}
+.featured {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--rz-radius-lg) var(--rz-radius-lg) 0 0;
+}
+</style>
+
+<style>
+/* Light uses the Light variant of the logo. Unscoped: the theme attribute sits outside the slide. */
+[data-theme='light'] .rz-welcome .logo-light {
+  display: block;
+}
+[data-theme='light'] .rz-welcome .logo-dark {
+  display: none;
 }
 </style>

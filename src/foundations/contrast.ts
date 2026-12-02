@@ -43,8 +43,10 @@ export interface ContrastPair {
 // Pairs every slide depends on. Token keys without the "color." prefix.
 // surface.raised is translucent; it sits on the tile gradient, so it is measured over gradient.surface.end.
 export const CONTRAST_PAIRS: ContrastPair[] = [
-  { fg: 'border.highlight', bg: 'surface.default', min: 3, use: 'Highlighted card ring' },
-  { fg: 'border.highlight', bg: 'gradient.surface.end', min: 3, use: 'Highlighted card ring' },
+  { fg: 'text.primary', bg: 'surface.highlight', min: 7, use: 'Highlighted person name (Welcome)' },
+  { fg: 'text.secondary', bg: 'surface.highlight', min: 4.5, use: 'Highlighted person job title (Welcome)' },
+  { fg: 'text.primary', bg: 'surface.highlight-subtle', min: 7, use: 'Highlighted grid card name (Welcome)' },
+  { fg: 'text.secondary', bg: 'surface.highlight-subtle', min: 4.5, use: 'Highlighted grid card job title (Welcome)' },
   { fg: 'avatar.foreground', bg: 'avatar.background-1', min: 4.5, use: 'Avatar initials' },
   { fg: 'avatar.foreground', bg: 'avatar.background-2', min: 4.5, use: 'Avatar initials' },
   { fg: 'avatar.foreground', bg: 'avatar.background-3', min: 4.5, use: 'Avatar initials' },

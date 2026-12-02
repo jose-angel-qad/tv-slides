@@ -235,12 +235,15 @@ Welcome slides for new hires.
 - Definition (product owner, December 1, 2026): shows the users created this week in a location, site or organization. Users are created from Users in Redzone.
 - Header: "Welcome to <location, site or organization> this week!", with Welcome in bold as the slide name.
 - Key question: Who joined us this week?
-- Must show: avatar and name of each new user. Nothing else.
+- Must show: photo and name of each new user. The job title is optional (off by default).
+- Photos are rounded squares, not circles (a circle reads as a video call). The highlighted user gets a 4:5 portrait when the photo allows it (as tall as it is wide or taller, and 400 px tall or more), otherwise a rounded square. Center crop on the face.
 - 1 to 3 users: centered side by side, none highlighted.
-- 4 or more: a 3 x 3 grid and, on the right, a large gradient card with the highlighted user. The highlight moves to the next user each time the slide comes back in the rotation.
+- 4 or more: a 3 x 3 grid and, on the right, a spotlight container with a top bar ("New this week" at the left, the company logo at the right, Light and Dark variants; no logo, no gap) and the highlighted user's large card filling the rest. The highlight moves to the next user each time the slide comes back in the rotation.
+- Highlight: the active grid card and the large card share one tint, `color/surface/highlight-subtle` in the grid and `color/surface/highlight` in the large card. No ring; the other cards keep full opacity.
+- Job title (when on): below the name, subtle through weight and color, 28 px or more, up to two lines, never cut. Cards keep the same height with or without it.
 - More than 9: the bottom row is cut, like a list that scrolls. As the highlight moves on, the grid scrolls so every user is shown and highlighted once.
 - Base case: Grid with nine new users.
-- Edge cases: One new user; Three new users side by side; Grid with six new users; Grid with 14 users, next row cut; Grid with 14 users after the scroll; No new users this week; Loading.
+- Edge cases: One new user; Three new users side by side; Grid with six new users; Grid with 14 users, next row cut; Grid with 14 users after the scroll; Grid with job titles; Grid without a company logo; Highlighted user with a small photo; No new users this week; Loading.
 
 ## Highlight and Company Inherited Highlight
 Definition (product owner, December 1, 2026). Not in the Knowledge Base.

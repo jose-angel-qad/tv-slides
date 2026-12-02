@@ -6,10 +6,13 @@ import {
   welcomeFourteen,
   welcomeFourteenLater,
   welcomeLoading,
+  welcomeNoLogo,
+  welcomeSmallPhoto,
   welcomeNine,
   welcomeOne,
   welcomeSix,
   welcomeThree,
+  welcomeTitles,
 } from './mock'
 import type { WelcomeData } from './types'
 
@@ -30,5 +33,8 @@ export const Three: Story = { name: 'Three new users side by side', args: { data
 export const Six: Story = { name: 'Grid with six new users', args: { data: welcomeSix } }
 export const Fourteen: Story = { name: 'Grid with 14 users, next row cut', args: { data: welcomeFourteen } }
 export const FourteenLater: Story = { name: 'Grid with 14 users after the scroll', args: { data: welcomeFourteenLater } }
+export const Titles: Story = { name: 'Grid with job titles', args: { data: welcomeTitles } }
+export const NoLogo: Story = { name: 'Grid without a company logo', args: { data: welcomeNoLogo } }
+export const SmallPhoto: Story = { name: 'Highlighted user with a small photo', args: { data: welcomeSmallPhoto } }
 export const Empty: Story = { name: 'No new users this week', args: { data: welcomeEmpty } }
 export const Loading: Story = { name: 'Loading', args: { data: welcomeLoading } }

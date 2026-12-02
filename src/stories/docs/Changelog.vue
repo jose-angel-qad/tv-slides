@@ -9,6 +9,15 @@ import DocPage from './DocPage.vue'
       <li>Shift throughput: the crew tile no longer uses the <code>quiet</code> prop. A crew on or above target shows the positive status ("On target" or "Above target"), a short crew shows the negative one. The <code>quiet</code> prop stays available in Crew size indicator.</li>
     </ul>
 
+    <h2>December 3, 2026: Welcome review (pending approval)</h2>
+    <ul>
+      <li>Person tile: photos are rounded squares instead of circles (a circle reads as a video call), slightly larger in the grid (104 px). The large card shows a 4:5 portrait (352 x 440 px) when the photo is at least as tall as it is wide and 400 px tall, otherwise a rounded square. Center crop, a little above the middle. Added the Person tile story.</li>
+      <li>Highlight: removed the ring on the active grid card. The active card and the large card share one tint, <code>color/surface/highlight-subtle</code> (grid) and <code>color/surface/highlight</code> (large card), added for Dark and Light. Removed <code>color/border/highlight</code>. Other cards keep full opacity.</li>
+      <li>Job title: optional (<code>showJobTitles</code> on the slide, <code>showTitle</code> on the tile, off by default), below the name in <code>text/secondary</code> at 28 px or more, up to two lines, never cut. Cards keep room for two lines, so names line up with or without a title.</li>
+      <li>The large card sits in a spotlight container (surface gradient, border, radius lg) with a top bar: "New this week" and the company logo (Light and Dark variants; without a logo the top bar shows only the label). No padding at the sides or bottom. The large card no longer has an ambient background; 1 to 3 people side by side keep it.</li>
+      <li>New stories: Grid with job titles, Grid without a company logo, Highlighted user with a small photo.</li>
+    </ul>
+
     <h2>December 2, 2026: News (pending approval)</h2>
     <ul>
       <li>News redesigned from the product owner's definition: line log messages from the last 24 hours sent as Alert, High five, Good catch or Rally cry, newest first. Plain messages never show. No pages and no ticker: the last row is cut and fades out, and the list scrolls once halfway through the slide's time.</li>
