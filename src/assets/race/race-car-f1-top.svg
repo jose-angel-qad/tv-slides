@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 144 386 206" fill="none">
+  <!--
+    Race car, top view, facing right. Handoff resource for the Run speed slide.
+    Base: formula-one_8608298.svg (same geometry), restyled: carbon tires, chassis sheen, helmet and halo.
+    Status color: every part drawn with fill="currentColor" (body, wings) takes the CSS color of the
+    element that inlines this file (RaceCar sets it from the status tokens). All other colors below
+    live only in this file; they are not design tokens on purpose.
+    Gradient ids are prefixed "rc-"; RaceCar makes them unique per instance.
+  -->
+  <defs>
+    <linearGradient id="rc-tire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#626874"/>
+      <stop offset="0.5" stop-color="#2a2d34"/>
+      <stop offset="1" stop-color="#15171b"/>
+    </linearGradient>
+    <linearGradient id="rc-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="rc-nose" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="rc-seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262a31"/>
+      <stop offset="1" stop-color="#0b0c0f"/>
+    </linearGradient>
+    <linearGradient id="rc-airbox" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f1013"/>
+      <stop offset="1" stop-color="#2d3139"/>
+    </linearGradient>
+    <path id="rc-rear-wing" d="m79.415 194.115c0-10.485-7.535-19.243-17.475-21.144v147.537c9.94-1.9 17.475-10.659 17.475-21.144z"/>
+    <path id="rc-body" fill-rule="evenodd" clip-rule="evenodd" d="m181.564 284.032c1.188 0 2.316.521 3.086 1.426l20.452 24.045c4.583 5.386 11.268 8.476 18.342 8.476h57.932c3.66 0 6.638-2.978 6.638-6.638v-27.137c0-4.425 3.174-8.122 7.547-8.792l71.28-10.963 58.081-8.935c.543-.083 1.077-.234 1.586-.449 2.474-1.042 4.073-3.455 4.073-6.145v-4.36c0-2.691-1.599-5.104-4.074-6.146-.509-.214-1.042-.365-1.583-.448l-129.365-19.898c-4.37-.669-7.544-4.367-7.544-8.792v-27.136c0-3.66-2.978-6.639-6.638-6.639h-57.932c-7.073 0-13.758 3.089-18.342 8.477l-20.452 24.045c-.77.905-1.898 1.426-3.086 1.426h-94.047v74.584zm32.737-59.788c0-2.237 1.814-4.051 4.051-4.051h38.056c7.089 0 13.755 2.761 18.771 7.774 5.014 5.018 7.775 11.684 7.775 18.773 0 14.638-11.909 26.547-26.547 26.547h-38.056c-2.237 0-4.051-1.814-4.051-4.051v-44.992zm-104.076 3.697h65.28c2.237 0 4.051 1.814 4.051 4.051v29.496c0 2.237-1.814 4.051-4.051 4.051h-65.28c-2.237 0-4.051-1.814-4.051-4.051v-29.496c0-2.238 1.814-4.051 4.051-4.051z"/>
+    <clipPath id="rc-helmet-clip"><circle cx="244" cy="246.7" r="12"/></clipPath>
+  </defs>
+
+  <!-- Axles and front suspension -->
+  <g fill="#3a3f48">
+    <path d="m125.695 292.133h13.639v16.176h-13.639z"/>
+    <path d="m125.695 185.17h13.639v16.176h-13.639z"/>
+    <path d="m363.405 309.434v-36.261l-12.92 1.987v34.274z"/>
+    <path d="m350.485 184.046v34.272l12.92 1.987v-36.259z"/>
+  </g>
+
+  <!-- Tires: carbon gradient with a pale compound stripe on the tread -->
+  <g fill="url(#rc-tire)" stroke="#7b818d" stroke-opacity="0.55" stroke-width="1.2">
+    <rect x="106.876" y="151" width="51.278" height="26.068" rx="5.9"/>
+    <rect x="106.876" y="316.411" width="51.278" height="26.104" rx="5.9"/>
+    <rect x="332.283" y="151" width="49.327" height="25.944" rx="5.7"/>
+    <rect x="332.283" y="317.536" width="49.327" height="25.979" rx="5.7"/>
+  </g>
+  <g fill="#e9ecf1" fill-opacity="0.9">
+    <rect x="130.5" y="152.5" width="4" height="23"/>
+    <rect x="130.5" y="317.9" width="4" height="23"/>
+    <rect x="355" y="152.5" width="4" height="23"/>
+    <rect x="355" y="319" width="4" height="23"/>
+  </g>
+
+  <!-- Rear wing: livery color, darkened -->
+  <use href="#rc-rear-wing" fill="currentColor"/>
+  <use href="#rc-rear-wing" fill="#000" fill-opacity="0.22"/>
+  <rect x="68.2" y="190" width="2.2" height="113" rx="1.1" fill="#fff" fill-opacity="0.35"/>
+
+  <!-- Front wing: livery color, darkened -->
+  <g fill="currentColor">
+    <path d="m412.764 178.81v49.087l11.266 1.734v-50.821z"/>
+    <path d="m424.03 314.669v-50.821l-11.266 1.733v49.088z"/>
+  </g>
+  <g fill="#000" fill-opacity="0.18">
+    <path d="m412.764 178.81v49.087l11.266 1.734v-50.821z"/>
+    <path d="m424.03 314.669v-50.821l-11.266 1.733v49.088z"/>
+  </g>
+
+  <!-- Openings under the body: cockpit, engine cover -->
+  <path fill="#0d0e11" d="M214.301 224.244c0-2.237 1.814-4.051 4.051-4.051h38.056c7.089 0 13.755 2.761 18.771 7.774 5.014 5.018 7.775 11.684 7.775 18.773 0 14.638-11.909 26.547-26.547 26.547h-38.056c-2.237 0-4.051-1.814-4.051-4.051v-44.992z"/>
+  <path fill="#0d0e11" d="M110.225 227.941h65.28c2.237 0 4.051 1.814 4.051 4.051v29.496c0 2.237-1.814 4.051-4.051 4.051h-65.28c-2.237 0-4.051-1.814-4.051-4.051v-29.496c0-2.238 1.814-4.051 4.051-4.051z"/>
+  <path fill="url(#rc-seat)" d="m274.853 246.74c0-4.926-1.919-9.558-5.402-13.044-3.484-3.482-8.116-5.4-13.042-5.4h-34.006v36.889h34.006c10.169-.001 18.444-8.275 18.444-18.445z"/>
+  <path fill="url(#rc-airbox)" d="m114.276 236.043h57.177v21.394h-57.177z"/>
+
+  <!-- Body: livery color, then sheen, nose light and intakes -->
+  <use href="#rc-body" fill="currentColor"/>
+  <use href="#rc-body" fill="#fff" fill-opacity="0.14"/>
+  <use href="#rc-body" fill="url(#rc-sheen)"/>
+  <path d="M290 241.2 436 244.6v4.2L290 252.2z" fill="url(#rc-nose)"/>
+  <g fill="#000" fill-opacity="0.5">
+    <rect x="236" y="187" width="38" height="5" rx="2.5"/>
+    <rect x="236" y="301.4" width="38" height="5" rx="2.5"/>
+  </g>
+
+  <!-- Halo and helmet -->
+  <path d="M228 228.5c14-3 29 3 33 18.2-4 15.200-19 21.200-33 18.200" stroke="#2e333b" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="244" cy="246.7" r="12" fill="#f3f4f6"/>
+  <g clip-path="url(#rc-helmet-clip)">
+    <rect x="230" y="245" width="28" height="3.4" fill="currentColor"/>
+    <ellipse cx="251.5" cy="246.7" rx="3.6" ry="8" fill="#1a2230"/>
+  </g>
+</svg>

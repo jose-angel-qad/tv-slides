@@ -7,6 +7,9 @@ import LineChart from './LineChart.vue'
 import BarList from './BarList.vue'
 import StepFlowChart from './StepFlowChart.vue'
 import MiniHourlyBars from './MiniHourlyBars.vue'
+import SpeedGauge from './SpeedGauge.vue'
+import RaceTrack from './RaceTrack.vue'
+import RaceCar from './RaceCar.vue'
 
 const meta: Meta = { title: 'Components/Data viz' }
 export default meta
@@ -122,6 +125,67 @@ export const MiniBars: StoryObj = {
     template: `<StoryFrame :width="480">
       <MiniHourlyBars :values="[84, 88, 86, 90, 82, 87, 85, 89, 86, 88, 84, 41]" :target="80" :current-index="11" />
       <MiniHourlyBars :values="[80, 72, 65, 58, 70, 62, 55, 68, 61, 59, 64, 12]" :target="80" :current-index="11" :height="96" />
+    </StoryFrame>`,
+  }),
+}
+
+// Speed gauge: above pace (positive), below pace (negative, red mark on the empty track), over the scale
+// (fills the arc, the number keeps the real value) and stopped (speed 0, no fill).
+const gaugeBox = 'display: flex; flex-direction: column; width: 640px; height: 300px; padding: 24px; border: 1px solid var(--rz-color-border-subtle); border-radius: var(--rz-radius-lg); background: var(--rz-color-surface-default)'
+export const Gauge: StoryObj = {
+  name: 'Speed gauge',
+  render: () => ({
+    components: { StoryFrame, SpeedGauge },
+    setup: () => ({ gaugeBox }),
+    template: `<StoryFrame>
+      <div style="display: flex; gap: 32px; flex-wrap: wrap">
+        <div :style="gaugeBox"><SpeedGauge :value="97.5" :max="130" :marker="74" status="positive" label="Speed 97.5 per minute, pace 74" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="61.5" :max="120" :marker="88" status="negative" label="Speed 61.5 per minute, pace 88" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="148.2" :max="130" :marker="74" status="positive" label="Speed 148.2 per minute, pace 74" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="123.4" :max="130" :marker="74" status="positive" label="Speed 123.4 per minute, pace 74" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="200300" :max="325000" :marker="240000" status="negative" label="Speed 200,300 per minute, pace 240,000" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="0" :max="130" :marker="74" status="negative" label="Speed 0 per minute, pace 74" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="66" :max="130" :marker="64" status="positive" label="Speed 66 per minute, pace 64: value and pace near the middle" /></div>
+        <div :style="gaugeBox"><SpeedGauge :value="130" :max="130" :marker="126" status="positive" label="Speed 130 per minute, pace 126: at max" /></div>
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Race track: ahead, on pace (neutral, cars level), behind, and a complete run (no chip, no time left).
+const trackBox = 'display: flex; flex-direction: column; width: 1792px; height: 260px; padding: 24px 40px; border: 1px solid var(--rz-color-border-subtle); border-radius: var(--rz-radius-lg); background: var(--rz-color-surface-default)'
+export const Track: StoryObj = {
+  name: 'Race track',
+  render: () => ({
+    components: { StoryFrame, RaceTrack },
+    setup: () => ({ trackBox }),
+    template: `<StoryFrame>
+      <div :style="trackBox"><RaceTrack :value="16392" :max="48000" :pace="12634" status="positive" pill-text="3,758 pouches ahead overall" status-label="Ahead of pace" time-value="7h 7m" started-time="5:29 PM" eta-time="9:36 PM" time-hint="At the current pace of 74/min" label="16,392 of 48,000 pouches. 3,758 pouches ahead. 7h 7m to finish." /></div>
+      <div :style="trackBox"><RaceTrack :value="16392" :max="48000" :pace="16340" status="neutral" pill-text="On pace overall" status-label="On pace" time-value="7h 7m" started-time="5:29 PM" eta-time="9:36 PM" time-hint="At the current pace of 74/min" label="16,392 of 48,000 pouches. On pace. 7h 7m to finish." /></div>
+      <div :style="trackBox"><RaceTrack :value="16392" :max="48000" :pace="21500" status="negative" pill-text="5,108 pouches behind overall" status-label="Behind pace" time-value="9h 40m" started-time="5:29 PM" eta-time="Tomorrow 12:36 AM" time-hint="At the current pace of 88/min" label="16,392 of 48,000 pouches. 5,108 pouches behind. 9h 40m to finish." /></div>
+      <div :style="trackBox"><RaceTrack :value="48000" :max="48000" :pace="47400" status="neutral" status-label="Run complete"  label="48,000 of 48,000 pouches. Run complete." /></div>
+    </StoryFrame>`,
+  }),
+}
+
+// Race car: the actual car in each status (livery from the status color) and the ghost.
+export const Car: StoryObj = {
+  name: 'Race car',
+  render: () => ({
+    components: { StoryFrame, RaceCar },
+    template: `<StoryFrame>
+      <div style="display: flex; gap: 48px; align-items: center">
+        <RaceCar variant="actual" status="positive" :size="360" />
+        <RaceCar variant="actual" status="neutral" :size="360" />
+        <RaceCar variant="actual" status="negative" :size="360" />
+        <RaceCar variant="ghost" :size="360" />
+      </div>
+      <div style="display: flex; gap: 48px; align-items: center">
+        <RaceCar variant="actual" status="positive" :size="140" />
+        <RaceCar variant="actual" status="neutral" :size="140" />
+        <RaceCar variant="actual" status="negative" :size="140" />
+        <RaceCar variant="ghost" :size="140" />
+      </div>
     </StoryFrame>`,
   }),
 }

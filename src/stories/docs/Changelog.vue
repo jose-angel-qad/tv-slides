@@ -4,6 +4,16 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 3, 2026: Run speed (pending approval)</h2>
+    <ul>
+      <li>Run speed redesigned around speed: the gauge on the left of the value in the hero, a Fact card (run average, planned rate with the on schedule rate, unplanned downtime) and a race track of the run against the schedule, with the time to finish, the start and the ETA to the right of the finish line, and the pace under the hero value.</li>
+      <li>Speed gauge: no pace label (a pace line sits under the value), wider, shorter needle with no hub and a hint of the status color, the min, middle and max values inside the ring, a clean glow (no grey fade), and a Light treatment of the arc gradient and glow. Race track: time column with Time to finish, Started and ETA; the lane line stops before the finish strip. KPI tile: new <code>detail</code> slot. New <code>formatDayPart</code> helper (Tomorrow, Yesterday, weekday, date).</li>
+      <li>Added Speed gauge, Race track and Race car (Data viz). The gauge is a semicircle with square ends, a gradient from a darker shade of the status color, an inner glow cut at the value and a tapered needle, all from status tokens. The car artwork lives in <code>src/assets/race/race-car-f1-top.svg</code>; its extra colors are not tokens.</li>
+      <li>KPI tile, large: new <code>visual</code> slot (graphic left of the value) and <code>titleHidden</code>. Value steps now run 136 down to 56.</li>
+      <li>Fact card: new <code>layout="list"</code> (off by default): label left, values right on one column, <code>data/axis</code> hairlines. Used by Run speed.</li>
+      <li>Chart card: optional <code>subtitle</code> (prop or slot) under the title, and <code>oneLine</code> (title cut with an ellipsis, full text in its title attribute; off by default, an accepted INFO-23 exception for Run speed).</li>
+    </ul>
+
     <h2>December 2, 2026: Shift throughput review</h2>
     <ul>
       <li>Shift throughput: the crew tile no longer uses the <code>quiet</code> prop. A crew on or above target shows the positive status ("On target" or "Above target"), a short crew shows the negative one. The <code>quiet</code> prop stays available in Crew size indicator.</li>

@@ -7,6 +7,23 @@ import * as CardStories from './Card.stories'
 
 <Story of={CardStories.StatTileGuide} />
 
+## KPI tile, large: visual and hidden title
+
+Two optional additions for a hero whose graphic already says what it is. Used by Run speed. Pending approval.
+
+- `visual` slot: a graphic to the left of the value. It takes the space the value leaves; the graphic has a fixed column (`--kpi-visual-width`) and the value fills the rest, left aligned and centered on the graphic.
+- `valueRole="secondary"`: the value and unit use the KPI secondary roles (104 and 32 px) and step down (88, 72, 56) only when the value does not fit, so a hero keeps its size in normal states. Run speed uses it.
+- `detail` slot: one line under the value, left aligned, for a short qualifier. Run speed puts its pace there.
+- `titleHidden`: the title stays for assistive technology only (visually hidden, no space).
+- The tile keeps its frame and 76 px Status band; a slide can give it more than 380 px of height.
+
+## Chart card: one-line title and subtitle
+
+Optional additions to the Chart card. Used by the Run speed track. Pending approval.
+
+- `subtitle` (prop or slot) under the title, same left edge, body `text/secondary`.
+- `oneLine`: the title stays on one line, cut with an ellipsis, and the full text is its `title` attribute. Off by default so product names still wrap (INFO-23); Run speed's header is an accepted exception.
+
 ## Fact card
 
 Two to four secondary facts in one card next to a hero tile, when each fact is a value plus one line of context. Used by Discrete location. Pending approval.
@@ -14,6 +31,7 @@ Two to four secondary facts in one card next to a hero tile, when each fact is a
 - Same frame as the tiles: fills its grid cell (380 px in the tile row), gradient surface, 1 px `border/subtle`, `radius/lg`, `elevation/card`. Rows split the height, separated by space only.
 - Row: label in Inter 28 `text/secondary`; value in Geist Medium 44 (KPI primary unit role) with its context after it in Inter 28 `text/secondary`.
 - Status only when a fact needs attention (warning, negative): icon before the value, value in `status/{status}/content`. On-target facts stay neutral.
-- Props: `facts` (`label`, `value`, `detail`, `status`, `statusLabel`).
+- `layout="list"` (off by default) for a card wider than its content: one row per fact across the full width, label at the left, values right aligned on one column with the detail as a second line under the value, rows spread evenly, faint `data/axis` hairlines between rows. Used by Run speed.
+- Props: `facts` (`label`, `value`, `detail`, `status`, `statusLabel`), `layout`.
 
 <Stories />

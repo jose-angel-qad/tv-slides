@@ -54,4 +54,39 @@ Compact hourly bars for a table cell or a location card. Pending approval.
 - The current hour keeps a minimum height of 8 px, so a stopped line's hatch stays visible.
 - Props: `values`, `target`, `currentIndex`, `height` (px, default 56).
 
+## Speed gauge
+
+The dial of Run speed's hero: one rate against a pace mark. It draws the dial only; the number and unit sit next to it in the KPI tile. Pending approval.
+
+- Semicircle (in a short, wide zone it gets about twice the radius of a near-full dial), 32 px thick, square ends, on a `data/axis` track.
+- Fill from min to the value: a gradient along the arc. Dark: from a darker shade of the status color (`status/{status}/fill` mixed with `on-fill`) to `status/{status}/fill` at the value end. Light: from `status/{status}/fill` (70%, with 30% content so the 0 end keeps weight) to the deeper `status/{status}/content`, so progress reads on a light surface. Status tokens only; no new tokens.
+- Inner glow: the status color at 25% on the arc's inner edge, transparent by 60% of the radius, inside the arc only and over the filled angle. It stops sharply at the value and fades out toward the baseline (no flat bottom edge). The glow fades to transparent of the same color (stop opacity), never through a mix with `transparent`, which goes grey. Light: the fill color at 45%, soft light instead of shadow.
+- Needle: a long, wide wedge like speedtest's, no hub: a broad tail (34 px) that fades to nothing near the center, tapering to a 12 px tip at 88% of the inner radius, clipped at the baseline. Neutral, not tinted by the status: `text/primary` from 0% alpha at the tail to 90% at the tip (a light wedge in Dark, a dark one in Light). The status color stays on the arc, the glow and the notch. The glow edge along the value angle is blurred.
+- Scale: min and max under the arc ends, centered on the ring, and one value above the middle of the arc (the midpoint rounded to two significant digits and placed at its own position: "65" of 130, "160K" of 325K), all outside the ring in body `text/secondary` (10,000 and up abbreviated, "240K"). Outside the ring, the long needle can never touch a number at any value.
+- Pace mark: a 6 px notch across the arc. Below pace it is `status/negative/content` on the empty track; at or above pace it is `status/positive/on-fill` on the fill. It has no text: the slide states the pace next to the value (KPI tile `detail` slot) with a glyph of the same notch.
+- Scale fixed per run (Run speed: planned rate x 1.25 rounded up to a multiple of 10). A value over max fills the arc.
+- The arc and needle ease to a new value over the value duration; with reduced motion they start in their final state.
+- Props: `value`, `max`, `min`, `marker`, `status` (positive or negative), `label` (accessible name). It fills the zone it is given.
+
+## Race track
+
+Progress of a run against the schedule as a race. Used by Run speed. Pending approval.
+
+- Two lanes labeled "Actual" and "Pace" at their start, a dashed `border/subtle` line between them, and a checkered finish strip (`text/primary` and `surface/default`) closing both.
+- Cars are placed by their nose and clamped to the track; the track starts after the label column plus one car length. The distance between the noses is the units ahead or behind.
+- One status, on the actual car and its chip (secondary feedback): the chip sits in lane 1 right after the nose (before the tail near the finish), soft tinted, icon and text in `status/{status}/content`; on pace is neutral. The caller words the scope ("ahead overall"). No `pillText`: the run is complete and there is no chip.
+- Time column right of the finish line, 40 px away from it: `timeLabel` ("Time to finish", body `text/secondary`), `timeValue` (KPI primary unit role, `text/primary`, the only large line), "Started `startedTime`" and "ETA `etaTime`" (body `text/secondary`). The caller writes both moments with the shared day-part helper (`formatDayPart`: "9:32 PM", "Tomorrow 12:36 AM", "Yesterday 10:05 PM", weekday within 6 days, then a short date). `timeHint` ("At the current pace of 74/min") is the column's title and an accessible note. Without `timeValue`, `completeText` ("Run complete") is the whole column.
+- The dashed lane line stops 16 px before the finish strip.
+- Cars drive in from the start line when the slide appears and ease to new positions; with reduced motion they are in place from the first frame.
+- Props: `value`, `max`, `pace`, `status`, `pillText`, `statusLabel`, `timeLabel`, `timeValue`, `completeText`, `startedTime`, `etaTime`, `timeHint`, `paceLabel`, `actualLabel`, `label` (accessible summary).
+
+## Race car
+
+A top-view car facing right, the marker of the Race track. Pending approval.
+
+- Artwork: `src/assets/race/race-car-f1-top.svg` (also a handoff resource), inlined so the parts drawn with `currentColor` (body and wings) take the status color. Tires, helmet and sheen keep their own colors in the file; they are not tokens.
+- `actual`: `status/positive/content` ahead, `status/negative/content` behind, `data/neutral` on pace. `ghost`: `text/secondary` with the other parts muted (grayscale, 70% opacity). The artwork's sheen is light enough that the Light green is not too dark; no status.
+- Props: `variant`, `status`, `size` (length in px; the height follows the artwork).
+- The asset's license must be confirmed before shipping.
+
 <Stories />

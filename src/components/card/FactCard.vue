@@ -21,12 +21,15 @@ export interface Fact {
   statusLabel?: string
 }
 
-const props = defineProps<{ facts: Fact[] }>()
+// layout="list" (off by default): one row per fact across the full width, the label at the left and
+// the value at the right on one column (right aligned, the detail as a second line under it), rows
+// spread evenly and separated by faint hairlines (data/axis). For a card wider than its content.
+const props = withDefaults(defineProps<{ facts: Fact[]; layout?: 'stacked' | 'list' }>(), { layout: 'stacked' })
 const attention = (s?: Status) => s === 'warning' || s === 'negative'
 </script>
 
 <template>
-  <section class="rz-fact-card">
+  <section class="rz-fact-card" :class="{ list: props.layout === 'list' }">
     <div v-for="f in props.facts" :key="f.label" class="fact">
       <span class="label">{{ f.label }}</span>
       <span class="line">
@@ -77,5 +80,33 @@ const attention = (s?: Status) => s === 'warning' || s === 'negative'
   font: var(--rz-tv-type-kpi-primary-unit);
   color: var(--rz-color-text-primary);
   white-space: nowrap;
+}
+
+/* List layout: label left, value column right, hairlines between rows. */
+.list {
+  justify-content: space-between;
+  gap: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.list .fact {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rz-spacing-md);
+}
+.list .fact + .fact {
+  border-top: 2px solid var(--rz-color-data-axis);
+}
+.list .line {
+  flex-direction: column;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+}
+.list .line .value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rz-spacing-2xs);
 }
 </style>

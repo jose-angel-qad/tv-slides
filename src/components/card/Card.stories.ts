@@ -4,6 +4,7 @@ import { guideParameters, guideRender } from '../../stories/docs/guide'
 import KpiTile from './KpiTile.vue'
 import StatTile from './StatTile.vue'
 import FactCard from './FactCard.vue'
+import SpeedGauge from '../data-viz/SpeedGauge.vue'
 
 const meta: Meta = { title: 'Components/Card' }
 export default meta
@@ -22,6 +23,20 @@ const kpiStory = (bandStatus: string, value: string, bandText: string): Story =>
 export const KpiTilePositive: Story = { name: 'KPI tile, large, positive', ...kpiStory('positive', '19,230', '6 ahead of plan') }
 export const KpiTileWarning: Story = { name: 'KPI tile, large, warning', ...kpiStory('warning', '19,130', '100 behind plan') }
 export const KpiTileNegative: Story = { name: 'KPI tile, large, negative', ...kpiStory('negative', '18,970', '260 behind plan') }
+
+// `visual` slot and hidden title: a graphic to the left of the value (Run speed's gauge). The tile keeps its frame and Status band.
+export const KpiTileSlot: Story = {
+  name: 'KPI tile, large, with a visual',
+  render: () => ({
+    components: { StoryFrame, KpiTile, SpeedGauge },
+    template: `<StoryFrame :width="1100">
+      <KpiTile title="Speed" title-hidden value-role="secondary" value="97.5" unit="/min" band-status="positive" band-text="Now: 23.5/min above pace" style="height: 400px">
+        <template #visual><SpeedGauge :value="97.5" :max="130" :marker="74" status="positive" label="Speed 97.5 per minute, pace 74" /></template>
+        <template #detail><span style="font: var(--rz-tv-type-body); color: var(--rz-color-text-secondary)">Pace <b style="font: var(--rz-tv-type-body-strong); color: var(--rz-color-text-primary)">74/min</b></span></template>
+      </KpiTile>
+    </StoryFrame>`,
+  }),
+}
 
 // Secondary KPI: smaller value, feedback only through the Status line in the footer.
 export const Stat: Story = {
@@ -55,6 +70,23 @@ export const Facts: Story = {
       ],
     }),
     template: `<StoryFrame :width="560"><FactCard :facts="facts" style="height: 380px" /></StoryFrame>`,
+  }),
+}
+
+// Fact card, list layout: a card wider than its content (Run speed). Label left, values on one column.
+export const FactsList: Story = {
+  name: 'Fact card, list',
+  render: () => ({
+    components: { StoryFrame, FactCard },
+    setup: () => ({
+      facts: [
+        { label: 'Started', value: '5:29 PM' },
+        { label: 'Run average', value: '96/min' },
+        { label: 'Planned rate', value: '100/min', detail: 'On schedule 66.1/min' },
+        { label: 'Unplanned downtime', value: '1m' },
+      ],
+    }),
+    template: `<StoryFrame :width="908"><FactCard :facts="facts" layout="list" style="height: 424px" /></StoryFrame>`,
   }),
 }
 

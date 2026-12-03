@@ -3,7 +3,7 @@ import remarkGfm from 'remark-gfm'
 
 // Slides approved for the published Storybook (STORYBOOK_PUBLISH=1). Add a folder name here
 // when a slide is approved. Local development (npm run storybook) always shows every slide.
-const PUBLISHED_SLIDES = ['company-update', 'welcome', 'highlight', 'news', 'run-throughput', 'shift-throughput']
+const PUBLISHED_SLIDES = ['company-update', 'welcome', 'highlight', 'news', 'run-throughput', 'shift-throughput', 'run-speed']
 
 declare const process: { env: Record<string, string | undefined> }
 

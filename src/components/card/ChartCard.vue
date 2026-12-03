@@ -2,13 +2,21 @@
 // Inventory: "Chart card" (Card). Holds a chart: title on the left, legend (actions slot) on the right.
 // Solid surface.default, padding 40, gap 24, radius 24, 1 px border.subtle, elevation/card.
 // The title wraps (a product name is never cut, INFO-23); short titles render as before.
-const props = defineProps<{ title: string }>()
+// Optional subtitle (prop or `subtitle` slot, for a two-tone line) under the title, same left edge.
+// `oneLine`: the title stays on one line and is cut with an ellipsis; the full text is the element's
+// title attribute. Off by default, so product names still wrap (INFO-23). Only Run speed's track header
+// uses it, an accepted exception decided by the user (the header sits above a two-lane track that needs
+// the height).
+const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean }>()
 </script>
 
 <template>
   <section class="rz-chart-card">
     <header class="header">
-      <h2 class="title">{{ props.title }}</h2>
+      <div class="heading">
+        <h2 class="title" :class="{ 'one-line': props.oneLine }" :title="props.oneLine ? props.title : undefined"><slot name="title">{{ props.title }}</slot></h2>
+        <p v-if="props.subtitle || $slots.subtitle" class="subtitle"><slot name="subtitle">{{ props.subtitle }}</slot></p>
+      </div>
       <div class="actions"><slot name="actions" /></div>
     </header>
     <div class="body"><slot /></div>
@@ -35,12 +43,28 @@ const props = defineProps<{ title: string }>()
   justify-content: space-between;
   gap: var(--rz-spacing-lg);
 }
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-spacing-3xs);
+  min-width: 0;
+}
+.subtitle {
+  margin: 0;
+  font: var(--rz-tv-type-body);
+  color: var(--rz-color-text-secondary);
+}
 .title {
   margin: 0;
   font: var(--rz-tv-type-chart-title);
   letter-spacing: var(--rz-tv-tracking-card-title);
   color: var(--rz-color-text-primary);
   min-width: 0;
+}
+.one-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .actions {
   flex: none;

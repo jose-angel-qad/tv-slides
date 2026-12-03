@@ -66,3 +66,16 @@ export function formatNewsTime(d: Date, now = new Date(), locale = LOCALE): stri
   const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d)
   return `${date}, ${formatTime(d, locale)}`
 }
+
+// Day part for a clock time against "now": same day "2:25 PM"; next day "Tomorrow 12:36 AM"; previous day
+// "Yesterday 10:05 PM"; within 6 days a short weekday "Fri 3:10 PM"; further a short date "Dec 12, 3:10 PM".
+export function formatDayPart(d: Date, now: Date, locale = LOCALE): string {
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const days = Math.round((day(d) - day(now)) / 86_400_000)
+  const time = formatTime(d, locale)
+  if (days === 0) return time
+  if (days === 1) return `Tomorrow ${time}`
+  if (days === -1) return `Yesterday ${time}`
+  if (Math.abs(days) <= 6) return `${new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d)} ${time}`
+  return `${new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d)}, ${time}`
+}

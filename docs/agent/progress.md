@@ -504,3 +504,15 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - New components: Progress bar, Bar list, Line chart, Step flow chart, Mini hourly bars, Location table, Status value, Empty state message, News item, Media frame, Person card; templates T2 List + support and T4 Table. Changed: Hourly bar chart, Material icon.
 - Not done anywhere: loading, stale, disconnected, error and slideshow menu states (INFO-19); grayscale, Arabic, tall script and long language checks.
 - The audit tab Components has no rows for Step flow chart, Line chart (logged on "Count trend area chart"), Status value (logged on "Trend indicator"), the T2 and T4 templates or the content icons. Only column I was edited, so these are listed here only.
+
+### Run Speed (approved, redesign)
+- Question: is the run going at the speed the schedule needs, and will it finish on time?
+- Hero: Speed gauge with the value and a pace line under it, plus the Status band (on pace, ahead or behind).
+- Layout and why: gauge hero (KPI tile with visual slot), Fact card in list layout, and a race track of the run against the schedule (actual car and ghost pace car) with a time column (time to finish, started, ETA). The race shows distance ahead or behind at a glance.
+- Left out: planned rate on the gauge, hero ETA, clock time promise.
+- Stories (13): Positive, Negative, Disagree, On pace, Run complete, No downtime, Schedule overrun, Over the gauge max, Stopped, Car at start, Car at finish, Small numbers, Started yesterday.
+- Components created: Speed gauge, Race track, Race car. Changed: KPI tile (visual slot, titleHidden, valueRole), Fact card (list layout), Chart card (subtitle, oneLine). New helper formatDayPart.
+- Review: several iterations, final verdict PASS.
+- Deliberate differences with the product: neutral on-pace state instead of red "0 Behind"; tolerances of +-2% on the gauge and 1 minute on the car are our design choice; ETA clock time is derived at the current pace; INFO-23 exception: one-line product name with ellipsis in the track header.
+- Non-blocking review notes: Run complete still shows a live-looking band with the last speed; Small numbers: arc fill and pace notch merge; the finish line position moves with the time column width; the 325K end label clearance is 8 px; scale numbers are the smallest text on the dial.
+- Open questions: license of the F1 SVG asset (src/assets/race/race-car-f1-top.svg); pace formula for UI copy.
