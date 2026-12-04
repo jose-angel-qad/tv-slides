@@ -27,9 +27,20 @@ export interface PeriodBand {
   /** Short text after the icon, for example a duration. Optional: a slowdown can be the icon alone. */
   label?: string
 }
+/**
+ * A dashed reference line. By default it spans the whole plot and is labeled at its right end.
+ * `from` and `to` (point index, inclusive) draw it over a range only, for a value that changes over time
+ * (a planned rate per run). `startLabel` is a small value label above the range start (axis style).
+ * An empty `label` skips the right-end label, so only the last segment is captioned.
+ */
 export interface RefLine {
   value: number
   label: string
+  from?: number
+  to?: number
+  startLabel?: string
+  /** Stronger line and caption (text/primary instead of text/secondary). Still dashed and neutral. Off by default. */
+  emphasis?: boolean
 }
 
 const props = withDefaults(
@@ -51,9 +62,24 @@ const props = withDefaults(
     /** Shade under the line (area chart). */
     area?: boolean
     bands?: PeriodBand[]
+    /** Fixed y tick step (for example 2 for whole units). Default: about 4 nice ticks. */
+    tickStep?: number
+    /** Line stroke width in px (default 4). */
+    lineWidth?: number
+    /** The area fill fades out toward the baseline (needs `area`). */
+    fadeArea?: boolean
+    /** Right margin reserved for the reference labels, in px. Overrides the width measured from the labels, so two charts (X-bar and Range) share one plot width. */
+    labelWidth?: number
+    /** Gap in px between the plot's right end and the reference labels (default 16). A wider gap keeps a flagged last point clear of them. */
+    labelGap?: number
+    /** Lighter band tint (10% negative, 14% warning) for a band that covers many points. */
+    softBands?: boolean
   }>(),
-  { bands: () => [], lines: () => [], flagLow: true, zeroBased: true, showPoints: false, flagOutside: false, xEvery: 1, area: false, format: (n: number) => formatCount(n) },
+  { bands: () => [], lines: () => [], flagLow: true, zeroBased: true, showPoints: false, flagOutside: false, xEvery: 1, area: false, lineWidth: 4, fadeArea: false, labelGap: 16, softBands: false, format: (n: number) => formatCount(n) },
 )
+
+let gradientSeq = 0
+const gradId = `rz-line-fade-${++gradientSeq}`
 
 const AXIS_W = 96
 const TICK_ROW = 56
@@ -64,11 +90,15 @@ const LABEL_GAP = 16
 const ICON = 32
 
 const labelW = computed(() => {
+  if (props.labelWidth != null) return props.labelWidth
   if (!props.lines.length) return 0
-  const longest = Math.max(...props.lines.map((l) => Math.max(l.label.length, props.format(l.value).length)))
+  const labeled = props.lines.filter((l) => l.label)
+  if (!labeled.length) return 0
+  const longest = Math.max(...labeled.map((l) => Math.max(l.label.length, props.format(l.value).length)))
   return LABEL_GAP + Math.max(72, longest * 18)
 })
 const plotX = AXIS_W
+const gap = computed(() => props.labelGap)
 const plotW = computed(() => props.width - AXIS_W - labelW.value)
 const baseline = computed(() => props.height - TICK_ROW)
 const top = computed(() => (props.bands.length ? TOP_BANDS : TOP_PLAIN))
@@ -89,7 +119,7 @@ const ticks = computed(() => {
   const { lo, hi } = domain.value
   const raw = (hi - lo) / 4
   const mag = Math.pow(10, Math.floor(Math.log10(raw)))
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
+  const step = props.tickStep ?? [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
   const out: number[] = []
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Number(v.toFixed(6)))
   return out
@@ -113,10 +143,19 @@ const xTicks = computed(() =>
 )
 // Reference labels are spread apart so close lines (target and UCL) do not overlap.
 const refLabels = computed(() => {
-  const sorted = [...props.lines].sort((a, b) => b.value - a.value).map((l) => ({ ...l, cy: y(l.value) }))
+  const sorted = props.lines.filter((l) => l.label).sort((a, b) => b.value - a.value).map((l) => ({ ...l, cy: y(l.value) }))
   for (let i = 1; i < sorted.length; i++) sorted[i].cy = Math.max(sorted[i].cy, sorted[i - 1].cy + 64)
   return sorted
 })
+const refSegments = computed(() =>
+  props.lines.map((l) => ({
+    value: l.value,
+    startLabel: l.startLabel,
+    emphasis: l.emphasis,
+    x0: l.from == null ? plotX : x(Math.max(0, l.from)),
+    x1: l.to == null ? plotX + plotW.value : x(Math.min(props.points.length - 1, l.to)),
+  })),
+)
 const iconPath = dangerousSvg.match(/ d="([^"]+)"/)?.[1] ?? ''
 const warningPath = warningSvg.match(/ d="([^"]+)"/)?.[1] ?? ''
 // Bands span half a sample on each side so a single sample still has width.
@@ -138,7 +177,7 @@ const bandRects = computed(() => {
 </script>
 
 <template>
-  <svg class="rz-line-chart" :width="props.width" :height="props.height" :viewBox="`0 0 ${props.width} ${props.height}`" role="img">
+  <svg class="rz-line-chart" :class="{ soft: props.softBands }" :width="props.width" :height="props.height" :viewBox="`0 0 ${props.width} ${props.height}`" role="img">
     <line :x1="plotX" :x2="plotX + plotW" :y1="baseline" :y2="baseline" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
     <g v-for="t in ticks" :key="t">
       <line :x1="plotX" :x2="plotX + plotW" :y1="y(t)" :y2="y(t)" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
@@ -153,13 +192,22 @@ const bandRects = computed(() => {
       </svg>
       <text v-if="b.label" :x="b.lx + ICON + 8" :y="top - 34" :class="['band-label', b.status]">{{ b.label }}</text>
     </g>
-    <path v-if="props.area" :d="areaPath" class="area" />
-    <path :d="path" class="line" />
+    <defs v-if="props.area && props.fadeArea">
+      <linearGradient :id="gradId" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--rz-color-data-neutral)" stop-opacity="0.26" />
+        <stop offset="1" stop-color="var(--rz-color-data-neutral)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path v-if="props.area" :d="areaPath" class="area" :style="props.fadeArea ? { fill: `url(#${gradId})` } : undefined" />
+    <path :d="path" class="line" :style="{ strokeWidth: props.lineWidth }" />
 
+    <g v-for="(l, k) in refSegments" :key="'s' + k">
+      <line :x1="l.x0" :x2="l.x1" :y1="y(l.value)" :y2="y(l.value)" stroke="var(--rz-color-text-secondary)" :class="{ emphasis: l.emphasis }" :stroke-width="TARGET_STROKE" :stroke-dasharray="TARGET_DASH" />
+      <text v-if="l.startLabel" :x="l.x0 + 8" :y="y(l.value) - 20" class="ref-start">{{ l.startLabel }}</text>
+    </g>
     <g v-for="l in refLabels" :key="l.label">
-      <line :x1="plotX" :x2="plotX + plotW" :y1="y(l.value)" :y2="y(l.value)" stroke="var(--rz-color-text-secondary)" :stroke-width="TARGET_STROKE" :stroke-dasharray="TARGET_DASH" />
-      <text :x="plotX + plotW + LABEL_GAP" :y="l.cy - 15" class="ref-caption">{{ l.label }}</text>
-      <text :x="plotX + plotW + LABEL_GAP" :y="l.cy + 19" class="ref-value">{{ props.format(l.value) }}</text>
+      <text :x="plotX + plotW + gap" :y="l.cy - 15" class="ref-caption" :class="{ emphasis: l.emphasis }">{{ l.label }}</text>
+      <text :x="plotX + plotW + gap" :y="l.cy + 19" class="ref-value">{{ props.format(l.value) }}</text>
     </g>
 
     <template v-if="props.showPoints || props.flagOutside">
@@ -194,6 +242,21 @@ const bandRects = computed(() => {
   fill: var(--rz-color-text-secondary);
   dominant-baseline: central;
 }
+.ref-caption.emphasis {
+  fill: var(--rz-color-text-primary);
+}
+.rz-line-chart line.emphasis {
+  stroke: var(--rz-color-text-primary);
+}
+.ref-start {
+  font: var(--rz-tv-type-body);
+  fill: var(--rz-color-text-secondary);
+  /* Surface halo keeps the label readable over the line. */
+  stroke: var(--rz-color-surface-default);
+  stroke-width: 8;
+  paint-order: stroke;
+  dominant-baseline: central;
+}
 .ref-value {
   font: var(--rz-tv-type-chart-target-value);
   fill: var(--rz-color-text-primary);
@@ -220,6 +283,12 @@ const bandRects = computed(() => {
 }
 .band.negative {
   fill: color-mix(in srgb, var(--rz-color-status-negative-content) 14%, transparent);
+}
+.soft .band.negative {
+  fill: color-mix(in srgb, var(--rz-color-status-negative-content) 9%, transparent);
+}
+.soft .band.warning {
+  fill: color-mix(in srgb, var(--rz-color-status-warning-content) 14%, transparent);
 }
 .band.warning {
   /* Amber needs more tint than red to read as amber, not olive (Dark) or beige (Light). */

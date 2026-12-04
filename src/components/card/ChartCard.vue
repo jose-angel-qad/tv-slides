@@ -7,14 +7,16 @@
 // title attribute. Off by default, so product names still wrap (INFO-23). Only Run speed's track header
 // uses it, an accepted exception decided by the user (the header sits above a two-lane track that needs
 // the height).
-const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean }>()
+// `large`: title in the slide-title role (lg, 44 px bold) for a slide whose card title names the measure (Counts).
+// Off by default, so other slides do not shift.
+const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean; large?: boolean }>()
 </script>
 
 <template>
   <section class="rz-chart-card">
     <header class="header">
       <div class="heading">
-        <h2 class="title" :class="{ 'one-line': props.oneLine }" :title="props.oneLine ? props.title : undefined"><slot name="title">{{ props.title }}</slot></h2>
+        <h2 class="title" :class="{ 'one-line': props.oneLine, large: props.large }" :title="props.oneLine ? props.title : undefined"><slot name="title">{{ props.title }}</slot></h2>
         <p v-if="props.subtitle || $slots.subtitle" class="subtitle"><slot name="subtitle">{{ props.subtitle }}</slot></p>
       </div>
       <div class="actions"><slot name="actions" /></div>
@@ -60,6 +62,9 @@ const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean 
   letter-spacing: var(--rz-tv-tracking-card-title);
   color: var(--rz-color-text-primary);
   min-width: 0;
+}
+.title.large {
+  font: var(--rz-tv-type-slide-title);
 }
 .one-line {
   overflow: hidden;

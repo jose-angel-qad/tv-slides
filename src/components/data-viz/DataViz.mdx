@@ -24,8 +24,10 @@ One metric over time, in the same language as the Hourly bar chart. Pending appr
 - One `data/neutral` line (4 px), optional area at 16%. Faint gridlines, about 4 y ticks, x labels on the hour.
 - Reference lines (target, control and spec limits) are dashed `text/secondary`, labeled at the right end with caption and value (INFO-16). Close labels are spread apart.
 - `zeroBased` (default) starts at zero; control charts turn it off. `flagOutside` marks points beyond the outer lines with the negative status icon; `flagLow` (default on) can turn off the lower side for range charts.
+- `emphasis` on a reference line draws it and its caption in `text/primary` instead of `text/secondary` (still dashed, neutral). Off by default; Counts uses it for the planned rate.
+- A reference line can cover a range: `from` and `to` (point index) draw it over that stretch only, `startLabel` adds a small value above its start, and an empty `label` skips the right-end caption. Use it for a value that changes over time (planned rate per run). Without them the line spans the plot as before.
 - `bands` marks periods by point index: stops (`negative`) and slowdowns (`warning`) as tinted bands (14%, warning 22%) behind the line, each with its status icon and a short label (duration) at the top. Labels shift right instead of overlapping.
-- Props: `points`, `width`, `height`, `lines`, `format`, `zeroBased`, `showPoints`, `flagOutside`, `area`, `xLabel`, `xEvery`, `bands`.
+- Props: `points`, `width`, `height`, `lines`, `format`, `zeroBased`, `showPoints`, `flagOutside`, `area`, `xLabel`, `xEvery`, `bands`, `tickStep` (fixed y step, for whole units), `labelWidth` (right margin in px reserved for the reference labels; set it on two stacked charts, so both plots have the same width and the points line up), `labelGap` (px between the plot and the reference labels, default 16; wider keeps a flagged last point clear of them), `softBands` (lighter band tint for a band over many points).
 
 ## Bar list
 

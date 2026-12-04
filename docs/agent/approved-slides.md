@@ -16,3 +16,4 @@ How to use them:
 | News | `src/slides/news/` | Other | Compact log in one card | Rows, categories, cut last row with fade |
 | Welcome | `src/slides/welcome/` | Other | Spotlight container with top bar and people grid | Container with top bar, portraits, layouts by count |
 | Run Speed | `src/slides/run-speed/` | Single location | Gauge hero with value and pace line, status band, race track with ghost car, time column and 3-fact list | Gauge hero with a pace marker, race-track gamification, time column timeline |
+| Counts | `src/slides/counts/` | Single location | Single-trend line chart with a planned-rate reference, stops and slowdowns marked as bands, current rate in the card header | Single trend line with a planned-rate reference, marked periods and the current value in the chart card header |

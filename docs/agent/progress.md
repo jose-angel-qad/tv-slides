@@ -516,3 +516,14 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - Deliberate differences with the product: neutral on-pace state instead of red "0 Behind"; tolerances of +-2% on the gauge and 1 minute on the car are our design choice; ETA clock time is derived at the current pace; INFO-23 exception: one-line product name with ellipsis in the track header.
 - Non-blocking review notes: Run complete still shows a live-looking band with the last speed; Small numbers: arc fill and pace notch merge; the finish line position moves with the time column width; the 325K end label clearance is 8 px; scale numbers are the smallest text on the dial.
 - Open questions: license of the F1 SVG asset (src/assets/race/race-car-f1-top.svg); pace formula for UI copy.
+
+### Counts (approved, redesign)
+- Question: is the line holding its planned rate through the shift, and where did it stop or slow down?
+- Hero: the current rate in the chart card header ("7.6/min", caption "5-min average", "Planned 7.5" as the second line) with the status icon. It is the only primary status on the slide.
+- Layout and why: one chart card with a single trend line (per minute, full shift), an area tint, a dashed planned-rate reference that steps per run, and stops and slowdowns as bands with icon and duration. Chosen because the question is about one trend against one rate; a side list of stops would repeat the bands and take width from the time axis.
+- Left out: a side list of stops and slowdowns, a legend, a second series, a unit name on the axis or the value (the unit is named once, in the card title).
+- Stories: Positive and Negative (mock data countsPositive and countsNegative).
+- Components reused: Chart card, Line chart, Status value. Changed (additive, opt-in): Chart card (`large`), Line chart (`emphasis` and `from`/`to`/`startLabel` on reference lines, `fadeArea`, `lineWidth`, `tickStep`, bands).
+- Review rounds: round 1 RETURN, round 2 PASS. Then user refinements: 3.2 to 3.4 (unit named once in the card title; large card title; line width 4; current rate as the 5-minute average).
+- Stop rule (any run of 1 minute or more at 0 is a stop; label only from 3 minutes or an open stop) and the 80 percent slowdown rule (5 minutes or more below planned rate) are our own, logged in questions.md.
+- Open questions: stop and slowdown rules above (product confirmation); unit conversion failure in the product draws the unconverted planned rate, not detectable from the TV payload (logged in the Counts plan header).
