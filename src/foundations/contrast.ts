@@ -71,6 +71,8 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: 'status.info.content', bg: 'status.info.subtle', min: 4.5, use: 'News type, rally cry' },
   { fg: 'status.info.content', bg: 'surface.default', min: 4.5, use: 'News type, rally cry' },
   { fg: 'data.neutral', bg: 'surface.default', min: 3, use: 'Bars' },
+  { fg: 'text.primary', bg: 'status.negative.subtle', min: 4.5, use: 'Label on the Top problems bar' },
+  { fg: 'text.secondary', bg: 'status.negative.subtle', min: 4.5, use: 'Count on the Top problems bar' },
   { fg: 'status.negative.content', bg: 'surface.default', min: 3, use: 'Bars, below target' },
   { fg: 'brand.foreground', bg: 'brand.background', min: 4.5, use: 'Footer text' },
   { fg: 'brand.foreground', bg: 'brand.red', min: 4.5, use: 'Footer text, red' },

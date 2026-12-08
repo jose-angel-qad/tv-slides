@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import StatusLine from '../status/StatusLine.vue'
 import type { Status } from '../status/status'
 
@@ -15,9 +16,36 @@ const props = withDefaults(
     status?: Status
     statusText?: string
     showStatus?: boolean
+    /** Leaves the footer's height empty and transparent (no band) so the value sits on the same baseline as a neighbor tile that shows a status. */
+    reserveFooter?: boolean
+    /** Steps the value down (104, 88, 72, 56 px) when it does not fit the width, like the KPI tile. Off by default. */
+    fit?: boolean
   }>(),
-  { showStatus: true },
+  { showStatus: true, reserveFooter: false, fit: false },
 )
+
+const STEPS = [104, 88, 72, 56]
+const size = ref(STEPS[0])
+const body = ref<HTMLElement | null>(null)
+const figure = ref<HTMLElement | null>(null)
+async function fitValue() {
+  if (!props.fit || !body.value || !figure.value) return
+  for (const s of STEPS) {
+    size.value = s
+    await nextTick()
+    if (figure.value.scrollWidth <= body.value.clientWidth) return
+  }
+}
+let ro: ResizeObserver | undefined
+onMounted(async () => {
+  if (!props.fit) return
+  await document.fonts?.ready
+  fitValue()
+  ro = new ResizeObserver(() => fitValue())
+  if (body.value) ro.observe(body.value)
+})
+onBeforeUnmount(() => ro?.disconnect())
+watch(() => [props.value, props.unit, props.fit], () => fitValue())
 </script>
 
 <template>
@@ -27,9 +55,9 @@ const props = withDefaults(
         <h2 class="title">{{ props.title }}</h2>
         <p v-if="props.subtitle" class="subtitle">{{ props.subtitle }}</p>
       </div>
-      <div class="body">
-        <div class="figure">
-          <span class="value">{{ props.value }}</span>
+      <div ref="body" class="body">
+        <div ref="figure" class="figure">
+          <span class="value" :style="fit ? { fontSize: `${size}px` } : undefined">{{ props.value }}</span>
           <span v-if="props.unit" class="unit">{{ props.unit }}</span>
         </div>
       </div>
@@ -37,6 +65,7 @@ const props = withDefaults(
     <div v-if="props.showStatus && props.statusText" class="footer">
       <StatusLine :status="props.status" :text="props.statusText" />
     </div>
+    <div v-else-if="props.reserveFooter" class="footer spacer" aria-hidden="true" />
   </section>
 </template>
 
@@ -66,5 +95,8 @@ const props = withDefaults(
   height: 76px;
   padding: 0 var(--rz-spacing-xl);
   background: var(--rz-color-surface-raised);
+}
+.footer.spacer {
+  background: transparent;
 }
 </style>

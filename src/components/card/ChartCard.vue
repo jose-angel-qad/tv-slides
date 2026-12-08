@@ -9,12 +9,13 @@
 // the height).
 // `large`: title in the slide-title role (lg, 44 px bold) for a slide whose card title names the measure (Counts).
 // Off by default, so other slides do not shift.
-const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean; large?: boolean }>()
+// `baseline`: the title and the actions slot share one text baseline (a large title with a one-line verdict on the right). Off by default.
+const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean; large?: boolean; baseline?: boolean }>()
 </script>
 
 <template>
   <section class="rz-chart-card">
-    <header class="header">
+    <header class="header" :class="{ baseline: props.baseline }">
       <div class="heading">
         <h2 class="title" :class="{ 'one-line': props.oneLine, large: props.large }" :title="props.oneLine ? props.title : undefined"><slot name="title">{{ props.title }}</slot></h2>
         <p v-if="props.subtitle || $slots.subtitle" class="subtitle"><slot name="subtitle">{{ props.subtitle }}</slot></p>
@@ -44,6 +45,9 @@ const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean;
   align-items: center;
   justify-content: space-between;
   gap: var(--rz-spacing-lg);
+}
+.header.baseline {
+  align-items: baseline;
 }
 .heading {
   display: flex;

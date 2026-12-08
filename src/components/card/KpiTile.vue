@@ -21,6 +21,8 @@ const props = defineProps<{
   value: string
   unit?: string
   titleHidden?: boolean
+  /** The title wraps instead of being cut with an ellipsis (a long characteristic name, INFO-23). Off by default. */
+  titleWrap?: boolean
   /** `secondary` uses the KPI secondary value and unit roles (104 / 32 px), stepping down (88, 72, 56) only when the value does not fit. Default `primary` (136 with steps). */
   valueRole?: 'primary' | 'secondary'
   bandStatus: FillStatus
@@ -60,7 +62,7 @@ watch(() => [props.value, props.unit, props.valueRole], () => fit())
 <template>
   <section class="rz-tile rz-kpi-tile">
     <div class="content">
-      <div class="titles" :class="{ hidden: props.titleHidden }">
+      <div class="titles" :class="{ hidden: props.titleHidden, wrap: props.titleWrap }">
         <h2 class="title">{{ props.title }}</h2>
         <p v-if="props.subtitle" class="subtitle">{{ props.subtitle }}</p>
       </div>
@@ -99,6 +101,12 @@ watch(() => [props.value, props.unit, props.valueRole], () => fit())
 }
 .unit.secondary {
   font: var(--rz-tv-type-kpi-secondary-unit);
+}
+/* Wrapping title: the name is never cut. */
+.titles.wrap,
+.titles.wrap .title {
+  white-space: normal;
+  overflow: visible;
 }
 /* Visually hidden title: still read by assistive technology, takes no space. */
 .titles.hidden {

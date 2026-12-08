@@ -398,3 +398,15 @@ User decisions, 2026-12-08 (Cycles round 5): approved (1) soft tint, border and 
 - User question 3: run average colored by the same thresholds as the bars (amber past T, red past T + G). First pass does.
 - User question 4: newest cycle already finished, no new one open: show the frozen bar with "Finished" in the time column (proposal, handoff).
 - User question 5: Cycles Rejected uses `delete` (requested) in negative red; Fast Cycles rows use `delete` in warning. Same icon, two colors across slides. Keep, or align.
+
+## Discrete location and Discrete station (round 4 plans, user feedback, 2026-12-08)
+- Plans: "Round 4" headers in `src/slides/discrete-location/DiscreteLocation.vue` and `src/slides/discrete-station/DiscreteStation.vue`.
+- Key question proposals (guide not edited): Location "How many units has this line finished this shift, and is its OEE on target?" Station "Is the current step on time, and are this station's steps on target this shift?" Why: "pace" can only be judged by OEE vs target (location) and by step time vs target, now and over the shift (station).
+- Proportions: two cards in a row split 2/3 + 1/3 (Shift throughput); three cards split 1/2, 1/4, 1/4.
+- Location decision: OEE becomes a Stat tile with its target in the footer (positive "Above target 80%", negative "Below target 80%"). The hero band keeps the verdict in words only ("On pace" / "Behind pace"), no OEE numbers, so band and card do not repeat each other. Both use the same comparison. Open: the verdict appears twice (band and OEE footer icon); the user asked for both. Confirm, or make the OEE footer neutral "Target 80%" when on target (CrewSizeIndicator quiet rule).
+- Location decision: cycle time shows its unit ("10:42 min", "1:05 h"), same formatter as the station timer.
+- Station decision: timer with unit ("2:44 min" under one hour, "1:42 h" from one hour, seconds dropped at hours).
+- Station decision: average step time as a Stat tile, "Under target 10:30" positive / "Over target 5:00" negative. Replaces round 3's neutral-when-on-target (user asked for the feedback).
+- Station recommendation (user decides): steps completed as the total in the hourly chart header, Quality left out while no station value exists (product placeholder). Fallback B: three top cards (hero 1/2, average 1/4, fact card 1/4 with steps and quality "Not tracked").
+- Station decision: compact pareto (BarList variant "behind"): count prefix, name, whole minutes; bar behind the name on a new tint token (color.data.neutral-subtle) with a solid data/neutral end edge; 3 rows plus "+N more, Xm"; long names wrap and the bar grows with the row (stated exception to fixed bar thickness).
+- Open for the product team: station quality yield (does a value exist?); whether time lost should round to minutes on TV (platform does).

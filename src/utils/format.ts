@@ -57,6 +57,19 @@ export function formatClock(seconds: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
 
+// Step and cycle time with its unit written, as two parts ("2:44" + "min", "1:42" + "h"): m:ss under
+// one hour, h:mm from one hour (seconds are noise at hours). The unit names the first field, so the
+// format is never ambiguous. Seconds round to the nearest whole second first, so 3599.6 s is "1:00 h".
+export function formatStepTime(seconds: number): { value: string; unit: 'min' | 'h' } {
+  const s = Math.round(Math.abs(seconds))
+  if (s >= 3600) {
+    const h = Math.floor(s / 3600)
+    const m = Math.floor((s % 3600) / 60)
+    return { value: `${h}:${String(m).padStart(2, '0')}`, unit: 'h' }
+  }
+  return { value: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, unit: 'min' }
+}
+
 // News item time: "2:40 PM" today, "Yesterday, 10:56 PM" for yesterday, "Nov 16, 10:56 PM" before that.
 export function formatNewsTime(d: Date, now = new Date(), locale = LOCALE): string {
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()

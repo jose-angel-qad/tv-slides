@@ -4,9 +4,16 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 8, 2026: Discrete location and Discrete station, round 4</h2>
+    <ul>
+      <li>Discrete location: top row hero 1/2, OEE Stat tile 1/4 (value, "Above target 80%" footer), Fact card 1/4 (cycle time with its unit, quality); the Status band says only "On pace" or "Behind pace".</li>
+      <li>Discrete station: timer with its unit ("2:44 min"), Average step time Stat tile with an Under or Over target footer, steps total in the chart header, Top problems as a compact list with the bar behind the name.</li>
+      <li>Bar list: new <code>variant="behind"</code> and row <code>prefix</code>, <code>ariaLabel</code> (default variant unchanged). Fact card: new <code>detailBelow</code>. Top problems bars use the soft negative tint (<code>status/negative/subtle</code>) with two new contrast checks (label and count text on it); the bar is never shorter than its text. New helper <code>formatStepTime</code> ("m:ss min" under an hour, "h:mm h" from one hour).</li>
+    </ul>
+
     <h2>December 8, 2026: Cycles round 10</h2>
     <ul>
-      <li>Cycle bars: <code>inactive</code> keeps the hatch but takes the phase color (neutral within the target, warning past it, negative past the grace period). Cycles: an Inactive row past the target reads "Xm overrun" with the warning or negative icon; within the target it stays "Xm inactive".</li>
+      <li>Cycle bars: <code>inactive</code> keeps the hatch but takes the phase color (neutral within the target, warning past it, negative past the grace period). Cycles: an Inactive row past the target reads "Xm overrun" with the warning or negative icon; within the target it stays "Xm inactive". Step flow chart: re-exports the <code>FlowStep</code> type (fixes a type error in Line balance).</li>
     </ul>
 
     <h2>December 8, 2026: Cycles round 9</h2>
@@ -47,6 +54,12 @@ import DocPage from './DocPage.vue'
       <li>X-Bar R rebuilt around the control status of the latest sample (KPI tile with Status band, characteristic as title), Cpk and Cp in a Fact card, and X-bar and Range charts that share one time axis.</li>
       <li>Line chart: new <code>labelWidth</code> reserves the right label margin, so a chart without reference lines (Range) has the same plot width as the one above it. Without it the width is measured from the labels as before. Also new: <code>labelGap</code> (default 16) and <code>softBands</code> (default off), both used by X-Bar R.</li>
       <li>KPI tile: new <code>titleWrap</code>, the title wraps instead of being cut. Off by default.</li>
+    </ul>
+
+    <h2>December 4, 2026: Line Balance (first pass)</h2>
+    <ul>
+      <li>Line Balance rebuilt on the Step flow chart in a Chart card: the title names the largest queue ("Most waiting: 46 after Weld"), steps in process order with their completed count, one queue bar per step including the one after the last.</li>
+      <li>Step flow chart: one queue per step (n, not n - 1), <code>safeRange</code> (optional exclusive <code>lower</code> and <code>upper</code>, dashed labeled lines) replaces <code>wipLimit</code>, status per queue (negative only outside the range), ties highlighted, <code>wipAfter</code> renamed <code>waiting</code>. New helpers in <code>stepFlow.ts</code>.</li>
     </ul>
 
     <h2>December 4, 2026: Cycles (first pass)</h2>

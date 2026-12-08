@@ -21,20 +21,29 @@ export interface Fact {
   statusLabel?: string
 }
 
+// layout="columns" (off by default): the facts side by side, each one a column (label, value, detail under the value), centered in the card and separated by a vertical hairline (data/axis). For a wide, short card with two or three facts.
 // layout="list" (off by default): one row per fact across the full width, the label at the left and
 // the value at the right on one column (right aligned, the detail as a second line under it), rows
 // spread evenly and separated by faint hairlines (data/axis). For a card wider than its content.
-const props = withDefaults(defineProps<{ facts: Fact[]; layout?: 'stacked' | 'list' }>(), { layout: 'stacked' })
+// detailBelow (off by default): the context always sits on its own line under the value, in every layout but
+// `list`. Without it a stacked fact puts the detail after the value when the card is wide enough and wraps
+// it under otherwise, so one scenario can read differently from another.
+const props = withDefaults(defineProps<{ facts: Fact[]; layout?: 'stacked' | 'list' | 'columns'; detailBelow?: boolean }>(), {
+  layout: 'stacked',
+  detailBelow: false,
+})
 const attention = (s?: Status) => s === 'warning' || s === 'negative'
 </script>
 
 <template>
-  <section class="rz-fact-card" :class="{ list: props.layout === 'list' }">
+  <section class="rz-fact-card" :class="{ list: props.layout === 'list', columns: props.layout === 'columns', below: props.detailBelow }">
     <div v-for="f in props.facts" :key="f.label" class="fact">
       <span class="label">{{ f.label }}</span>
       <span class="line">
-        <StatusIcon v-if="attention(f.status)" class="icon" :status="f.status!" :size="40" :label="f.statusLabel" />
-        <span class="value" :style="{ color: attention(f.status) ? STATUS_CONTENT_COLOR[f.status!] : undefined }">{{ f.value }}</span>
+        <span class="headline">
+          <StatusIcon v-if="attention(f.status)" class="icon" :status="f.status!" :size="40" :label="f.statusLabel" />
+          <span class="value" :style="{ color: attention(f.status) ? STATUS_CONTENT_COLOR[f.status!] : undefined }">{{ f.value }}</span>
+        </span>
         <span v-if="f.detail" class="detail">{{ f.detail }}</span>
       </span>
     </div>
@@ -71,6 +80,10 @@ const attention = (s?: Status) => s === 'warning' || s === 'negative'
   flex-wrap: wrap;
   column-gap: var(--rz-spacing-sm);
 }
+/* Transparent wrapper outside the list layout, so stacked and columns keep their flow. */
+.headline {
+  display: contents;
+}
 .icon {
   align-self: center;
   /* 8 px to the value instead of the 16 px line gap. */
@@ -96,6 +109,9 @@ const attention = (s?: Status) => s === 'warning' || s === 'negative'
   justify-content: space-between;
   gap: var(--rz-spacing-md);
 }
+.list .label {
+  flex: none;
+}
 .list .fact + .fact {
   border-top: 2px solid var(--rz-color-data-axis);
 }
@@ -104,9 +120,43 @@ const attention = (s?: Status) => s === 'warning' || s === 'negative'
   align-items: flex-end;
   flex-wrap: nowrap;
 }
-.list .line .value {
+/* The icon sits before the value on the same line (the value column is right aligned). */
+.list .headline {
   display: inline-flex;
   align-items: center;
   gap: var(--rz-spacing-2xs);
+}
+.list .icon {
+  margin-right: 0;
+}
+
+/* detailBelow: the detail takes its own line under the value. */
+.below .detail {
+  flex-basis: 100%;
+}
+
+/* Columns layout: facts side by side, content centered in each column. */
+.columns {
+  flex-direction: row;
+  justify-content: stretch;
+  gap: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+.columns .fact {
+  flex: 1;
+  justify-content: center;
+  padding: 0 var(--rz-spacing-xl);
+}
+.columns .fact + .fact {
+  border-left: 2px solid var(--rz-color-data-axis);
+}
+.columns .line {
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* The context sits under the value, and the status icon stays on the value's line. */
+.columns .detail {
+  flex-basis: 100%;
 }
 </style>

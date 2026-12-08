@@ -16,12 +16,27 @@ import { AXIS_STROKE, HATCH_PERIOD, HATCH_STRIPE, HATCH_TINT, TARGET_DASH, TARGE
 export interface HourPoint {
   hour: Date
   value: number
+  /** An hour with no data (invalid hour): the slot and its tick stay, no bar and no label. `value` is ignored. */
+  empty?: boolean
+  /** A finished hour that stopped (no output). The bar is zero, so its "0" takes the negative color and the status icon: a stop, not a missing bar. Needs no target. */
+  stopped?: boolean
 }
 
 const props = withDefaults(
   defineProps<{
     points: HourPoint[]
     target?: number
+    /**
+     * Target per hour, aligned with `points`. Drawn as a step line that moves at the hours where the
+     * target changes and breaks at `null` (an hour with no target). The right-end label shows the last
+     * non-null target. Overrides `target`; without it the single `target` draws a flat line.
+     */
+    targets?: (number | null)[]
+    /**
+     * Largest value a bar is drawn at. Taller bars stop at it and their label still shows the real
+     * value, so one great hour does not squash the others (OEE passes 120).
+     */
+    valueCap?: number
     currentIndex?: number
     width: number
     height: number
@@ -34,16 +49,41 @@ const props = withDefaults(
      * The axis ends at the largest one, or at the tallest bar if higher. Defaults to every other nice step.
      */
     gridValues?: number[]
+    /**
+     * Indexes of the below-target bars that carry the status icon. Without it every below-target bar
+     * has one. Below-target bars keep the status color either way (status economy: one icon on the worst bar).
+     */
+    iconIndexes?: number[]
+    /**
+     * Room above the plot for value labels, in px (default 52). A chart whose axis already leaves
+     * headroom above the tallest bar can pass less and give the height to the plot.
+     */
+    topInset?: number
+    /** Dims the tick labels of the empty slots after the current hour, so they do not read as missing data. */
+    fadeFutureTicks?: boolean
   }>(),
   { currentIndex: -1, format: (n: number) => formatCount(n) },
 )
 const fmt = (n: number) => props.format(n)
 
+// Target of hour i: the per-hour target when given, else the single target.
+const targetAt = (i: number): number | null => (props.targets ? (props.targets[i] ?? null) : (props.target ?? null))
+// The label at the right end reads the latest target.
+const lastTarget = computed<number | null>(() => {
+  if (!props.targets) return props.target ?? null
+  for (let i = props.targets.length - 1; i >= 0; i--) if (props.targets[i] != null) return props.targets[i]
+  return null
+})
+// Above or below is decided on the value as shown (one decimal), so the label and the color never disagree.
+const round1 = (n: number) => Math.round(n * 10) / 10
+// A bar is drawn up to the cap; its label keeps the real value.
+const drawn = (v: number) => (props.valueCap != null ? Math.min(v, props.valueCap) : v)
+
 // The target line is labeled at its right end ("Target" over the value). The label column is
 // sized to the target's digits, so there is no wasted space and larger targets (5,000) still fit.
 const AXIS_W = 88 // y-axis labels
 const TICK_ROW = 56 // x-axis labels
-const TOP = 52 // room for value labels above the tallest bar
+const TOP = computed(() => props.topInset ?? 52) // room for value labels above the tallest bar
 const LABEL_GAP = 16
 const TICK_CENTER = 36 // axis line to the center of the x-axis labels (Figma: 34 px label box, top 19 px below the axis)
 // Value label row: 36 px tall, 12 px above the bar (Figma uses 14, snapped to the 4 px grid).
@@ -52,17 +92,17 @@ const VALUE_GAP = 12
 
 const plotX = AXIS_W
 const targetLabelW = computed(() => {
-  if (props.target == null) return 0
-  const digits = fmt(props.target).length
+  if (lastTarget.value == null) return 0
+  const digits = fmt(lastTarget.value).length
   return LABEL_GAP + Math.max(86, Math.ceil(digits * 18)) // "Target" at 28 px ~ 86 px; digits at 28 px ~ 17 px
 })
 const plotW = computed(() => props.width - AXIS_W - targetLabelW.value)
 const baseline = computed(() => props.height - TICK_ROW)
-const plotH = computed(() => baseline.value - TOP)
+const plotH = computed(() => baseline.value - TOP.value)
 
 // Nice ticks: about 5 steps that cover the data and the target.
 const ticks = computed(() => {
-  const top = Math.max(...props.points.map((p) => p.value), props.target ?? 0)
+  const top = Math.max(...props.points.map((p) => drawn(p.empty ? 0 : p.value)), lastTarget.value ?? 0)
   const raw = top / 5
   const mag = Math.pow(10, Math.floor(Math.log10(raw)))
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
@@ -72,14 +112,14 @@ const ticks = computed(() => {
 // With gridValues the axis ends at the largest grid value or the tallest bar, whichever is higher.
 const yMax = computed(() =>
   props.gridValues?.length
-    ? Math.max(...props.gridValues, ...props.points.map((p) => p.value))
+    ? Math.max(...props.gridValues, ...props.points.map((p) => drawn(p.empty ? 0 : p.value)))
     : ticks.value[ticks.value.length - 1],
 )
 // Label every other step (for example 100, 300, 500) so the axis stays quiet.
 const labeledTicks = computed(() => props.gridValues ?? ticks.value.filter((_, i) => i % 2 === 1))
 // Label center follows the target line but stays inside the plot (edge cases: target near 0 or the top).
 const labelY = computed(() =>
-  props.target == null ? 0 : Math.min(Math.max(y(props.target), TOP), baseline.value - 24),
+  lastTarget.value == null ? 0 : Math.min(Math.max(y(lastTarget.value), TOP.value), baseline.value - 24),
 )
 const stripeId = `rz-stripes-${useId()}`
 
@@ -110,33 +150,62 @@ const bars = computed(() =>
   props.points.map((p, i) => {
     const current = i === props.currentIndex
     const future = props.currentIndex >= 0 && i > props.currentIndex
-    const below = !current && !future && props.target != null && p.value < props.target
+    const empty = !!p.empty
+    const v = p.value
+    const t = targetAt(i)
+    const finished = !empty && !current && !future
+    const below = finished && ((t != null && round1(v) < round1(t)) || !!p.stopped)
     const x = cx(i) - barW.value / 2
+    const icon = below && (props.iconIndexes ? props.iconIndexes.includes(i) : true)
     return {
       i,
       current,
       future,
+      empty,
       below,
-      value: fmt(p.value),
+      value: fmt(v),
       tick: current ? 'Now' : formatHour(p.hour),
+      icon,
       // Center of the value text: shifted right by half the icon when the icon is shown.
-      valueX: below ? cx(i) + (ICON + ICON_GAP) / 2 : cx(i),
-      iconX: below ? cx(i) - (ICON + ICON_GAP + textWidth(fmt(p.value))) / 2 : 0,
-      d: vBarPath(x, y(p.value), barW.value, baseline.value),
-      top: y(p.value),
-      plate: plateFor(i, p.value, below),
+      valueX: icon ? cx(i) + (ICON + ICON_GAP) / 2 : cx(i),
+      iconX: icon ? cx(i) - (ICON + ICON_GAP + textWidth(fmt(v))) / 2 : 0,
+      d: vBarPath(x, y(drawn(v)), barW.value, baseline.value),
+      top: y(drawn(v)),
+      plate: empty ? null : plateFor(i, v, icon),
     }
   }),
 )
+
+// Target line: one flat line for `target`, or a step line over the slots for `targets`. The step moves
+// at the slot edge, and the line breaks at an hour with no target.
+const targetPath = computed(() => {
+  if (props.targets) {
+    let d = ''
+    let prev: number | null = null
+    props.targets.forEach((t, i) => {
+      if (t == null) {
+        prev = null
+        return
+      }
+      const x0 = plotX + i * slot.value
+      d += prev == null ? `M${x0} ${y(t)}` : prev === t ? '' : `V${y(t)}`
+      d += `H${x0 + slot.value}`
+      prev = t
+    })
+    return d
+  }
+  return props.target == null ? '' : `M${plotX} ${y(props.target)}H${plotX + plotW.value}`
+})
 
 // A surface-colored plate behind a value label, only when the target line crosses the label's box.
 // The text halo alone lets the dashes show between glyphs.
 const PLATE_PAD = 8
 function plateFor(i: number, value: number, below: boolean) {
-  if (props.target == null || i === -1) return null
-  const top = y(value) - VALUE_GAP - VALUE_ROW
-  const bottom = y(value) - VALUE_GAP
-  const ty = y(props.target)
+  const t = targetAt(i)
+  if (t == null || i === -1) return null
+  const top = y(drawn(value)) - VALUE_GAP - VALUE_ROW
+  const bottom = y(drawn(value)) - VALUE_GAP
+  const ty = y(t)
   if (ty < top - PLATE_PAD || ty > bottom + PLATE_PAD) return null
   const w = textWidth(fmt(value)) + (below ? ICON + ICON_GAP : 0)
   return { x: cx(i) - w / 2 - PLATE_PAD, y: top - PLATE_PAD / 2, w: w + PLATE_PAD * 2, h: VALUE_ROW + PLATE_PAD }
@@ -175,7 +244,7 @@ function plateFor(i: number, value: number, below: boolean) {
 
     <!-- Bars -->
     <g v-for="b in bars" :key="b.i">
-      <template v-if="!b.future">
+      <template v-if="!b.future && !b.empty">
         <path
           v-if="!b.current"
           :d="b.d"
@@ -183,25 +252,23 @@ function plateFor(i: number, value: number, below: boolean) {
         />
         <path v-else :d="b.d" :fill="`url(#${stripeId})`" />
       </template>
-      <text :x="cx(b.i)" :y="baseline + TICK_CENTER" text-anchor="middle" class="tick" :class="{ now: b.current }">
+      <text :x="cx(b.i)" :y="baseline + TICK_CENTER" text-anchor="middle" class="tick" :class="{ now: b.current, future: b.future && fadeFutureTicks }">
         {{ b.tick }}
       </text>
     </g>
 
     <!-- Target line -->
-    <line
-      v-if="props.target != null"
-      :x1="plotX"
-      :x2="plotX + plotW"
-      :y1="y(props.target)"
-      :y2="y(props.target)"
+    <path
+      v-if="targetPath"
+      :d="targetPath"
+      fill="none"
       stroke="var(--rz-color-text-secondary)"
       :stroke-width="TARGET_STROKE"
       :stroke-dasharray="TARGET_DASH"
     />
-    <g v-if="props.target != null" class="target-label">
+    <g v-if="lastTarget != null" class="target-label">
       <text :x="plotX + plotW + LABEL_GAP" :y="labelY - 15" class="target-caption">Target</text>
-      <text :x="plotX + plotW + LABEL_GAP" :y="labelY + 19" class="target-value">{{ fmt(props.target) }}</text>
+      <text :x="plotX + plotW + LABEL_GAP" :y="labelY + 19" class="target-value">{{ fmt(lastTarget!) }}</text>
     </g>
 
     <!-- Value labels, on top of everything with a surface-colored halo -->
@@ -216,7 +283,7 @@ function plateFor(i: number, value: number, below: boolean) {
         fill="var(--rz-color-surface-default)"
       />
       <svg
-        v-if="b.below"
+        v-if="b.icon"
         :x="b.iconX"
         :y="b.top - VALUE_GAP - VALUE_ROW"
         :width="ICON"
@@ -228,7 +295,7 @@ function plateFor(i: number, value: number, below: boolean) {
         <path :d="iconPath" />
       </svg>
       <text
-        v-if="!b.future"
+        v-if="!b.future && !b.empty"
         :x="b.valueX"
         :y="b.top - VALUE_GAP - VALUE_ROW / 2"
         text-anchor="middle"
@@ -257,6 +324,9 @@ function plateFor(i: number, value: number, below: boolean) {
 }
 .tick {
   dominant-baseline: central;
+}
+.tick.future {
+  opacity: 0.4;
 }
 .tick.now {
   font: var(--rz-tv-type-body-strong);
