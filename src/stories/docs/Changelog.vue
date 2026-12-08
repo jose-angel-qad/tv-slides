@@ -4,11 +4,16 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 9, 2026: Discrete station round 6</h2>
+    <ul>
+      <li>Discrete station: Steps completed and Quality share one Fact card (<code>detailBelow</code>); Quality reads "-" and "Not tracked" without a value. Top problems: neutral pills, a marker before the count (circle unplanned, asterisk planned, colored by type) and a compact legend. Bar list behind: the bar is neutral (<code>surface/raised</code>, <code>text/secondary</code> end edge) and takes an optional <code>marker</code>. New component Problem marker.</li>
+    </ul>
+
     <h2>December 8, 2026: Discrete location and Discrete station, round 4</h2>
     <ul>
       <li>Discrete location: top row hero 1/2, OEE Stat tile 1/4 (value, "Above target 80%" footer), Fact card 1/4 (cycle time with its unit, quality); the Status band says only "On pace" or "Behind pace".</li>
       <li>Discrete station: timer with its unit ("2:44 min"), Average step time Stat tile with an Under or Over target footer, steps total in the chart header, Top problems as a compact list with the bar behind the name.</li>
-      <li>Bar list: new <code>variant="behind"</code> and row <code>prefix</code>, <code>ariaLabel</code> (default variant unchanged). Fact card: new <code>detailBelow</code>. Top problems bars use the soft negative tint (<code>status/negative/subtle</code>) with two new contrast checks (label and count text on it); the bar is never shorter than its text. New helper <code>formatStepTime</code> ("m:ss min" under an hour, "h:mm h" from one hour).</li>
+      <li>Bar list: new <code>variant="behind"</code> and row <code>prefix</code>, <code>ariaLabel</code> (default variant unchanged). Fact card: new <code>detailBelow</code>. Top problems bars are never shorter than their text, with two contrast checks (label and count text on the pill). New helper <code>formatStepTime</code> ("m:ss min" under an hour, "h:mm h" from one hour).</li>
     </ul>
 
     <h2>December 8, 2026: Cycles round 10</h2>

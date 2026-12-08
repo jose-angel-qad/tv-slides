@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import StatusIcon from '../status/StatusIcon.vue'
+import ProblemMarker from './ProblemMarker.vue'
 import type { Status } from '../status/status'
 import { HATCH_CSS, HBAR_GAP, HBAR_THICKNESS, barRadius } from './chartGeometry'
 
@@ -17,8 +18,8 @@ import { HATCH_CSS, HBAR_GAP, HBAR_THICKNESS, barRadius } from './chartGeometry'
 // Label column width from the `labelWidth` prop (default 520).
 // variant="behind" (compact list, Top problems): the bar is the label's own box, so the text always sits on the fill.
 // The box starts at the left edge of the row, is as tall as the label (it wraps, never cut), is a soft negative tint
-// (status/negative/subtle, the approved soft family: a problem is time lost) and ends in a 4 px solid
-// status/negative/content edge (rounded) that carries the length at 3:1. Length = the value's share of the row, but never
+// (surface/raised, a neutral pill like the platform's Problems list) and ends in a 4 px solid text/secondary edge
+// (rounded) that carries the length. An optional `marker` (circle or asterisk, see Problem marker) opens the row. Length = the value's share of the row, but never
 // shorter than the text (width fit-content, min-width the share), so a short bar never lets the edge cut through the words.
 // Over the label an optional `prefix` (the count, "9 ×" with a non-breaking space, text/secondary). The value sits outside
 // at the right (chart-value). Value 0 draws no box fill. This is the one exception to "same bar thickness in every list".
@@ -32,6 +33,8 @@ export interface BarListRow {
   valueText: string
   status?: Status
   inProgress?: boolean
+  /** `behind` variant only: the symbol before the count (circle = unplanned, asterisk = planned), colored by problem type. */
+  marker?: { shape: 'circle' | 'asterisk'; color?: string }
   /** `behind` variant only: the count before the label ("9 ×"). */
   prefix?: string
   /** Accessible name of the row when the visible text is split ("Waiting for materials, 9 times, 4 minutes lost"). */
@@ -61,7 +64,7 @@ const geometry = {
   <ul v-if="props.variant === 'behind'" class="rz-bar-list behind" :style="geometry">
     <li v-for="r in props.rows" :key="r.id" class="brow" :aria-label="r.ariaLabel">
       <div class="btext">
-        <span class="bbar" :class="{ none: r.value <= 0 }" :style="{ minWidth: r.value > 0 ? pct(r.value) : undefined }"><span class="prefix" v-if="r.prefix">{{ r.prefix }}&nbsp;</span>{{ r.label }}</span>
+        <span class="bbar" :class="{ none: r.value <= 0 }" :style="{ minWidth: r.value > 0 ? pct(r.value) : undefined }"><ProblemMarker v-if="r.marker" class="marker" :shape="r.marker.shape" :color="r.marker.color" /><span class="btxt"><span class="prefix" v-if="r.prefix">{{ r.prefix }}&nbsp;</span>{{ r.label }}</span></span>
       </div>
       <span class="bvalue" aria-hidden="true">{{ r.valueText }}</span>
     </li>
@@ -172,8 +175,9 @@ const geometry = {
 /* variant behind. The label sits on its bar: the bar is the label's own box, so it is never shorter than the text
    (width fit-content, min-width = the value's share of the row), and a long label wraps inside the row. Fixed geometry:
    value column min 96 px (a "1h 5m" at chart-value), rows gap xs, text padding xs / md, 4 px end edge. */
+/* Fixed geometry note: the Top problems card is 424 px tall, so rows are tight (padding 3xs, gap 2xs). */
 .behind {
-  gap: var(--rz-spacing-xs);
+  gap: var(--rz-spacing-2xs);
 }
 .brow {
   display: grid;
@@ -185,17 +189,26 @@ const geometry = {
   min-width: 0;
 }
 .bbar {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rz-spacing-xs);
   box-sizing: border-box;
   width: fit-content;
   max-width: 100%;
-  padding: var(--rz-spacing-xs) var(--rz-spacing-md);
-  border-right: 4px solid var(--rz-color-status-negative-content);
+  padding: var(--rz-spacing-3xs) var(--rz-spacing-md);
+  border-right: 4px solid var(--rz-color-text-secondary);
   border-radius: 0 var(--bar-r) var(--bar-r) 0;
-  background: var(--rz-color-status-negative-subtle);
+  background: var(--rz-color-surface-raised);
   font: var(--rz-tv-type-body-strong);
   color: var(--rz-color-text-primary);
   overflow-wrap: anywhere;
+}
+.marker {
+  /* 24 px marker centered on the first text line (line height 34 px). */
+  margin-top: 5px; /* fixed: centers the 24 px marker on the 34 px first line (5 + 24 + 5) */
+}
+.btxt {
+  min-width: 0;
 }
 .bbar.none {
   border-right: 0;
