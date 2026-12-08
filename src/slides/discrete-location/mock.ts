@@ -1,35 +1,36 @@
 import type { DiscreteLocationData } from './types'
 
-const at = (h: number) => new Date(2026, 10, 18, h)
-const hourly = (values: number[]) => values.map((value, i) => ({ hour: at(14 + i), value }))
+const at = (h: number, m = 0) => new Date(2026, 10, 18, h, m)
+// Eight slots from 2 AM; the slot at `current` is in progress.
+const hourly = (values: number[], stopped: number[] = []) =>
+  values.map((value, i) => ({ hour: at(2 + i), value, stopped: stopped.includes(i) || undefined }))
 
-export const discreteLocationPositive: DiscreteLocationData = {
-  location: 'Final Assembly',
-  shift: 'Shift 2',
+// On pace: 34 units in 6 h 4 min (5.6 units/h), OEE 13.3 points above target.
+export const discreteLocationOnPace: DiscreteLocationData = {
+  location: 'Cell Module Assembly Line',
+  now: at(8, 4),
   unit: { singular: 'unit', plural: 'units' },
-  finished: 214,
-  plannedTotal: 280,
-  deltaVsPlan: 9,
-  oee: 84.6,
+  finished: 34,
+  oee: 93.3,
   oeeTarget: 80,
-  cycleSeconds: 102,
-  unitsPerHour: 35.3,
-  quality: 98.6,
-  reworked: 3,
-  hourly: hourly([34, 36, 35, 33, 37, 36, 12]),
-  targetPerHour: 34,
+  cycleSeconds: 642,
+  unitsPerHour: 5.6,
+  quality: 98.5,
+  reworked: 1,
+  hourly: hourly([5, 6, 6, 5, 6, 5, 1, 0]),
   currentHourIndex: 6,
 }
 
-export const discreteLocationNegative: DiscreteLocationData = {
-  ...discreteLocationPositive,
-  location: 'Final Assembly Cell 4 Electrical Harness',
-  finished: 168,
-  deltaVsPlan: -37,
-  oee: 66.2,
-  cycleSeconds: 131,
-  unitsPerHour: 27.5,
-  quality: 93.4,
-  reworked: 11,
-  hourly: hourly([31, 26, 29, 22, 30, 25, 5]),
+// Below target: long name, 18 units, a full hour at 0 (the 5 AM hour stopped).
+export const discreteLocationBelowTarget: DiscreteLocationData = {
+  ...discreteLocationOnPace,
+  location: 'Cell Module Assembly Line 3 Final Test',
+  now: at(8, 12),
+  finished: 18,
+  oee: 61.4,
+  cycleSeconds: 1265,
+  unitsPerHour: 2.9,
+  quality: 91.2,
+  reworked: 3,
+  hourly: hourly([4, 3, 3, 0, 4, 3, 1, 0], [3]),
 }

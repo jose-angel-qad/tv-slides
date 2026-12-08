@@ -1,24 +1,26 @@
 import type { HourPoint } from '../../components/data-viz/HourlyBarChart.vue'
-import type { FillStatus } from '../../components/status/status'
 
 export interface DiscreteLocationData {
   location: string
-  shift: string
+  /** Plant clock shown in the shell header; the in-progress hour contains it. */
+  now: Date
+  /** Reporting unit of the location (one name for the slide). */
   unit: { singular: string; plural: string }
+  /** Step units finished this shift. */
   finished: number
-  plannedTotal?: number
-  /** Units ahead (+) or behind (-) the plan to date. */
-  deltaVsPlan: number
-  status?: FillStatus
+  /** Shift OEE in percent (one decimal, can exceed 100). */
   oee: number
-  oeeTarget: number
-  /** Average cycle time in seconds. */
+  /** Location OEE target in percent. Unset is a real case (no pace verdict). */
+  oeeTarget?: number
+  /** Average cycle time per finished product, in seconds. */
   cycleSeconds: number
+  /** Finished units per hour since shift start; 0 when nothing is finished. */
   unitsPerHour: number
-  /** First-pass quality, percent. */
+  /** Rolled throughput yield, percent. No target. */
   quality: number
+  /** Products with rework. No target. */
   reworked: number
+  /** Units finished per hour slot. A finished hour with no output sets `stopped`. */
   hourly: HourPoint[]
-  targetPerHour: number
   currentHourIndex: number
 }
