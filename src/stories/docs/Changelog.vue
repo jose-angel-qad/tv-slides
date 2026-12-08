@@ -6,7 +6,7 @@ import DocPage from './DocPage.vue'
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
     <h2>December 8, 2026: Cycles round 10</h2>
     <ul>
-      <li>Cycle bars: <code>inactive</code> keeps the hatch but takes the phase color (neutral within the target, warning past it, negative past the grace period). Cycles: an Inactive row past the target reads "Xm overrun" with the warning or negative icon; within the target it stays "Xm inactive". Step flow chart: re-exports the <code>FlowStep</code> type (fixes a type error in Line balance).</li>
+      <li>Cycle bars: <code>inactive</code> keeps the hatch but takes the phase color (neutral within the target, warning past it, negative past the grace period). Cycles: an Inactive row past the target reads "Xm overrun" with the warning or negative icon; within the target it stays "Xm inactive".</li>
     </ul>
 
     <h2>December 8, 2026: Cycles round 9</h2>
@@ -47,12 +47,6 @@ import DocPage from './DocPage.vue'
       <li>X-Bar R rebuilt around the control status of the latest sample (KPI tile with Status band, characteristic as title), Cpk and Cp in a Fact card, and X-bar and Range charts that share one time axis.</li>
       <li>Line chart: new <code>labelWidth</code> reserves the right label margin, so a chart without reference lines (Range) has the same plot width as the one above it. Without it the width is measured from the labels as before. Also new: <code>labelGap</code> (default 16) and <code>softBands</code> (default off), both used by X-Bar R.</li>
       <li>KPI tile: new <code>titleWrap</code>, the title wraps instead of being cut. Off by default.</li>
-    </ul>
-
-    <h2>December 4, 2026: Line Balance (first pass)</h2>
-    <ul>
-      <li>Line Balance rebuilt on the Step flow chart in a Chart card: the title names the largest queue ("Most waiting: 46 after Weld"), steps in process order with their completed count, one queue bar per step including the one after the last.</li>
-      <li>Step flow chart: one queue per step (n, not n - 1), <code>safeRange</code> (optional exclusive <code>lower</code> and <code>upper</code>, dashed labeled lines) replaces <code>wipLimit</code>, status per queue (negative only outside the range), ties highlighted, <code>wipAfter</code> renamed <code>waiting</code>. New helpers in <code>stepFlow.ts</code>.</li>
     </ul>
 
     <h2>December 4, 2026: Cycles (first pass)</h2>

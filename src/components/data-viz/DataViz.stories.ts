@@ -153,20 +153,19 @@ export const Bars: StoryObj = {
   }),
 }
 
-// Step flow chart: steps in process order with one queue per step; the largest queue is the answer and
-// the status comes from the safe range only.
+// Step flow chart: steps in process order with labeled WIP; the bottleneck carries the status.
 const flow = [
-  { id: 'a', name: 'Cut', completed: 148, waiting: 5 },
-  { id: 'b', name: 'Drill and dowel insertion', completed: 135, waiting: 46 },
-  { id: 'c', name: 'Assemble', completed: 89, waiting: 6 },
-  { id: 'd', name: 'Pack', completed: 79, waiting: 2 },
+  { id: 'a', name: 'Cut', completed: 148, wipAfter: 5 },
+  { id: 'b', name: 'Drill and dowel insertion', completed: 135, wipAfter: 46 },
+  { id: 'c', name: 'Assemble', completed: 89, wipAfter: 6 },
+  { id: 'd', name: 'Pack', completed: 79 },
 ]
 export const StepFlow: StoryObj = {
   name: 'Step flow chart',
   render: () => ({
     components: { StoryFrame, StepFlowChart },
     setup: () => ({ flow }),
-    template: `<StoryFrame :width="1400"><div style="height: 420px; display: flex"><StepFlowChart :steps="flow" :safe-range="{ upper: 40 }" /></div></StoryFrame>`,
+    template: `<StoryFrame :width="1400"><div style="height: 420px; display: flex"><StepFlowChart :steps="flow" :wip-limit="20" /></div></StoryFrame>`,
   }),
 }
 

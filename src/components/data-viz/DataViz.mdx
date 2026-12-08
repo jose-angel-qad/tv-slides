@@ -49,13 +49,12 @@ Ranked or ordered horizontal bars: Pareto problems, Leaderboard points, top prob
 
 ## Step flow chart
 
-Steps in process order with the queue after each one (Line balance). Pending approval.
+Steps in process order with the WIP between them (Line balance). Pending approval.
 
-- One queue per step, including the one after the last step: a vertical bar on the step's right boundary, all on one shared scale from zero, with its value above. Step name (wraps, never rotated) and "N done" sit under the axis, centered in the step's span. Bar width and radius from Chart geometry.
-- The largest queue (every tied queue) is the answer: bar in `text/primary` and a `surface/raised` plate behind a larger value. Nothing waiting: no highlight.
-- Status comes only from `safeRange`: a queue outside it (bounds exclusive) shows the negative icon with bar and value in `status/negative/content`. Inside the range, or no range, everything stays neutral. There is no positive status.
-- Each bound is a dashed `text/secondary` line labeled at the right end ("Upper limit 40"); the lower one only above 0. A missing bound draws no line.
-- Props: `steps` (`id`, `name`, `completed`, `waiting`), `safeRange` (`lower?`, `upper?`). Helpers in `stepFlow.ts`. Renamed from `wipLimit` and `wipAfter`; the old single bottleneck is gone.
+- One vertical `data/neutral` bar per step (steps completed, from zero), value above, step name below in horizontal text that wraps. Bar width and radius from Chart geometry; the WIP column is extra gap on purpose.
+- WIP between two steps as a value with the label "WIP", never an unlabeled shape.
+- The bottleneck (largest WIP at or above `wipLimit`) shows the negative status icon in `status/negative/content`.
+- Props: `steps` (`id`, `name`, `completed`, `wipAfter`), `wipLimit`.
 
 ## Mini hourly bars
 
