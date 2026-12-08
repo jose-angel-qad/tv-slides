@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import StoryFrame from '../_story/StoryFrame.vue'
 import LocationTable from './LocationTable.vue'
+import DataTable from './DataTable.vue'
 import MetricCell from './MetricCell.vue'
 import RunStatusBadge from '../status/RunStatusBadge.vue'
 
@@ -47,6 +48,42 @@ export const Metric: StoryObj = {
         <MetricCell value="64.2%" target="Target 80%" status="negative" label="Below target" />
         <MetricCell value="1,240" target="Plan 1,300" />
       </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Data table: header and rows in one card with dividers; the second story adds a full-height layer in one column.
+const dtColumns = [
+  { key: 'name', label: 'Asset', width: '320px' },
+  { key: 'plan', label: 'Plan', width: 'minmax(0, 1fr)' },
+  { key: 'done', label: 'Completed', width: '220px', align: 'end' as const },
+]
+const dtRows = [
+  { id: '1', name: 'Kettle 1', plan: 'K-24 Salsa Frosties', done: '8' },
+  { id: '2', name: 'Kettle 2', plan: 'K-24 Salsa Frosties', done: '12' },
+  { id: '3', name: 'Kettle 3', plan: 'K-31 Tomato Basil', done: '5' },
+]
+export const Data: StoryObj = {
+  name: 'Data table',
+  render: () => ({
+    components: { StoryFrame, DataTable },
+    setup: () => ({ dtColumns, dtRows }),
+    template: `<StoryFrame :width="1400">
+      <DataTable :columns="dtColumns" :rows="dtRows" :fill="false" :row-min="88" />
+    </StoryFrame>`,
+  }),
+}
+
+export const DataOverlay: StoryObj = {
+  name: 'Data table, full-height layer',
+  render: () => ({
+    components: { StoryFrame, DataTable },
+    setup: () => ({ dtColumns, dtRows }),
+    template: `<StoryFrame :width="1400">
+      <DataTable :columns="dtColumns" :rows="dtRows" :fill="false" :row-min="88" overlay-column="plan">
+        <template #underlay><div style="position: absolute; inset: 0 0 0 40%; background: var(--rz-color-surface-raised)" /></template>
+        <template #overlay><div style="position: absolute; top: 0; bottom: 0; left: 40%; width: 3px; margin-left: -1px; background: var(--rz-color-text-secondary)" /></template>
+      </DataTable>
     </StoryFrame>`,
   }),
 }

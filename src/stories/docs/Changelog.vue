@@ -4,6 +4,84 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 8, 2026: Cycles round 9</h2>
+    <ul>
+      <li>Cycles: the Active badge icon is green (<code>status/positive/content</code>, user decision). An Inactive asset gets a neutral hatched bar and "Xm inactive" in the Target cell. NoTarget story removed.</li>
+      <li>Cycle bars: new prop <code>inactive</code>. Chart legend item: new type <code>inactive</code> (hatch swatch). Run status badge plain: the Active icon is positive content.</li>
+    </ul>
+
+    <h2>December 8, 2026: Cycles round 8 (business change)</h2>
+    <ul>
+      <li>Cycles: one bar per asset and one dashed target line (T). Blue within T, amber up to T + grace, red past it. Soft amber and red zones behind the bars, scale ends at (T + G) x 1.25. Columns Asset, chart, Target (icon, value, word). One "Avg. cycle" colored by the same thresholds. Lot code removed, product code after the product name.</li>
+      <li>Cycle bars: one elapsed bar, props <code>elapsedMinutes</code>, <code>target</code>, <code>grace</code>; no hatch, no second bar. Cycle target guides: <code>part="zone"</code> and <code>"line"</code>. <code>cycleScaleMax(target, grace, values)</code> and soft band tints in <code>chartGeometry.ts</code>. Chart legend item: new type <code>overrun</code>, <code>total</code> removed.</li>
+      <li>Asset state icons (Cycles): Active <code>play_arrow</code>, Inactive <code>pause</code>, Rejected <code>delete</code>, No product <code>block</code>. New icon <code>pause_fill</code>; <code>play_circle_fill</code>, <code>pause_circle_fill</code>, <code>cancel_fill</code> removed.</li>
+    </ul>
+
+    <h2>December 8, 2026: Cycles round 7</h2>
+    <ul>
+      <li>Cycles: lot codes in one column, Active badge icon is the filled circular play (<code>play_circle</code>), no icon in the overrun cells (the word in red carries it), target lines and excess zone skip the message rows, shorter excess zone (scale x 1.25).</li>
+      <li>Data table: new <code>overlayBreaks</code> (row ids the layers skip). Footer brand bar: the decorative pattern layer, wider than the bar by design, now sits in its own clip box, so the footer no longer reports a 9 px horizontal overflow (looks the same).</li>
+    </ul>
+
+    <h2>December 8, 2026: Cycles round 5 (first pass)</h2>
+    <ul>
+      <li>Cycles: one Data table (new), time to target in the right columns ("4m left", "2m overrun"), one-line headers with the target and its line style, the asset state and lot under the name (no Status column), continuous target lines and excess zone through the whole table, message bands for Rejected and No product, averages without targets (red only when over), the term Overrun everywhere.</li>
+      <li>Added Data table (Table): header and rows in one card with dividers, optional full-height layers (underlay and overlay) in one column. Location table unchanged.</li>
+      <li>Cycle bars: no per-row lines or zone, new <code>message</code> band. Cycle bars axis replaced by Cycle target guides (<code>part="zone"</code> or <code>"lines"</code>), drawn once through the table. Run status badge plain: new <code>compact</code> (label always text/secondary, in the surrounding font). Cycle bars: the end label moves to the right of a target line instead of sitting on it. New asset state <code>unassigned</code> (No product, warning) for Cycles; <code>no-product</code> stays neutral for Fast Cycles.</li>
+    </ul>
+
+    <h2>December 8, 2026: Cycles round 4 (first pass, wireframe B3)</h2>
+    <ul>
+      <li>Cycles rebuilt from the user's wireframe: run summary bar (progress, averages against targets) and an asset table with a status column, Active and Total cycle bars on one shared scale with two target lines and an excess zone, and Active and Total time columns with "+Xm late".</li>
+      <li>Added Cycle bars and Cycle bars axis (Data viz). Chart geometry: <code>hatchCss(color)</code> (the shared hatch with any color; <code>HATCH_CSS</code> unchanged), solid Total target line, <code>cycleScaleMax</code>.</li>
+      <li>Run status badge: new <code>variant="plain"</code> (icon and label, no pill, no background or border; off by default; new story Run status badge, plain). New asset states <code>paused</code> (Inactive, pause_circle) and <code>scrap</code> (Rejected, negative, cancel); <code>rejected</code> keeps its warning look for the Fast Cycles slides. Chart legend item: new type <code>total</code>.</li>
+    </ul>
+
+    <h2>December 4, 2026: X-Bar R (first pass)</h2>
+    <ul>
+      <li>X-Bar R rebuilt around the control status of the latest sample (KPI tile with Status band, characteristic as title), Cpk and Cp in a Fact card, and X-bar and Range charts that share one time axis.</li>
+      <li>Line chart: new <code>labelWidth</code> reserves the right label margin, so a chart without reference lines (Range) has the same plot width as the one above it. Without it the width is measured from the labels as before. Also new: <code>labelGap</code> (default 16) and <code>softBands</code> (default off), both used by X-Bar R.</li>
+      <li>KPI tile: new <code>titleWrap</code>, the title wraps instead of being cut. Off by default.</li>
+    </ul>
+
+    <h2>December 4, 2026: Line Balance (first pass)</h2>
+    <ul>
+      <li>Line Balance rebuilt on the Step flow chart in a Chart card: the title names the largest queue ("Most waiting: 46 after Weld"), steps in process order with their completed count, one queue bar per step including the one after the last.</li>
+      <li>Step flow chart: one queue per step (n, not n - 1), <code>safeRange</code> (optional exclusive <code>lower</code> and <code>upper</code>, dashed labeled lines) replaces <code>wipLimit</code>, status per queue (negative only outside the range), ties highlighted, <code>wipAfter</code> renamed <code>waiting</code>. New helpers in <code>stepFlow.ts</code>.</li>
+    </ul>
+
+    <h2>December 4, 2026: Cycles (first pass)</h2>
+    <ul>
+      <li>Cycles rebuilt on the Location table: one row per asset with the Metric cell (time left or overrun against the active target), a cycle bar with target mark and the state badge, under a run strip with progress and the finished cycle averages.</li>
+      <li>Progress bar: new <code>target</code> (mark position, value may pass it) and <code>overrunStatus</code> (color of the segment past the mark). Without <code>target</code> it is unchanged. Shared by Cycles, Run and Shift (Fast Cycles). New story: Progress bar, target and overrun.</li>
+      <li>Run status badge: new asset states Active (neutral), Rejected (warning) and No product (neutral), with <code>block</code> and <code>delete</code> filled icons.</li>
+    </ul>
+
+    <h2>December 4, 2026: Pareto (first pass)</h2>
+    <ul>
+      <li>Pareto rebuilt on Chart card and Bar list: top 7 problems ranked by output lost, with type, count and time on the detail line, totals over all problems and a "+N more" line.</li>
+      <li>Bar list: new optional <code>lead</code> row flag (the answer row: card-title label, bar in text/primary). Off by default, existing lists unchanged.</li>
+    </ul>
+
+    <h2>December 4, 2026: Counts (pending approval)</h2>
+    <ul>
+      <li>Counts rebuilt on the Line chart in a Chart card: cases per minute across the shift, the planned rate as one dashed segment per run, and stops (2 or more minutes at 0) and slowdowns (5 or more minutes under 80% of the plan) marked as bands.</li>
+      <li>Line chart: reference lines accept an optional range (<code>from</code>, <code>to</code> point index) and <code>startLabel</code>; an empty <code>label</code> skips the right-end caption. Default unchanged (full width, right-end label), so X-Bar R and other charts look the same. New story: Line chart, reference line per range.</li>
+    </ul>
+
+    <h2>December 4, 2026: Operations (pending approval)</h2>
+    <ul>
+      <li>Operations rebuilt as a work queue: a Status band that summarizes the queue or the breakdown call, an Attention count card (problems without a reason, data sheets open, maintenance checks open), a Fact card (units vs schedule, shift OEE, time left with the product) and the counts per minute against the planned rate.</li>
+      <li>Added Attention count card (Card): two or three counts in one card, the count in the KPI primary value role. Above 0 warning icon and color; 0 neutral and muted.</li>
+      <li>Fact card, <code>layout="list"</code>: the status icon now sits before the value on the same line (it used to stack above it).</li>
+    </ul>
+
+    <h2>December 4, 2026: Hourly OEE (pending approval)</h2>
+    <ul>
+      <li>Hourly OEE rebuilt on the Hourly bar chart in a Chart card: the title counts the finished hours on target, one dashed target that steps when the product changes, hours above 100% drawn up to 120%, the current hour hatched and neutral.</li>
+      <li>Hourly bar chart: new optional <code>targets</code> (per-hour target, step line broken at null), <code>valueCap</code> (bar height cap, label keeps the real value) and <code>empty</code> on a point (no bar, no label). Above or below target uses the value as shown (one decimal). Existing charts render unchanged. New story: Hourly bar chart, per-hour target.</li>
+    </ul>
+
     <h2>December 3, 2026: Run speed (pending approval)</h2>
     <ul>
       <li>Run speed redesigned around speed: the gauge on the left of the value in the hero, a Fact card (run average, planned rate with the on schedule rate, unplanned downtime) and a race track of the run against the schedule, with the time to finish, the start and the ETA to the right of the finish line, and the pace under the hero value.</li>

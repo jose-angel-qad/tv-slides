@@ -18,6 +18,7 @@
 // - Data colors: data/neutral; status/negative/content only below target.
 // - Axis and gridlines: data/axis, 2 px.
 // - Target line: text/secondary, 3 px, dashed 12 / 8, at every size.
+// - Cycle bars: one dashed target line (the shared one), soft band tints and cycleScaleMax below.
 // - In-progress hatching: data/neutral stripes 6 px wide every 16 px at 45 degrees over the data
 //   color at 22%.
 // - Value labels: chart-value role with a surface halo (Hourly bar chart).
@@ -72,7 +73,26 @@ export function vBarPath(x: number, top: number, w: number, bottom: number): str
 }
 
 /** CSS background for in-progress hatching on HTML bars (same stripes as the SVG pattern). */
-export const HATCH_CSS = `repeating-linear-gradient(-45deg, var(--rz-color-data-neutral) 0 ${HATCH_STRIPE}px, color-mix(in srgb, var(--rz-color-data-neutral) ${HATCH_TINT}%, transparent) ${HATCH_STRIPE}px ${HATCH_PERIOD}px)`
+export function hatchCss(color: string): string {
+  return `repeating-linear-gradient(-45deg, ${color} 0 ${HATCH_STRIPE}px, color-mix(in srgb, ${color} ${HATCH_TINT}%, transparent) ${HATCH_STRIPE}px ${HATCH_PERIOD}px)`
+}
+export const HATCH_CSS = hatchCss('var(--rz-color-data-neutral)')
+
+// Cycles (Cycle bars): one bar per asset against one dashed target line T, an overrun zone [T, T + grace] and a
+// past-grace zone after it. The zones use the approved soft status band tints of the Line chart (softBands:
+// warning 14%, negative 9%), over the surface; if amber reads beige in Light, the other approved value is 22%.
+export const BAND_WARNING_SOFT = 14
+export const BAND_NEGATIVE_SOFT = 9
+/** Scale end as a multiple of T + grace (x 1.25): the last fifth of the track is room for a bar a little past the grace period. */
+export const CYCLE_SCALE_HEADROOM = 1.25
+/** Room right of the track for the end label of a bar that clamps at the track end. */
+export const CYCLE_LABEL_GUTTER = 112
+
+/** Shared scale of a Cycles run: 0 to (T + grace) x 1.25 (the longest bar when there is no target). */
+export function cycleScaleMax(target?: number | null, grace = 0, values: number[] = []): number {
+  const base = target ? target + grace : Math.max(...values, 1)
+  return base * CYCLE_SCALE_HEADROOM
+}
 
 /**
  * Even gridlines for a value axis: about three nice steps up to `top` (for example 500, 1,000,

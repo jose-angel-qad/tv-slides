@@ -527,3 +527,15 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - Review rounds: round 1 RETURN, round 2 PASS. Then user refinements: 3.2 to 3.4 (unit named once in the card title; large card title; line width 4; current rate as the 5-minute average).
 - Stop rule (any run of 1 minute or more at 0 is a stop; label only from 3 minutes or an open stop) and the 80 percent slowdown rule (5 minutes or more below planned rate) are our own, logged in questions.md.
 - Open questions: stop and slowdown rules above (product confirmation); unit conversion failure in the product draws the unconverted planned rate, not detectable from the TV payload (logged in the Counts plan header).
+
+### Cycles (approved, redesign)
+- Question: is each asset's cycle within its target time, and which ones are past the grace period? (Proposal for the guide, not edited: the guide still has the earlier key question.)
+- Hero: the chart column. One bar per asset against one dashed target line and two tinted zones (amber grace, red past grace). The Target column is the precise reading.
+- Layout and why: one Data table with Asset, chart and Target columns. Same question shape as the earlier table (one comparable answer per row against one shared threshold), now with one series per row.
+- Left out: Active and Total time columns, the active bar, lot code, "Active avg.", TMIN and OEE target values, a grace boundary line, zone labels, the grace value outside the legend. Inactive is a neutral hatched bar with "Xm inactive" (round 9).
+- Stories (3): Positive, Negative, No grace (mock data cyclesPositive, cyclesNegative, cyclesNoGrace). The NoTarget story was removed in round 9; its code path stays but is not exposed.
+- Components created: Data table (DataTable), Cycle bars (CycleBars), Cycle target guides (CycleTargetGuides), cycle timing helper (cycleTiming.ts). Changed: Run status badge (plain, compact), Chart legend item (overrun and inactive types), Progress bar (target, overrun segment, xl size), Status icon use in the target cell, Material icon (block, delete, pause), Footer brand bar (pattern clip box), chart geometry (cycle scale, soft band tints, hatch with any color), Changelog.
+- Same commit, not Cycles: Step flow chart and stepFlow.ts (imported by the DataViz story file, which holds the Cycle bar stories).
+- Review: Reviewer PASS at round 4 (the wireframe B3 build). Rounds 5 to 9 (user review rounds and the round 8 business change: target T and grace G, zones, one Target column) were checked visually by the coordinator only, not by the Reviewer.
+- Rule IDs failed: none recorded in the sources Ops read (the Reviewer round 4 verdict is PASS).
+- Open questions: rounding of T to whole minutes against the platform's seconds; grace source (product grace wins over location) to confirm with the business; more than 6 assets (handoff); a finished cycle on an idle asset shows a frozen bar with "Finished" (handoff, not built); Rejected uses the delete icon in red here and in warning on the Fast Cycles slides (same icon, two colors, user question 5).

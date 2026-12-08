@@ -17,6 +17,15 @@ Every bar chart takes its geometry and marks from `chartGeometry.ts`, so the cha
 - Compact charts (rows and cards) use the same geometry at a smaller size, with the target line and the hatched current hour.
 - A chart that needs a different value writes the reason in a comment next to it.
 
+## Hourly bar chart: per-hour target, cap and empty hours
+
+Optional props for metrics where the target moves or values can run past the scale (Hourly OEE, Hourly counts). Without them the chart renders as before. Pending approval.
+
+- `targets` (`(number | null)[]`, one per point): the target line becomes a step line that moves at the hour where the target changes and breaks at `null`. The label at the right end reads the last non-null target. Overrides `target`.
+- `valueCap`: bars stop at the cap and the label keeps the real value, so one great hour does not squash the rest. The axis ends at the cap only when a bar reaches it.
+- `empty` on a point: an hour with no data keeps its slot and tick, with no bar and no label.
+- Above or below target is decided on the value as shown (one decimal), so label and color never disagree.
+
 ## Line chart
 
 One metric over time, in the same language as the Hourly bar chart. Pending approval.
@@ -27,7 +36,7 @@ One metric over time, in the same language as the Hourly bar chart. Pending appr
 - `emphasis` on a reference line draws it and its caption in `text/primary` instead of `text/secondary` (still dashed, neutral). Off by default; Counts uses it for the planned rate.
 - A reference line can cover a range: `from` and `to` (point index) draw it over that stretch only, `startLabel` adds a small value above its start, and an empty `label` skips the right-end caption. Use it for a value that changes over time (planned rate per run). Without them the line spans the plot as before.
 - `bands` marks periods by point index: stops (`negative`) and slowdowns (`warning`) as tinted bands (14%, warning 22%) behind the line, each with its status icon and a short label (duration) at the top. Labels shift right instead of overlapping.
-- Props: `points`, `width`, `height`, `lines`, `format`, `zeroBased`, `showPoints`, `flagOutside`, `area`, `xLabel`, `xEvery`, `bands`, `tickStep` (fixed y step, for whole units), `labelWidth` (right margin in px reserved for the reference labels; set it on two stacked charts, so both plots have the same width and the points line up), `labelGap` (px between the plot and the reference labels, default 16; wider keeps a flagged last point clear of them), `softBands` (lighter band tint for a band over many points).
+- Props: `points`, `width`, `height`, `lines`, `format`, `zeroBased`, `showPoints`, `flagOutside`, `area`, `xLabel`, `xEvery`, `bands`, `tickStep` (fixed y step, for whole units), `labelWidth` (right margin in px reserved for the reference labels; set it on two stacked charts, for example X-bar and Range, so both plots have the same width and the points line up), `labelGap` (px between the plot and the reference labels, default 16; wider keeps a flagged last point clear of them), `softBands` (lighter band tint for a band over many points).
 
 ## Bar list
 
@@ -40,12 +49,13 @@ Ranked or ordered horizontal bars: Pareto problems, Leaderboard points, top prob
 
 ## Step flow chart
 
-Steps in process order with the WIP between them (Line balance). Pending approval.
+Steps in process order with the queue after each one (Line balance). Pending approval.
 
-- One vertical `data/neutral` bar per step (steps completed, from zero), value above, step name below in horizontal text that wraps. Bar width and radius from Chart geometry; the WIP column is extra gap on purpose.
-- WIP between two steps as a value with the label "WIP", never an unlabeled shape.
-- The bottleneck (largest WIP at or above `wipLimit`) shows the negative status icon in `status/negative/content`.
-- Props: `steps` (`id`, `name`, `completed`, `wipAfter`), `wipLimit`.
+- One queue per step, including the one after the last step: a vertical bar on the step's right boundary, all on one shared scale from zero, with its value above. Step name (wraps, never rotated) and "N done" sit under the axis, centered in the step's span. Bar width and radius from Chart geometry.
+- The largest queue (every tied queue) is the answer: bar in `text/primary` and a `surface/raised` plate behind a larger value. Nothing waiting: no highlight.
+- Status comes only from `safeRange`: a queue outside it (bounds exclusive) shows the negative icon with bar and value in `status/negative/content`. Inside the range, or no range, everything stays neutral. There is no positive status.
+- Each bound is a dashed `text/secondary` line labeled at the right end ("Upper limit 40"); the lower one only above 0. A missing bound draws no line.
+- Props: `steps` (`id`, `name`, `completed`, `waiting`), `safeRange` (`lower?`, `upper?`). Helpers in `stepFlow.ts`. Renamed from `wipLimit` and `wipAfter`; the old single bottleneck is gone.
 
 ## Mini hourly bars
 
@@ -90,5 +100,19 @@ A top-view car facing right, the marker of the Race track. Pending approval.
 - `actual`: `status/positive/content` ahead, `status/negative/content` behind, `data/neutral` on pace. `ghost`: `text/secondary` with the other parts muted (grayscale, 70% opacity). The artwork's sheen is light enough that the Light green is not too dark; no status.
 - Props: `variant`, `status`, `size` (length in px; the height follows the artwork).
 - The asset's license must be confirmed before shipping.
+
+## Cycle bars and Cycle target guides
+
+One asset's open cycle on a time scale shared by every row of a run (Cycles). Pending approval.
+
+- Cycle bars: one bar per asset from zero (the elapsed cycle time), one target T. Blue (`data/neutral`) within T, `status/warning/content` from T up to T + grace G (overrun), `status/negative/content` past T + G. The whole bar takes the color, no hatch, no second bar. G = 0 turns the bar red right past T. No target: blue bar, no phases.
+- Inactive asset (`inactive`): the whole bar is a neutral hatch (`hatchCss`, `text/secondary` stripes, no phase color). It still ends at the elapsed time with its label, and the line and zones apply behind it.
+- Shared scale: 0 to (T + G) x 1.25 (`cycleScaleMax`), so the last fifth of the track is headroom. Every row and the guides use it.
+- Cycle target guides draw the marks once, as continuous layers through the whole table (use them in a Data table `overlayColumn`): `part="zone"` (underlay, soft warning tint from T to T + G, soft negative tint from T + G to the column edge, `BAND_WARNING_SOFT` and `BAND_NEGATIVE_SOFT` in `chartGeometry.ts`) and `part="line"` (overlay, the dashed target line, `text/secondary` 3 px). No labels: the Target column header carries the value with the dashed key. Without a target, no line and no zone. The zone tints skip rows listed in `overlayBreaks`.
+- The only number on a row is the elapsed time after the bar end (chart value, surface halo, never touching the line). A bar past the scale clamps at the track end with a slanted cut; the label sits in the gutter and keeps the true value.
+- Bars: 32 px thick, end corners `min(10, thickness x 0.15)`, centered in a 64 px block (same y in every row).
+- `message` (Rejected, No product) replaces the bar with a band: 64 px high, radius md, `status/{status}/subtle` background and `subtle-border`, icon 32 px and label in `status/{status}/content`. Rejected is negative (`delete`), No product is warning (`block`). Secondary feedback, never a Status band.
+- Props: Cycle bars `elapsedMinutes`, `target`, `grace`, `max`, `message`, `inactive`, `label`. Guides `part`, `target`, `grace`, `max`.
+- Chart legend item: types `overrun` (warning square) for the amber phase and `inactive` (gray hatch swatch); `total` was removed.
 
 <Stories />

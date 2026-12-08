@@ -32,6 +32,9 @@ import swapHorizFill from '@material-symbols/svg-600/outlined/swap_horiz-fill.sv
 import stopFill from '@material-symbols/svg-600/outlined/stop-fill.svg?raw'
 import errorFill from '@material-symbols/svg-600/outlined/error-fill.svg?raw'
 import doNotDisturbOnFill from '@material-symbols/svg-600/outlined/do_not_disturb_on-fill.svg?raw'
+import blockFill from '@material-symbols/svg-600/outlined/block-fill.svg?raw'
+import deleteFill from '@material-symbols/svg-600/outlined/delete-fill.svg?raw'
+import pauseFill from '@material-symbols/svg-600/outlined/pause-fill.svg?raw'
 
 // Inlined as SVG so they render crisply on TVs without a web font. Color is currentColor.
 const ICONS = {
@@ -61,6 +64,9 @@ const ICONS = {
   stop_fill: stopFill,
   error_fill: errorFill,
   do_not_disturb_on_fill: doNotDisturbOnFill,
+  block_fill: blockFill,
+  delete_fill: deleteFill,
+  pause_fill: pauseFill,
 } as const
 export type MaterialIconName = keyof typeof ICONS
 

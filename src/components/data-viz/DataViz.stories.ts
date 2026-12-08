@@ -10,6 +10,9 @@ import MiniHourlyBars from './MiniHourlyBars.vue'
 import SpeedGauge from './SpeedGauge.vue'
 import RaceTrack from './RaceTrack.vue'
 import RaceCar from './RaceCar.vue'
+import CycleBars from './CycleBars.vue'
+import CycleTargetGuides from './CycleTargetGuides.vue'
+import { cycleScaleMax } from './chartGeometry'
 
 const meta: Meta = { title: 'Components/Data viz' }
 export default meta
@@ -41,6 +44,21 @@ export const HourlyEdgeCases: StoryObj = {
       <HourlyBarChart :points="points" :target="300" :current-index="9" :width="1792" :height="300" />
       <HourlyBarChart :points="big" :target="5000" :current-index="9" :width="1792" :height="300" />
       <HourlyBarChart :points="low" :target="20" :current-index="9" :width="1792" :height="300" />
+    </StoryFrame>`,
+  }),
+}
+
+// Per-hour targets (step line, broken at an hour with no target), value cap and an empty hour (OEE).
+const oee = [86.2, 88.7, 79.4, 91.3, 104.6, 85.4, 138.2, 83.1, 71.8, 0].map((value, i) => ({ hour: at(6 + i), value, empty: i === 3 }))
+const oeeTargets = [85, 85, 85, null, 80, 80, 80, 80, 80, 80]
+const pct = (n: number) => `${n.toFixed(1)}%`
+export const HourlyStepTarget: StoryObj = {
+  name: 'Hourly bar chart, per-hour target',
+  render: () => ({
+    components: { StoryFrame, HourlyBarChart },
+    setup: () => ({ oee, oeeTargets, pct }),
+    template: `<StoryFrame>
+      <HourlyBarChart :points="oee" :targets="oeeTargets" :value-cap="120" :grid-values="[50, 100]" :format="pct" :tick-format="(n) => n + '%'" :current-index="8" :width="1792" :height="420" />
     </StoryFrame>`,
   }),
 }
@@ -84,6 +102,40 @@ export const Line: StoryObj = {
   }),
 }
 
+// Line chart with a stepped reference line: one dashed segment per run (`from`, `to`), the earlier one with a start label.
+const perMin = Array.from({ length: 120 }, (_, i) => (i >= 70 && i < 74 ? 0 : [8, 7, 8, 9, 8, 8, 7, 8][i % 8]))
+const minutes = perMin.map((value, i) => ({ t: new Date(t0 + i * 60_000), value }))
+export const LineRanges: StoryObj = {
+  name: 'Line chart, reference line per range',
+  render: () => ({
+    components: { StoryFrame, LineChart },
+    setup: () => ({
+      minutes,
+      lines: [
+        { value: 8, label: '', from: 0, to: 79, startLabel: '8' },
+        { value: 7.5, label: 'Planned rate', from: 80, to: 119 },
+      ],
+      bands: [{ from: 70, to: 73, status: 'negative', label: 'Stop 4m' }],
+      f: (n: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(n),
+    }),
+    template: `<StoryFrame><LineChart :points="minutes" :lines="lines" :bands="bands" :format="f" area :tick-step="2" :width="1792" :height="400" /></StoryFrame>`,
+  }),
+}
+
+// Two stacked charts with one plot width: the lower one has no reference lines, so `labelWidth` reserves the same right margin (X-bar over Range).
+const rangeSeries = [4.1, 3.6, 4.8, 3.9, 4.4, 5.1, 3.7, 4.2, 4.6, 3.8, 4.5, 4.0].map((value, i) => ({ t: new Date(t0 + i * 1_800_000), value }))
+export const LineSharedWidth: StoryObj = {
+  name: 'Line chart, shared plot width (labelWidth)',
+  render: () => ({
+    components: { StoryFrame, LineChart },
+    setup: () => ({ xbar, rangeSeries, f2: (n: number) => n.toFixed(2) }),
+    template: `<StoryFrame>
+      <LineChart :points="xbar" :lines="[{ value: 12.15, label: 'UCL' }, { value: 12.03, label: 'Center' }, { value: 11.91, label: 'LCL' }]" :zero-based="false" show-points flag-outside :format="f2" :label-width="136" :width="1792" :height="320" />
+      <LineChart :points="rangeSeries" show-points :format="f2" :label-width="136" :width="1792" :height="320" />
+    </StoryFrame>`,
+  }),
+}
+
 // Bar list: ranked rows on one shared scale, value outside the bar, status icon on problem rows.
 const barRows = [
   { id: '1', label: 'Changeover', detail: 'Planned', value: 48, valueText: '48m' },
@@ -101,19 +153,20 @@ export const Bars: StoryObj = {
   }),
 }
 
-// Step flow chart: steps in process order with labeled WIP; the bottleneck carries the status.
+// Step flow chart: steps in process order with one queue per step; the largest queue is the answer and
+// the status comes from the safe range only.
 const flow = [
-  { id: 'a', name: 'Cut', completed: 148, wipAfter: 5 },
-  { id: 'b', name: 'Drill and dowel insertion', completed: 135, wipAfter: 46 },
-  { id: 'c', name: 'Assemble', completed: 89, wipAfter: 6 },
-  { id: 'd', name: 'Pack', completed: 79 },
+  { id: 'a', name: 'Cut', completed: 148, waiting: 5 },
+  { id: 'b', name: 'Drill and dowel insertion', completed: 135, waiting: 46 },
+  { id: 'c', name: 'Assemble', completed: 89, waiting: 6 },
+  { id: 'd', name: 'Pack', completed: 79, waiting: 2 },
 ]
 export const StepFlow: StoryObj = {
   name: 'Step flow chart',
   render: () => ({
     components: { StoryFrame, StepFlowChart },
     setup: () => ({ flow }),
-    template: `<StoryFrame :width="1400"><div style="height: 420px; display: flex"><StepFlowChart :steps="flow" :wip-limit="20" /></div></StoryFrame>`,
+    template: `<StoryFrame :width="1400"><div style="height: 420px; display: flex"><StepFlowChart :steps="flow" :safe-range="{ upper: 40 }" /></div></StoryFrame>`,
   }),
 }
 
@@ -185,6 +238,48 @@ export const Car: StoryObj = {
         <RaceCar variant="actual" status="neutral" :size="140" />
         <RaceCar variant="actual" status="negative" :size="140" />
         <RaceCar variant="ghost" :size="140" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Cycle bars: the cases of one run on the shared scale (T 60m, grace 10m): within, just under the line, overrun, past
+// grace, a clamped bar, the two message bands and a run without a target. The guides draw the target line and the
+// zones once, through all rows.
+const cycleElapsed = [38, 57, 64, 77, 21, 135]
+const cycleMax = cycleScaleMax(60, 10)
+const noTargetMax = cycleScaleMax(null, 0, [38])
+const rowBox = 'position: relative; display: flex; padding: 20px 24px'
+export const Cycles: StoryObj = {
+  name: 'Cycle bars',
+  render: () => ({
+    components: { StoryFrame, CycleBars, CycleTargetGuides },
+    setup: () => ({ cycleElapsed, cycleMax, noTargetMax, rowBox }),
+    template: `<StoryFrame :width="1100">
+      <div style="position: relative; display: flex; flex-direction: column; border: 1px solid var(--rz-color-border-subtle); border-radius: var(--rz-radius-lg); background: var(--rz-gradient-surface-default); overflow: hidden">
+        <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="zone" :target="60" :grace="10" :max="cycleMax" style="--layer-pad-r: 24px" /></div>
+        <div v-for="(e, i) in cycleElapsed" :key="i" :style="rowBox">
+          <CycleBars :elapsed-minutes="e" :target="60" :grace="10" :max="cycleMax" />
+        </div>
+        <div :style="rowBox"><CycleBars :max="cycleMax" :message="{ text: 'Rejected cycle (scrap)', status: 'negative', icon: 'delete_fill' }" /></div>
+        <div :style="rowBox"><CycleBars :max="cycleMax" :message="{ text: 'No product assigned', status: 'warning', icon: 'block_fill' }" /></div>
+        <div :style="rowBox"><CycleBars :elapsed-minutes="38" :max="noTargetMax" /></div>
+        <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="line" :target="60" :grace="10" :max="cycleMax" /></div>
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Cycle target guides: the zones (underlay) and the dashed target line (overlay) alone, over empty rows.
+export const CycleGuides: StoryObj = {
+  name: 'Cycle target guides',
+  render: () => ({
+    components: { StoryFrame, CycleTargetGuides },
+    setup: () => ({ cycleMax }),
+    template: `<StoryFrame :width="1100">
+      <div style="position: relative; height: 360px; border: 1px solid var(--rz-color-border-subtle); border-radius: var(--rz-radius-lg); background: var(--rz-gradient-surface-default); overflow: hidden">
+        <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="zone" :target="60" :grace="10" :max="cycleMax" style="--layer-pad-r: 24px" /></div>
+        <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="line" :target="60" :grace="10" :max="cycleMax" /></div>
       </div>
     </StoryFrame>`,
   }),

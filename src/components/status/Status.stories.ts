@@ -97,6 +97,27 @@ export const RunBadge: Story = {
         <RunStatusBadge state="stopped" />
         <RunStatusBadge state="breakdown" />
         <RunStatusBadge state="inactive" />
+        <RunStatusBadge state="active" />
+        <RunStatusBadge state="rejected" />
+        <RunStatusBadge state="no-product" />
+        <RunStatusBadge state="paused" />
+        <RunStatusBadge state="scrap" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Run status badge, plain: icon and label, no pill (Cycles status column).
+export const RunBadgePlain: Story = {
+  name: 'Run status badge, plain',
+  render: () => ({
+    components: { StoryFrame, RunStatusBadge },
+    template: `<StoryFrame>
+      <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+        <RunStatusBadge variant="plain" state="active" />
+        <RunStatusBadge variant="plain" state="paused" />
+        <RunStatusBadge variant="plain" state="scrap" />
+        <RunStatusBadge variant="plain" state="no-product" />
       </div>
     </StoryFrame>`,
   }),

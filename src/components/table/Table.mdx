@@ -24,6 +24,24 @@ The shared row layout for multiple location slides (Shift dashboard, Run dashboa
 | `locationLabel`, `locationWidth` | string | Defaults: no label, `minmax(0, 1fr)`. |
 | `fill`, `rowMin`, `rowMax` | boolean, number | Defaults: true, 112, 184. |
 
+## Data table
+
+A general table in one card: the header row and all body rows share one grid, so columns line up, with 1 px `border/subtle` dividers between rows. Card style (surface gradient, `border/subtle`, `radius/lg`, `elevation/card`). Pending approval.
+
+- Use it when rows are compared as a set (Cycles), or when something must run across rows. Multiple location slides keep the Location table (one card per row).
+- Columns: `key`, `label`, `width` (grid track), `align`. Header: Inter 28, `text/secondary`, one line; replace with `head-<key>`. Cells render from `cell-<key>`; the first column is a normal slot.
+- `fill` shares the height between `rowMin` and `rowMax` (equal rows); without it rows hug at `rowMin`.
+- `overlayColumn` (a column key) adds two full-height layers in that column, from the header through the last row: slot `underlay` (behind the cells) and slot `overlay` (over them). They use the column's padding as insets, ignore pointer events and are clipped by the card corners. Used for the target lines and excess zone of Cycles.
+- `overlayBreaks` (row ids): the layers are drawn in segments that skip those rows, for a row whose cell must stay clean (a message band). Segments keep the same x.
+- Props: `columns`, `rows`, `fill`, `rowMin`, `rowMax`, `overlayColumn`, `overlayBreaks`.
+
+### Usage
+
+- Data table or Location table? Location table: one comparable answer per location, each in its own row card (multiple location slides). Data table: one card for a set of rows of one thing (assets of a run), or whenever a mark must run across rows.
+- Headers: one line each, text only or a small key plus text; the header row is part of the card, so a layer in `overlayColumn` runs through it. Give wide cells a fixed `width` and let one column take `minmax(0, 1fr)`.
+- Layers: draw continuous marks (target lines, bands) in the `overlay` slot and soft backgrounds (an excess zone) in the `underlay` slot of the same column; the cells of that column keep their own content in between. The layer content box equals the column's padding box, so a chart in the cell and the layer share the same x.
+- Rows hold equal heights with `fill`; a row's cell content is centered vertically.
+
 ## Metric cell
 
 The row hero: the one value per row that answers the slide's question. Hierarchy comes from the container, not from a larger font. Pending approval.

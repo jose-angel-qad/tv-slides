@@ -35,7 +35,7 @@ const style = computed(() => {
 
 <template>
   <footer class="rz-footer" :class="`tone-${props.tone}`" :style="style">
-    <span class="pattern" aria-hidden="true" />
+    <span class="pattern-clip" aria-hidden="true"><span class="pattern" /></span>
     <div class="customer">
       <img v-if="props.logoSrc" :src="props.logoSrc" :alt="props.logoAlt ?? ''" class="logo" />
       <RedzoneLogo v-else :height="40" mono />
@@ -68,6 +68,14 @@ const style = computed(() => {
 .rz-footer > :not([aria-hidden]) {
   position: relative;
   z-index: 1;
+}
+
+/* The pattern layer is wider than the 1920 bar on purpose (Figma "Union" layer: 608 + 1321 = 1929). It sits in its own
+   clip box, so the overflow stays inside it and the footer itself reports no horizontal overflow (scrollWidth = clientWidth). */
+.pattern-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
 /* Redzone pattern, positioned like the Figma "Union" layer (608, -147, 1321 x 385). */

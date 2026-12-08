@@ -10,16 +10,34 @@ import { STATUS_CONTENT_COLOR, STATUS_SUBTLE_BORDER_COLOR, STATUS_SUBTLE_COLOR, 
 // Icons: Material Symbols Outlined, weight 600, filled. Every state has its own icon, so color is
 // never the only signal (A11Y-10). Secondary feedback: it never replaces a main KPI's Status band.
 // Fixed geometry: 32 px icon; padding 8 / 16 (12 before the icon) for a 52 px tall pill.
-const props = defineProps<{
+// variant="plain" (Cycles status column): icon and label only, no background or border, label in Inter
+// Regular 28 (body). Colors: status content color for both; neutral states use text/secondary; a state with
+// `plainAccent` (Active) takes the icon in status/positive/content (green, round 9 user decision) and the label in text/primary.
+const props = withDefaults(defineProps<{
   state: RunState
   /** Replaces the default label, for example a duration ("Stopped 12m"). Keep it short. */
   label?: string
-}>()
+  variant?: 'pill' | 'plain'
+  /** Plain only: the label always in text/secondary and in the surrounding font (state under a row name, Cycles). */
+  compact?: boolean
+}>(), { variant: 'pill' })
 const s = computed(() => RUN_STATE[props.state])
+const plainColors = computed(() =>
+  props.compact
+    ? { icon: s.value.plainAccent ? STATUS_CONTENT_COLOR.positive : STATUS_CONTENT_COLOR[s.value.status], label: 'var(--rz-color-text-secondary)' }
+    : s.value.plainAccent
+    ? { icon: STATUS_CONTENT_COLOR.positive, label: 'var(--rz-color-text-primary)' }
+    : { icon: STATUS_CONTENT_COLOR[s.value.status], label: STATUS_CONTENT_COLOR[s.value.status] },
+)
 </script>
 
 <template>
+  <span v-if="props.variant === 'plain'" class="rz-run-status-badge plain" :class="{ compact: props.compact }" :style="{ color: plainColors.label }">
+    <MaterialIcon :name="s.icon" :size="32" :style="{ color: plainColors.icon }" />
+    <span class="label">{{ props.label ?? s.label }}</span>
+  </span>
   <span
+    v-else
     class="rz-run-status-badge"
     :style="{
       color: STATUS_CONTENT_COLOR[s.status],
@@ -42,5 +60,13 @@ const s = computed(() => RUN_STATE[props.state])
   border-radius: var(--rz-radius-full);
   font: var(--rz-tv-type-body-strong);
   white-space: nowrap;
+}
+.rz-run-status-badge.plain {
+  padding: 0;
+  border: 0;
+  font: var(--rz-tv-type-body);
+}
+.rz-run-status-badge.plain.compact {
+  font: inherit;
 }
 </style>

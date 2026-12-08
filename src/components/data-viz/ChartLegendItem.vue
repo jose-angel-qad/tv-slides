@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Inventory: "Chart legend item" (Data viz). Swatch + label, Inter Regular 28/34 in text/secondary.
-// Types match the Hourly bar states, plus Target (the dashed target line, in text/secondary).
-export type LegendType = 'on-target' | 'below-target' | 'in-progress' | 'target'
+// Types match the Hourly bar states, plus Target (the dashed target line, in text/secondary) and Overrun
+// (status/warning/content square: Cycles' bar past its target, inside the grace period).
+export type LegendType = 'on-target' | 'below-target' | 'in-progress' | 'target' | 'overrun' | 'inactive'
 const props = defineProps<{ type: LegendType; label: string }>()
 </script>
 
@@ -39,6 +40,16 @@ const props = defineProps<{ type: LegendType; label: string }>()
     var(--rz-color-data-neutral) 0 4px,
     color-mix(in srgb, var(--rz-color-data-neutral) 22%, transparent) 4px 8px
   );
+}
+.inactive {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--rz-color-text-secondary) 0 4px,
+    color-mix(in srgb, var(--rz-color-text-secondary) 22%, transparent) 4px 8px
+  );
+}
+.overrun {
+  background: var(--rz-color-status-warning-content);
 }
 .target {
   width: 32px;
