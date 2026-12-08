@@ -1,16 +1,22 @@
 <script setup lang="ts">
 // =============================================================================================
-// ROUND 9 (user decisions, 2026-12-08), on top of round 8:
-// 1. The Active badge icon (play_arrow) is green: status/positive/content (user decision, a deliberate
-//    exception to the status economy). Inactive stays gray.
-// 2. An Inactive asset's bar is neutral: a diagonal hatch (hatchCss, text/secondary stripes), no phase color.
-//    It still ends at the elapsed time with its label; the target line and zones still apply behind it.
-//    Its Target cell reads "<elapsed> inactive" in neutral (value and word text/secondary), no status icon,
-//    the icon slot stays reserved. Past the target it is still "Xm inactive" neutral (inactive means the
-//    machine is not cooking, so overrun is not the message). The run average still counts it. Legend: a
-//    hatch swatch "Inactive" when the run has an Inactive asset.
-// 3. No NoTarget story; the no-target code path stays (cheap) but is not exposed.
-// =============================================================================================
+// ROUND 10 (user decision "A", 2026-12-08). Latest word; rounds 9 and 8 below hold where not overridden.
+// Nothing in the product exempts an Inactive asset from the target or the grace period (the total
+// clock includes inactive time), so an Inactive cycle escalates by elapsed time like any other:
+// - Bar: the 45 degree hatch stays (hatchCss; it says "not cooking") and takes the phase color:
+//   text/secondary within T, status/warning/content past T up to T + G, status/negative/content past
+//   T + G (same tokens as the solid bars). Hatch = state, color = timing.
+// - Target cell: within T "Xm inactive" (neutral, no icon, reserved icon slot); past T "Xm overrun"
+//   with the warning or negative icon and color, exactly like an Active row. The badge under the
+//   name still says Inactive. The run average counts these cycles.
+// - Legend: the "Inactive" hatch swatch stays neutral (the key for the hatch); the phase swatches
+//   explain the color. Shown only when the run has an Inactive asset.
+// ROUND 9 (user decisions), still valid: the Active badge icon (play_arrow) is green,
+// status/positive/content (a deliberate exception to the status economy); Inactive stays gray; no
+// NoTarget story (the no-target code path stays, not exposed). Round 9's "Inactive stays neutral
+// past the target" is withdrawn by round 10.
+// Round 8 edits: where it says "Bar: blue within T, amber past T, red past T + G", that holds for
+// Active asset bars; an Inactive bar is the same colors as a hatch (round 10).
 // =============================================================================================
 // Design plan, ROUND 8 (business change, 2026-12-08). Overrides rounds 4 to 7 below wherever they
 // differ; everything not named here stays (DataTable, fixed row heights 88 to 148, nothing touching
@@ -563,7 +569,7 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? null : PHASE_STA
         />
       </template>
       <template #cell-target="{ row }">
-        <span v-if="R(row).asset.state === 'paused'" class="delta inactive">
+        <span v-if="R(row).asset.state === 'paused' && !R(row).delta?.over" class="delta inactive">
           <span class="icon-slot" />
           <span class="num">{{ formatDuration(R(row).asset.elapsedMinutes ?? 0) }}</span>
           <span class="word">inactive</span>

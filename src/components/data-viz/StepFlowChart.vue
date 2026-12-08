@@ -5,6 +5,7 @@ import { formatCount } from '../../utils/format'
 import { useElementSize } from '../../utils/useElementSize'
 import { AXIS_STROKE, TARGET_DASH, TARGET_STROKE, barWidth, vBarPath } from './chartGeometry'
 import { mostWaiting, outsideSafeRange, type FlowStep, type SafeRange } from './stepFlow'
+export type { FlowStep } from './stepFlow'
 
 // Inventory: "Step flow chart" (Data viz). Where work piles up between steps (Line balance).
 // Steps in process order, left to right, one label column each: step name (wraps, never rotated) and

@@ -4,9 +4,14 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 8, 2026: Cycles round 10</h2>
+    <ul>
+      <li>Cycle bars: <code>inactive</code> keeps the hatch but takes the phase color (neutral within the target, warning past it, negative past the grace period). Cycles: an Inactive row past the target reads "Xm overrun" with the warning or negative icon; within the target it stays "Xm inactive". Step flow chart: re-exports the <code>FlowStep</code> type (fixes a type error in Line balance).</li>
+    </ul>
+
     <h2>December 8, 2026: Cycles round 9</h2>
     <ul>
-      <li>Cycles: the Active badge icon is green (<code>status/positive/content</code>, user decision). An Inactive asset gets a neutral hatched bar and "Xm inactive" in the Target cell. NoTarget story removed.</li>
+      <li>Cycles: the Active badge icon is green (<code>status/positive/content</code>, user decision). An Inactive asset gets a hatched bar and "Xm inactive" in the Target cell (tinted by phase from round 10). NoTarget story removed.</li>
       <li>Cycle bars: new prop <code>inactive</code>. Chart legend item: new type <code>inactive</code> (hatch swatch). Run status badge plain: the Active icon is positive content.</li>
     </ul>
 

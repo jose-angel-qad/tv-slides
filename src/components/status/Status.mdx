@@ -25,6 +25,7 @@ A line's run state, the TV version of the Redzone app badge. Use it everywhere a
 - One badge per row or card. It is secondary feedback and never replaces the main KPI's Status band.
 - Props: `state`, `label` (optional override, for example "Stopped 12m"), `variant` (`pill` default, or `plain`).
 - `variant="plain"` (Cycles, state under the asset name): icon and label only, no background or border, label Inter Regular 28 (`body`). Neutral states use `text/secondary`; Active (`plainAccent`) takes the icon in `data/neutral` and the label in `text/primary`. `compact`: the label always `text/secondary` and in the surrounding font (the state under a row name; Cycles shows it on every row, Rejected and No product included).
+- The Inactive badge stays gray whatever the timing: an Inactive cycle past its target shows it in the hatched bar and the Target cell, not in the badge.
 - Cycles uses Active, Inactive (`paused`), Rejected (`scrap`, a message band in the chart) and No product (`unassigned`, warning: the cycle counts toward no run until someone assigns a product); Fast Cycles asset rows keep `rejected` (see the table).
 
 | State | Status | Icon |

@@ -8,7 +8,7 @@ import { CYCLE_LABEL_GUTTER, HBAR_THICKNESS, barRadius, hatchCss } from './chart
 // Inventory: "Cycle bars" (Data viz). One asset's open cycle as ONE horizontal bar on a time scale shared by
 // every row of a run (Cycles). The bar is a whole color by phase, not segments: data/neutral within the target
 // T, status/warning/content past T (overrun, inside the grace period), status/negative/content past T + grace.
-// Inactive asset (`inactive`): the whole bar is a neutral hatch (hatchCss, text/secondary), no phase color.
+// Inactive asset (`inactive`): the whole bar is a hatch (hatchCss) tinted by the same phases (neutral, warning, negative).
 // No second bar. A phase is strictly greater than its limit; with no grace the bar goes from neutral to
 // red at T; without a target the bar stays data/neutral.
 // The target line and the zones are NOT drawn here: Cycle target guides draws them once, as one continuous
@@ -40,7 +40,7 @@ const props = withDefaults(
     /** Right end of the track in minutes (cycleScaleMax). */
     max: number
     message?: CycleBarsMessage
-    /** Inactive asset: the bar is a neutral hatch (text/secondary stripes), whatever the phase. */
+    /** Inactive asset: the bar is a hatch tinted by phase (text/secondary, warning, negative). */
     inactive?: boolean
     /** Accessible description of the whole row. */
     label?: string
@@ -54,8 +54,17 @@ const phase = computed(() => {
   if (!props.target || elapsed.value <= props.target) return 'within'
   return elapsed.value <= props.target + props.grace ? 'overrun' : 'past-grace'
 })
-// Inactive: the same 45 degree stripes as the in-progress hatch (hatchCss), in text/secondary (light gray in Dark, dark gray in Light).
-const inactiveHatch = hatchCss('var(--rz-color-text-secondary)')
+// Inactive: the same 45 degree stripes as the in-progress hatch (hatchCss). Hatch = state (not cooking), color = timing:
+// text/secondary within T, warning past T, negative past T + grace (same tokens as the solid bars).
+const inactiveHatch = computed(() =>
+  hatchCss(
+    phase.value === 'overrun'
+      ? 'var(--rz-color-status-warning-content)'
+      : phase.value === 'past-grace'
+        ? 'var(--rz-color-status-negative-content)'
+        : 'var(--rz-color-text-secondary)',
+  ),
+)
 const clamped = computed(() => elapsed.value > props.max)
 const vars = computed(() => ({
   '--bar-h': `${HBAR_THICKNESS}px`,
