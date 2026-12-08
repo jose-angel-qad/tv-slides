@@ -540,3 +540,39 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - Rule IDs failed: none recorded in the sources Ops read (the Reviewer round 4 verdict is PASS).
 - Open questions: rounding of T to whole minutes against the platform's seconds; grace source (product grace wins over location) to confirm with the business; more than 6 assets (handoff); a finished cycle on an idle asset shows a frozen bar with "Finished" (handoff, not built); Rejected uses the delete icon in red here and in warning on the Fast Cycles slides (same icon, two colors, user question 5).
 - Addendum, rounds 8 to 10: round 8 (business change) set one target T and one grace G per run section, one bar per asset, one Target column. Round 9 made Inactive a neutral hatched bar and dropped the NoTarget story. Round 10 (user option A) makes an Inactive bar take the phase color of its elapsed time (hatch says "not cooking", color says the timing), and Inactive past T reads "Xm overrun" with the warning or negative icon; the Inactive badge stays gray. Round 10 also exports FlowStep from StepFlowChart.vue (fixes the vue-tsc break of line-balance/types.ts). Visual checks for rounds 5 to 10 by the coordinator only.
+
+### Discrete location (approved, redesign)
+- Question: how many units has this line finished this shift, and is its OEE on target? (Proposed wording for the guide, not edited. The plan header in `DiscreteLocation.vue` explains why "on pace" can only mean OEE for a step location.)
+- Hero: "Finished this shift" KPI tile (value and unit) with the Status band, the slide's one primary feedback. The band states the verdict in words: "On pace" or "Behind pace".
+- Layout and why: top row with the hero at 1/2, an OEE stat tile at 1/4 (value, footer "Above target 80%" or "Below target 80%") and a stacked fact card at 1/4 (cycle time with its unit, quality). Below, one hourly bar chart with a target step. Chosen because the question asks for one count and one OEE verdict; the stacked fact card keeps the two secondary facts out of the hero.
+- Left out: planned units, an hourly target line for the step location, a quality pie, a second unit name.
+- Stories (2): on pace (`discreteLocationOnPace`) and below target (`discreteLocationBelowTarget`).
+- Components reused: KPI tile, Stat tile, Fact card, Chart card, Hourly bar chart. Changed (additive, opt-in): Stat tile (footer), Fact card (`detailBelow`, stacked layout), KPI tile, Chart card (`baseline`, `large`), Hourly bar chart. New helper: `formatStepTime` in `src/utils/format.ts`.
+- Review: visual checks by the coordinator only, no Reviewer round. Rule IDs failed: none recorded.
+- Shared commit: `68122eb` (shared components for the Discrete and Hourly redesigns). Discrete station is not in this commit and not published.
+
+### Hourly counts (approved, redesign)
+- Question: which hours met the count target? (Guide, kept.)
+- Hero: the hourly bar chart, full body, in one chart card. Each finished bar sits above or below its own hour's target step, so the viewer reads bar by bar. The card title is the measure only, with the verdict on the right ("Cases per hour: 5 of 7 hours on target" in the header, finished hours only).
+- Layout and why: one chart card with one hourly bar chart. Chosen because the question is about each hour against its own target, one series, one shape of data.
+- Chart title: metric only, 44 px (slide title role, Chart card `large`), verdict on the right on the same baseline (Chart card `baseline`), neutral.
+- Stories (2): positive (`hourlyCountsPositive`) and negative (`hourlyCountsNegative`).
+- Components reused: Chart card, Hourly bar chart. Changed (additive): Chart card (`baseline`, `large`), Hourly bar chart. No new component.
+- Review: visual checks by the coordinator only, no Reviewer round. Rule IDs failed: none recorded.
+
+### Hourly OEE (approved, redesign)
+- Question: which hours met the OEE target? (Guide, kept.)
+- Hero: the hourly OEE bar chart in one chart card, each bar against its own hour's OEE target. Round 5 (user feedback): the title is the measure only ("OEE per hour", 44 px, Chart card `large`); the verdict ("5 of 6 hours on target") sits on the right on the same baseline as a quiet neutral line. It stays neutral when hours miss target: the below-target bars and icons carry the exception, so the verdict does not repeat the color.
+- Layout and why: same as Hourly counts, one hourly chart in a chart card. Chosen for the same reason (one series, per-hour targets).
+- Stories (2): positive (`hourlyOeePositive`) and negative (`hourlyOeeNegative`).
+- Components reused: Chart card, Hourly bar chart. Changed (additive): Chart card (`baseline`, `large`), Hourly bar chart. No new component.
+- Review: visual checks by the coordinator only, no Reviewer round. Rule IDs failed: none recorded.
+
+### Units per man hour (approved, redesign)
+- Question: was labor productivity on target each hour? (Guide: "Is labor productivity on target each hour?", kept.) In the data, labor productivity is units per scheduled man hour against the hour's own target rate, so the viewer reads which hours the crew made enough per person.
+- Hero: the hourly bar chart, full body, in one chart card. Each finished bar sits above or below its own hour's target step; the card title is the one-line answer.
+- Layout and why: same hourly chart card as the other hourly slides, so the three read as one set.
+- Stories (2): positive (`unitsManHourPositive`) and negative (`unitsManHourNegative`).
+- Components reused: Chart card, Hourly bar chart. Changed (additive): Chart card, Hourly bar chart. No new component.
+- Review: visual checks by the coordinator only, no Reviewer round. Rule IDs failed: none recorded.
+- Shared components for all four: commit `68122eb`. The Hourly bar chart changes (per-hour targets, stepped reference line, metric-only chart title) are in that commit.
