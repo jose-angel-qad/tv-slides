@@ -576,3 +576,16 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - Components reused: Chart card, Hourly bar chart. Changed (additive): Chart card, Hourly bar chart. No new component.
 - Review: visual checks by the coordinator only, no Reviewer round. Rule IDs failed: none recorded.
 - Shared components for all four: commit `68122eb`. The Hourly bar chart changes (per-hour targets, stepped reference line, metric-only chart title) are in that commit.
+
+### Discrete station (approved, redesign)
+- Question: is the current step on time, and are this station's steps on target this shift? (Proposed wording for the guide, not edited. The plan header in `DiscreteStation.vue` gives the two readings of "pace" the data supports.)
+- Hero: the timer for the current step, value and unit together ("2:44 min" under an hour, "1:42 h" from an hour), in a KPI tile with the Status band. The unit names the first field, so the format is never ambiguous.
+- Layout and why: the hero for the step in progress, an Average step time stat tile with an "Under target" or "Over target" footer, one fact card with Steps completed and Quality, a Top problems compact ranked list, and the hourly bar chart. Chosen because the question has two parts (this step now, and this shift overall), so the hero answers the first and the stat tile and chart answer the second.
+- Top problems: compact pareto with neutral bars, a marker per problem (circle or asterisk by whether it was planned), bars colored by problem type with a legend.
+- Quality: a placeholder in the product today. The fact card shows "-" with "Not tracked" until the product sends it.
+- Stories (3): on time (`discreteStationOnTime`), over step time (`discreteStationOverStepTime`), many problems (`discreteStationManyProblems`).
+- Components reused: KPI tile, Stat tile, Fact card, Chart card, Hourly bar chart, Bar list. Changed (additive, opt-in): Bar list (`variant="behind"`, row marker, row `prefix` and `ariaLabel`). New: Problem marker (`ProblemMarker.vue`). Changed shared: contrast table (Top problems label and count on the raised surface).
+- Review: visual checks by the coordinator only, no Reviewer round. Rule IDs failed: none recorded.
+- Open questions: category color tokens for the problem types; per-type shapes for accessibility (color alone is not enough); whether the data carries the problem type and whether a problem is planned (the marker depends on it).
+- Not committed (depends on unapproved work): DataViz stories and docs entries for the bar list variant and problem marker (they import the step-flow chart), and Card stories (import the untracked attention card). The station's story coverage is in its own stories file only.
+- Commits: `ac51447` (shared components for Discrete station), then the slide's own commit.
