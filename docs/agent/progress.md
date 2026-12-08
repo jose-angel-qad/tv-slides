@@ -579,9 +579,9 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 
 ### Discrete station (approved, redesign)
 - Question: is the current step on time, and are this station's steps on target this shift? (Proposed wording for the guide, not edited. The plan header in `DiscreteStation.vue` gives the two readings of "pace" the data supports.)
-- Hero: the timer for the current step, value and unit together ("2:44 min" under an hour, "1:42 h" from an hour), in a KPI tile with the Status band. The unit names the first field, so the format is never ambiguous.
+- Hero: the timer for the current step, value and unit together ("2:44 min" under an hour, "1:42 h" from an hour), in a KPI tile. The unit names the first field, so the format is never ambiguous.
 - Layout and why: the hero for the step in progress, an Average step time stat tile with an "Under target" or "Over target" footer, one fact card with Steps completed and Quality, a Top problems compact ranked list, and the hourly bar chart. Chosen because the question has two parts (this step now, and this shift overall), so the hero answers the first and the stat tile and chart answer the second.
-- Top problems: compact pareto with neutral bars, a marker per problem (circle or asterisk by whether it was planned), bars colored by problem type with a legend.
+- Top problems: compact ranked list with neutral pills. Each row has a marker before the count (circle for unplanned, asterisk for planned), colored by problem type (Avl, Perf, Qual, Unalloc; existing tokens), and a legend at the top of the card lists only the types the rows use.
 - Quality: a placeholder in the product today. The fact card shows "-" with "Not tracked" until the product sends it.
 - Stories (3): on time (`discreteStationOnTime`), over step time (`discreteStationOverStepTime`), many problems (`discreteStationManyProblems`).
 - Components reused: KPI tile, Stat tile, Fact card, Chart card, Hourly bar chart, Bar list. Changed (additive, opt-in): Bar list (`variant="behind"`, row marker, row `prefix` and `ariaLabel`). New: Problem marker (`ProblemMarker.vue`). Changed shared: contrast table (Top problems label and count on the raised surface).
