@@ -175,17 +175,24 @@
     "raw value: max-height: 240px;": 1,
     "raw value: transform: translateY(8px);": 1
   },
+  "src/slides/operations/Operations.vue": {
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 2,
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1
+  },
   "src/slides/run-fast-cycles/RunFastCycles.vue": {
-    "raw value: grid-template-columns: 560px minmax(0, 1fr);": 1
+    "raw value: grid-template-columns: 560px minmax(0, 1fr);": 1,
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1
   },
   "src/slides/run-speed/RunSpeed.vue": {
     "raw value: --kpi-visual-width: 460px;": 1
   },
   "src/slides/shift-fast-cycles/ShiftFastCycles.vue": {
-    "raw value: grid-template-columns: 560px minmax(0, 1fr);": 1
+    "raw value: grid-template-columns: 560px minmax(0, 1fr);": 1,
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1
   },
   "src/slides/shift-throughput/ShiftThroughput.vue": {
-    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1,
+    "raw value: grid-template-columns: minmax(0, 1fr) 430px;": 1
   },
   "src/slides/welcome/Welcome.vue": {
     "raw value: border: 1px solid var(--rz-color-border-subtle);": 2,
@@ -196,7 +203,8 @@
     "raw value: max-width: 240px;": 1
   },
   "src/slides/x-bar-r/XBarR.vue": {
-    "raw value: grid-template-columns: 760px minmax(0, 1fr);": 1
+    "raw value: grid-template-columns: 760px minmax(0, 1fr);": 1,
+    "raw value: grid-template-columns: minmax(0, 1fr) 520px;": 1
   },
   "src/templates/T2ListSupport.vue": {
     "raw value: grid-template-columns: minmax(0, 1fr) 430px;": 1,
