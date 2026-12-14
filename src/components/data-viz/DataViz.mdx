@@ -49,12 +49,13 @@ Ranked or ordered horizontal bars: Pareto problems, Leaderboard points, top prob
 
 ## Step flow chart
 
-Steps in process order with the WIP between them (Line balance). Pending approval.
+Stations in process order with the WIP between them (Line balance). Pending approval.
 
-- One vertical `data/neutral` bar per step (steps completed, from zero), value above, step name below in horizontal text that wraps. Bar width and radius from Chart geometry; the WIP column is extra gap on purpose.
-- WIP between two steps as a value with the label "WIP", never an unlabeled shape.
-- The bottleneck (largest WIP at or above `wipLimit`) shows the negative status icon in `status/negative/content`.
-- Props: `steps` (`id`, `name`, `completed`, `wipAfter`), `wipLimit`.
+- The WIP cards are the hero. Bars are `data/neutral`, steps completed this shift, from zero (never a status, except the bottleneck below), 64 px wide (a stated exception to the 62% slot rule: the gap between bars holds the WIP card), value above in `text/secondary`, name below the `data/axis` baseline (wraps, never rotated). Two faint gridlines (1 px, `data/axis` at 50%) with their numbers on the left run behind bars and cards.
+- Between each pair of adjacent stations one continuous 3 px `text/secondary` connector runs behind a fixed-size WIP card and ends in one arrowhead, with a 16 px gap to the bar edge at both ends. Connectors and cards share one height, the vertical middle of the plot.
+- Card: "WIP" small label over the number (slide-title role), on the KPI surface gradient with a border and `elevation/card`. High (`wip >= upperWipWarning`, checked first): negative octagon and "High" on a negative tint. Low (`wip <= lowerWipWarning`): warning triangle and "Low" on a warning tint. Neutral (inside the thresholds or none configured): label and number only. All cards share one size (176 x 148 minimum) and grow together when a value needs more.
+- Bottleneck: the bar of the station(s) receiving the largest WIP, only when that WIP is High, is `status/negative/content`. No badge. None on a healthy line or without an upper threshold.
+- Props: `steps` (`id`, `name`, `sequenceOrder`, `stepsCompleted`, `incomingWip?`), `lowerWipWarning?`, `upperWipWarning?` (number or null). The chart sorts by `sequenceOrder`. Helpers in `stepFlow.ts`: `wipState`, `stationMarker`, `wipAlertSummary` (label and value for the header).
 
 ## Mini hourly bars
 

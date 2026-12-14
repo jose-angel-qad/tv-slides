@@ -4,6 +4,13 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 11, 2026: Line Balance round 4</h2>
+    <ul>
+      <li>Step flow chart, round 3: tall <code>data/neutral</code> bars, the bottleneck is a negative bar (no badge), two quiet gridlines with numbers on the left, a 16 px gap between connectors and bars. Line Balance header: the alert label is the strong line, the thresholds the muted line.</li>
+      <li>Step flow chart: rebuilt. Steps completed as quiet bars, WIP between stations in fixed-size nodes on one shared connector with High (negative octagon) and Low (warning triangle) alerts, and a station marker ("Bottleneck" or "Most WIP"). Props <code>steps</code>, <code>lowerWipWarning</code>, <code>upperWipWarning</code>; <code>safeRange</code>, <code>FlowStep</code>, <code>mostWaiting</code> and <code>outsideSafeRange</code> removed. New helpers <code>wipState</code>, <code>stationMarker</code>, <code>wipAlertSummary</code>. Line Balance: large title "Steps completed per station" with the alert rule (label and value) on the right, as in Counts.</li>
+      <li>Step flow chart, round 2: WIP cards are the hero (KPI gradient, border, elevation, big number, vertically centered connector), bars quieter and shorter with gridlines behind, "Bottleneck" is a negative marker shown only for a High WIP ("Most WIP" removed). <code>stationMarker</code> returns <code>{ ids }</code>, <code>wipAlertSummary</code> returns <code>{ label, value }</code>.</li>
+    </ul>
+
     <h2>December 9, 2026: Discrete station round 6</h2>
     <ul>
       <li>Discrete station: Steps completed and Quality share one Fact card (<code>detailBelow</code>); Quality reads "-" and "Not tracked" without a value. Top problems: neutral pills, a marker before the count (circle unplanned, asterisk planned, colored by type) and a compact legend. Bar list behind: the bar is neutral (<code>surface/raised</code>, <code>text/secondary</code> end edge) and takes an optional <code>marker</code>. New component Problem marker.</li>

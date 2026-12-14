@@ -1,181 +1,251 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import StatusIcon from '../status/StatusIcon.vue'
 import { formatCount } from '../../utils/format'
 import { useElementSize } from '../../utils/useElementSize'
-import { AXIS_STROKE, TARGET_DASH, TARGET_STROKE, barWidth, vBarPath } from './chartGeometry'
+import { AXIS_STROKE, TARGET_STROKE, evenGrid, vBarPath } from './chartGeometry'
+import { sortSteps, stationMarker, wipState, type LineBalanceStep } from './stepFlow'
+export type { LineBalanceStep } from './stepFlow'
 
-// Inventory: "Line balance chart" (Data viz). Where work piles up between steps.
-// Steps in process order, left to right, each as a label column under the axis: step name (wraps,
-// never rotated, audit) and its steps completed ("148 done"). Between two steps, the WIP waiting
-// for the next step is a vertical bar on one shared scale from zero, with its value above it.
-// So the bars are the pile-up (the slide's question) and the completed counts are context.
-// The largest WIP gets a surface/raised plate behind its value. The WIP limit is a dashed
-// text/secondary line labeled at its right end ("Limit 20"), like a target line. When the largest WIP
-// is at or above `wipLimit` it is a bottleneck: bar and value in status/negative/content with the
-// negative status icon (secondary feedback).
-// Geometry from chartGeometry: each step and each gap is one slot; WIP bars are 62% of their slot
-// up to 104 px, radius min(10, bar x 0.15), data/axis baseline, one continuous line.
-export interface FlowStep {
-  id: string
-  name: string
-  completed: number
-  /** Units waiting between this step and the next one. */
-  wipAfter?: number
-}
+// Inventory: "Step flow chart" (Data viz). Where work piles up between stations (Line balance).
+// Stations in process order, left to right. The WIP cards are the hero: fixed-size cards between every pair of
+// adjacent stations, on one continuous connector (right edge of one bar to left edge of the next, behind the
+// card, one arrowhead) at the vertical middle of the plot, the same height for every card. Each station has a
+// bar (steps completed this shift, from zero, data/neutral; the bottleneck station's bar is status/negative/content)
+// with its value above and its name below the baseline. Two faint gridlines with their number on the left run
+// behind bars and cards; the baseline stays.
+// Card: "WIP" small label, the WIP number large, and for High / Low a second line with the status icon and word.
+// Alert states come from wipState (inclusive, High first): High = negative octagon + "High", Low = warning
+// triangle + "Low", on a tinted gradient of their status. Neutral = the KPI surface gradient with a border.
+// All cards have elevation/card and one shared size.
+// Bottleneck (stationMarker): the station(s) receiving the largest WIP, only when that WIP is High, get a
+// negative bar. No badge.
+// Props: steps, lowerWipWarning, upperWipWarning (thresholds optional, null = not configured).
+const props = defineProps<{ steps: LineBalanceStep[]; lowerWipWarning?: number | null; upperWipWarning?: number | null }>()
 
-const props = defineProps<{ steps: FlowStep[]; wipLimit?: number }>()
+// Fixed geometry (4 px scale, documented in the Line Balance plan, round 2):
+const VALUE_GAP = 8 // bar top to its value
+const VALUE_H = 34 // chart-target-value line height
+const VALUE_ZONE = 48 // room above the tallest bar for its value: 8 + 34, rounded up
+const NAME_GAP = 12 // baseline to the station names
+const NAME_H = 70 // 2 name lines x 34 + 2
+const STATION_COL = 240 // station column; names wrap inside STATION_COL - 16
+const BAR_W = 64 // one narrow bar for every station count up to 6; the gap holds the WIP card (stated exception to the 62% slot rule)
+const NODE_MIN_W = 176
+const NODE_H = 148 // border 2 + padding 12 + "WIP" 34 + number 48 + status line 36 + padding 12 + border 2, rounded to 4 px
+const ARROW = 16 // arrowhead length and height
+const LINK_GAP = 16 // clear space between a bar edge and the connector or arrowhead, at both ends
+const AXIS_GUTTER = 64 // left of the gridlines: their numbers (body role), clear of the first bar (edge at 88)
+const GRID_STEPS = 2 // two gridlines
 
-const gaps = computed(() => props.steps.slice(0, -1).map((s, i) => ({ id: s.id, i, wip: s.wipAfter ?? 0 })))
-const most = computed(() => gaps.value.reduce((m, g) => (g.wip > m.wip ? g : m), { id: '', i: -1, wip: 0 }))
-const bottleneck = computed(() => (props.wipLimit != null && most.value.wip >= props.wipLimit ? most.value.id : ''))
-const max = computed(() => Math.max(...gaps.value.map((g) => g.wip), props.wipLimit ?? 0, 1))
-
-// One SVG plot for the bars; HTML for the labels, so names wrap.
 const plotEl = ref<HTMLElement | null>(null)
 const { width, height } = useElementSize(plotEl)
-// Columns alternate step, gap, step...: 2n - 1 slots of equal width.
-const slots = computed(() => props.steps.length * 2 - 1)
-const slot = computed(() => (width.value || 1) / slots.value)
-// Room above the tallest bar for its value plate.
-const TOP = 96
-const base = computed(() => height.value - AXIS_STROKE / 2)
-const y = (v: number) => base.value - (v / max.value) * (base.value - TOP)
-const bars = computed(() =>
-  gaps.value.map((g) => {
-    const cx = (g.i * 2 + 1.5) * slot.value
-    // A WIP bar's slot is the pitch between two step centers (two columns), so its width matches the
-    // other bar charts: 62% of that slot, up to 104 px.
-    const w = barWidth(slot.value * 2)
-    const top = Math.min(y(g.wip), base.value - 4)
-    return { ...g, cx, top, d: vBarPath(cx - w / 2, top, w, base.value) }
+
+const sorted = computed(() => sortSteps(props.steps))
+const n = computed(() => sorted.value.length)
+const col = computed(() => Math.min(STATION_COL, width.value / Math.max(n.value, 1)))
+const pitch = computed(() => (n.value > 1 ? (width.value - col.value) / (n.value - 1) : 0))
+const barW = BAR_W
+const baseY = computed(() => Math.max(height.value - NAME_H - NAME_GAP - AXIS_STROKE / 2, 1))
+// Cards and connectors sit at the vertical middle of the plot (baseline to top), one shared y.
+const laneY = computed(() => baseY.value / 2)
+// The top gridline is the scale end; the tallest bar reaches it and keeps VALUE_ZONE above for its value.
+const gridH = computed(() => Math.max(baseY.value - VALUE_ZONE, 1))
+const grid = computed(() => evenGrid(Math.max(...sorted.value.map((s) => s.stepsCompleted), 1), GRID_STEPS))
+const gridMax = computed(() => grid.value[grid.value.length - 1])
+const gridLines = computed(() => grid.value.map((v) => ({ v, y: baseY.value - (v / gridMax.value) * gridH.value })))
+const marker = computed(() => stationMarker(sorted.value, props.upperWipWarning))
+
+const stations = computed(() =>
+  sorted.value.map((s, i) => {
+    const cx = n.value > 1 ? col.value / 2 + i * pitch.value : width.value / 2
+    const top = baseY.value - (s.stepsCompleted / gridMax.value) * gridH.value
+    return {
+      id: s.id,
+      name: s.name,
+      value: s.stepsCompleted,
+      cx,
+      top,
+      d: s.stepsCompleted > 0 ? vBarPath(cx - barW / 2, top, barW, baseY.value) : '',
+      bottleneck: !!marker.value?.ids.includes(s.id),
+    }
   }),
 )
+
+const links = computed(() =>
+  stations.value.slice(1).map((st, i) => {
+    const from = stations.value[i]
+    const wip = sorted.value[i + 1].incomingWip
+    const x1 = from.cx + barW / 2 + LINK_GAP
+    const x2 = st.cx - barW / 2 - LINK_GAP
+    return {
+      id: st.id,
+      x1,
+      x2,
+      mid: (from.cx + st.cx) / 2,
+      wip,
+      state: wip == null ? null : wipState(wip, props.lowerWipWarning, props.upperWipWarning),
+    }
+  }),
+)
+
+// All nodes share one width: 176 min, and if a value or a language needs more, every node grows together.
+const nodeW = ref(NODE_MIN_W)
+const innerEls = ref<HTMLElement[]>([])
+const measure = () => {
+  const widest = innerEls.value.reduce((m, el) => Math.max(m, el.offsetWidth), 0)
+  nodeW.value = Math.max(NODE_MIN_W, widest + 2 * 18) // padding 16 + border 2 each side
+}
+onMounted(() => {
+  measure()
+  document.fonts?.ready.then(measure)
+})
+watch(() => props.steps, () => nextTick(measure), { deep: true })
+watch(innerEls, () => nextTick(measure))
 </script>
 
 <template>
-  <div class="rz-step-flow" :style="{ '--slots': slots }">
-    <div ref="plotEl" class="plot">
-      <svg v-if="width && height" :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
-        <path
-          v-for="b in bars"
-          :key="b.id"
-          :d="b.d"
-          :fill="b.id === bottleneck ? 'var(--rz-color-status-negative-content)' : 'var(--rz-color-data-neutral)'"
-        />
-        <line :x1="0" :x2="width" :y1="base" :y2="base" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
-        <line
-          v-if="props.wipLimit != null"
-          :x1="0"
-          :x2="width"
-          :y1="y(props.wipLimit)"
-          :y2="y(props.wipLimit)"
-          stroke="var(--rz-color-text-secondary)"
-          :stroke-width="TARGET_STROKE"
-          :stroke-dasharray="TARGET_DASH"
-        />
+  <div ref="plotEl" class="rz-step-flow">
+    <template v-if="width && height && stations.length">
+      <svg class="plot" :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
+        <g v-for="g in gridLines" :key="'g' + g.v">
+          <line :x1="AXIS_GUTTER" :x2="width" :y1="g.y" :y2="g.y" class="grid" />
+          <text :x="AXIS_GUTTER - 16" :y="g.y" text-anchor="end" class="axis">{{ formatCount(g.v) }}</text>
+        </g>
+        <path v-for="s in stations" :key="'b' + s.id" :d="s.d" class="bar" :class="{ bottleneck: s.bottleneck }" />
+        <line :x1="0" :x2="width" :y1="baseY" :y2="baseY" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
+        <g v-for="l in links" :key="'l' + l.id" fill="var(--rz-color-text-secondary)">
+          <line :x1="l.x1" :x2="l.x2 - ARROW" :y1="laneY" :y2="laneY" stroke="var(--rz-color-text-secondary)" :stroke-width="TARGET_STROKE" />
+          <path :d="`M${l.x2},${laneY}L${l.x2 - ARROW},${laneY - ARROW / 2}V${laneY + ARROW / 2}Z`" />
+        </g>
       </svg>
-      <template v-if="props.wipLimit != null">
-        <div class="limit-label" :style="{ top: `${y(props.wipLimit)}px` }">Limit {{ formatCount(props.wipLimit) }}</div>
+
+      <div v-for="s in stations" :key="'v' + s.id" class="value" :style="{ left: `${s.cx}px`, top: `${s.top - VALUE_GAP}px` }">
+        {{ formatCount(s.value) }}
+      </div>
+      <template v-for="l in links" :key="'n' + l.id">
+        <div v-if="l.wip != null && l.state" class="node" :class="l.state" :style="{ left: `${l.mid}px`, top: `${laneY}px`, width: `${nodeW}px`, height: `${NODE_H}px` }">
+          <div ref="innerEls" class="inner">
+            <span class="label">WIP</span>
+            <span class="wip">{{ formatCount(l.wip) }}</span>
+            <span v-if="l.state !== 'neutral'" class="alert">
+              <StatusIcon :status="l.state === 'high' ? 'negative' : 'warning'" :size="28" />
+              {{ l.state === 'high' ? 'High' : 'Low' }}
+            </span>
+          </div>
+        </div>
       </template>
+
       <div
-        v-for="b in bars"
-        :key="'v' + b.id"
-        class="wip"
-        :class="{ most: b.id === most.id && b.wip > 0, bottleneck: b.id === bottleneck }"
-        :style="{ left: `${b.cx}px`, top: `${b.top}px` }"
+        v-for="s in stations"
+        :key="'s' + s.id"
+        class="name"
+        :style="{ left: `${s.cx}px`, top: `${baseY + AXIS_STROKE / 2 + NAME_GAP}px`, width: `${col - 16}px`, height: `${NAME_H}px` }"
       >
-        <span class="wip-value">
-          <StatusIcon v-if="b.id === bottleneck" status="negative" :size="36" label="Bottleneck" />
-          {{ formatCount(b.wip) }}
-        </span>
+        {{ s.name }}
       </div>
-    </div>
-    <div class="labels">
-      <div v-for="(s, i) in props.steps" :key="s.id" class="step" :style="{ gridColumn: `${i * 2 + 1} / span 1` }">
-        <span class="name">{{ s.name }}</span>
-        <span class="done">{{ formatCount(s.completed) }} done</span>
-      </div>
-    </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .rz-step-flow {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--rz-spacing-sm);
-}
-.plot {
   position: relative;
   flex: 1;
   min-height: 0;
 }
-.plot svg {
+.plot {
+  position: absolute;
+  inset: 0;
   display: block;
-  overflow: visible;
 }
-.wip {
+.bar {
+  fill: var(--rz-color-data-neutral);
+}
+.bar.bottleneck {
+  fill: var(--rz-color-status-negative-content);
+}
+.grid {
+  /* Much quieter than the baseline: 1 px at 50% of data/axis. */
+  stroke: var(--rz-color-data-axis);
+  stroke-width: 1px;
+  stroke-opacity: 0.5;
+}
+.axis {
+  font: var(--rz-tv-type-body);
+  fill: var(--rz-color-text-secondary);
+  dominant-baseline: central;
+}
+.value {
   position: absolute;
   transform: translate(-50%, -100%);
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  padding-bottom: var(--rz-spacing-xs);
+  /* Surface behind the digits, so a gridline never runs through them. */
+  padding: 0 var(--rz-spacing-3xs);
+  border-radius: var(--rz-radius-sm);
+  background: var(--rz-color-surface-default);
+  font: var(--rz-tv-type-chart-target-value);
+  color: var(--rz-color-text-secondary);
   white-space: nowrap;
 }
-.wip-value {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rz-spacing-2xs);
-  font: var(--rz-tv-type-chart-value);
-  color: var(--rz-color-text-primary);
-}
-.wip.most .wip-value {
-  /* The answer: larger value on a raised plate. */
-  padding: var(--rz-spacing-2xs) var(--rz-spacing-sm);
-  border-radius: var(--rz-radius-md);
-  background: var(--rz-color-surface-raised);
-  font: var(--rz-tv-type-kpi-primary-unit);
-}
-.limit-label {
+.node {
+  --tone: transparent;
+  --tone-border: var(--rz-color-border-subtle);
   position: absolute;
-  right: 0;
-  transform: translateY(-100%);
-  padding-bottom: var(--rz-spacing-3xs);
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rz-spacing-xs) var(--rz-spacing-sm);
+  border: 2px solid var(--tone-border);
+  border-radius: var(--rz-radius-md);
+  /* KPI surface gradient (opaque, so the connector never shows through); alert states lay their tint over it. */
+  background:
+    linear-gradient(180deg, var(--tone) 0%, color-mix(in srgb, var(--tone) 55%, transparent) 100%),
+    var(--rz-gradient-surface-default);
+  box-shadow: var(--rz-elevation-card);
 }
-.wip.bottleneck .wip-value {
-  color: var(--rz-color-status-negative-content);
+.node.high {
+  --tone: var(--rz-color-status-negative-subtle);
+  --tone-border: color-mix(in srgb, var(--rz-color-status-negative-content) 55%, transparent);
 }
-.labels {
-  display: grid;
-  grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+.node.low {
+  --tone: var(--rz-color-status-warning-subtle);
+  --tone-border: color-mix(in srgb, var(--rz-color-status-warning-content) 55%, transparent);
 }
-/* A step label may use its own slot plus half of each neighboring gap, so long names wrap to two
-   lines instead of four. */
-.step {
+.inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0 calc(-50% + var(--rz-spacing-xs));
-  text-align: center;
+  white-space: nowrap;
 }
-.step:first-child {
-  margin-left: 0;
-}
-.step:last-child {
-  margin-right: 0;
-}
-.name {
-  font: var(--rz-tv-type-body-strong);
-  color: var(--rz-color-text-primary);
-}
-.done {
+.label {
   font: var(--rz-tv-type-body);
   color: var(--rz-color-text-secondary);
+}
+.wip {
+  font: var(--rz-tv-type-slide-title);
+  color: var(--rz-color-text-primary);
+}
+.alert {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rz-spacing-2xs);
+  font: var(--rz-tv-type-status-line);
+}
+.node.high .alert {
+  color: var(--rz-color-status-negative-content);
+}
+.node.low .alert {
+  color: var(--rz-color-status-warning-content);
+}
+.name {
+  position: absolute;
+  transform: translateX(-50%);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  font: var(--rz-tv-type-body-strong);
+  color: var(--rz-color-text-primary);
 }
 </style>

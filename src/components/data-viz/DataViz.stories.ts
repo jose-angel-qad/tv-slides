@@ -153,19 +153,31 @@ export const Bars: StoryObj = {
   }),
 }
 
-// Step flow chart: steps in process order with labeled WIP; the bottleneck carries the status.
-const flow = [
-  { id: 'a', name: 'Cut', completed: 148, wipAfter: 5 },
-  { id: 'b', name: 'Drill and dowel insertion', completed: 135, wipAfter: 46 },
-  { id: 'c', name: 'Assemble', completed: 89, wipAfter: 6 },
-  { id: 'd', name: 'Pack', completed: 79 },
+// Step flow chart: stations in process order with their completed count, and the WIP between them in
+// fixed-size nodes on one shared connector. High and Low alerts come from the location thresholds.
+const flowBalanced = [
+  { id: 'a', name: 'Framing', sequenceOrder: 1, stepsCompleted: 42 },
+  { id: 'b', name: 'Welding', sequenceOrder: 2, stepsCompleted: 39, incomingWip: 3 },
+  { id: 'c', name: 'Wiring', sequenceOrder: 3, stepsCompleted: 35, incomingWip: 4 },
+  { id: 'd', name: 'Testing', sequenceOrder: 4, stepsCompleted: 32, incomingWip: 3 },
+  { id: 'e', name: 'Packaging', sequenceOrder: 5, stepsCompleted: 29, incomingWip: 3 },
+]
+const flowPileUp = [
+  { id: 'a', name: 'Framing', sequenceOrder: 1, stepsCompleted: 38 },
+  { id: 'b', name: 'Welding', sequenceOrder: 2, stepsCompleted: 35, incomingWip: 3 },
+  { id: 'c', name: 'Wiring', sequenceOrder: 3, stepsCompleted: 23, incomingWip: 12 },
+  { id: 'd', name: 'Testing', sequenceOrder: 4, stepsCompleted: 23, incomingWip: 0 },
+  { id: 'e', name: 'Packaging', sequenceOrder: 5, stepsCompleted: 19, incomingWip: 4 },
 ]
 export const StepFlow: StoryObj = {
   name: 'Step flow chart',
   render: () => ({
     components: { StoryFrame, StepFlowChart },
-    setup: () => ({ flow }),
-    template: `<StoryFrame :width="1400"><div style="height: 420px; display: flex"><StepFlowChart :steps="flow" :wip-limit="20" /></div></StoryFrame>`,
+    setup: () => ({ flowBalanced, flowPileUp }),
+    template: `<StoryFrame :width="1760"><div style="display: flex; flex-direction: column; gap: 40px">
+      <div style="height: 684px; display: flex"><StepFlowChart :steps="flowBalanced" :lower-wip-warning="2" :upper-wip-warning="5" /></div>
+      <div style="height: 684px; display: flex"><StepFlowChart :steps="flowPileUp" :lower-wip-warning="2" :upper-wip-warning="5" /></div>
+    </div></StoryFrame>`,
   }),
 }
 

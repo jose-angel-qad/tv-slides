@@ -1,11 +1,13 @@
-import type { FlowStep } from '../../components/data-viz/StepFlowChart.vue'
+import type { LineBalanceStep } from '../../components/data-viz/stepFlow'
+
+export type { LineBalanceStep }
 
 export interface LineBalanceData {
+  /** Shell header only (slideshow title). */
   location: string
-  shift: string
-  unit: { singular: string; plural: string }
-  /** Steps in process order. */
-  steps: FlowStep[]
-  /** WIP at or above this count marks a bottleneck (assumed threshold). */
-  wipLimit: number
+  /** Steps of the location. The chart sorts them by sequenceOrder. */
+  steps: LineBalanceStep[]
+  /** WIP alert thresholds of the location. Both optional and inclusive: Low is wip <= lower, High is wip >= upper. */
+  lowerWipWarning?: number | null
+  upperWipWarning?: number | null
 }
