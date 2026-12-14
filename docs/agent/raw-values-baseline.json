@@ -1,0 +1,209 @@
+{
+  "src/components/_story/StoryFrame.vue": {
+    "raw value: inset: 64px;": 1,
+    "raw value: inset: 64px 0 0;": 1,
+    "raw value: gap: 32px;": 1
+  },
+  "src/components/card/AttentionCountCard.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1,
+    "raw value: border-top: 2px solid var(--rz-color-data-axis);": 1,
+    "raw value: width: 144px;": 1
+  },
+  "src/components/card/ChartCard.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1
+  },
+  "src/components/card/FactCard.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1,
+    "raw value: border-top: 2px solid var(--rz-color-data-axis);": 1,
+    "raw value: border-left: 2px solid var(--rz-color-data-axis);": 1
+  },
+  "src/components/card/KpiTile.vue": {
+    "raw value: width: 1px;": 1,
+    "raw value: height: 1px;": 1
+  },
+  "src/components/card/StatTile.vue": {
+    "raw value: height: 76px;": 1
+  },
+  "src/components/card/tile.css": {
+    "raw value: height: 380px;": 1,
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1
+  },
+  "src/components/content/AttachmentView.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 2,
+    "raw value: max-width: 1600px;": 1
+  },
+  "src/components/content/NewsItem.vue": {
+    "raw value: --tile: 56px;": 1,
+    "raw value: grid-template-columns: 260px minmax(0, 1fr) auto;": 1,
+    "raw value: --tile: 72px;": 1,
+    "raw value: box-shadow: inset 0 0 0 1px var(--tone-border);": 1
+  },
+  "src/components/content/PersonTile.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1,
+    "raw value: width: 104px;": 1,
+    "raw value: height: 104px;": 1,
+    "raw value: width: 320px;": 1,
+    "raw value: height: 320px;": 1,
+    "raw value: width: 352px;": 1,
+    "raw value: height: 352px;": 1,
+    "raw value: height: 400px;": 1,
+    "raw value: height: 440px;": 1,
+    "raw value: filter: blur(80px) saturate(1.4);": 1,
+    "raw value: filter: blur(80px) saturate(1.5);": 1,
+    "raw value: filter: blur(48px) saturate(1.1);": 1,
+    "raw value: radial-gradient(55% 45% at 82% 34%, color-mix(in oklab, var(--tint) 35%, #a8a8a8) 0%, transparent 70%),": 1,
+    "raw value: radial-gradient(75% 55% at 45% 88%, color-mix(in oklab, var(--tint) 30%, #6e6e6e) 0%, transparent 70%),": 1,
+    "raw value: color-mix(in oklab, var(--tint) 24%, #c4c4c4);": 1
+  },
+  "src/components/data-display/ProgressBar.vue": {
+    "raw value: height: 32px;": 1,
+    "raw value: height: 20px;": 1,
+    "raw value: height: 48px;": 1,
+    "raw value: height: 64px;": 1,
+    "raw value: var(--rz-color-data-neutral) 0 6px,": 1,
+    "raw value: color-mix(in srgb, var(--rz-color-data-neutral) 22%, transparent) 6px 16px": 1,
+    "raw value: width: 4px;": 1
+  },
+  "src/components/data-viz/BarList.vue": {
+    "raw value: min-width: 4px;": 1,
+    "raw value: border-left: 3px dashed var(--rz-color-text-secondary);": 1,
+    "raw value: min-width: 120px;": 1,
+    "raw value: border-right: 4px solid var(--rz-color-text-secondary);": 1,
+    "raw value: margin-top: 5px; /* fixed: centers the 24 px marker on the 34 px first line (5 + 24 + 5) */": 1,
+    "raw value: min-width: 96px;": 1
+  },
+  "src/components/data-viz/ChartLegendItem.vue": {
+    "raw value: width: 20px;": 1,
+    "raw value: height: 20px;": 1,
+    "raw value: border-radius: 6px;": 1,
+    "raw value: var(--rz-color-data-neutral) 0 4px,": 1,
+    "raw value: color-mix(in srgb, var(--rz-color-data-neutral) 22%, transparent) 4px 8px": 1,
+    "raw value: var(--rz-color-text-secondary) 0 4px,": 1,
+    "raw value: color-mix(in srgb, var(--rz-color-text-secondary) 22%, transparent) 4px 8px": 1,
+    "raw value: width: 32px;": 1,
+    "raw value: height: 4px;": 1,
+    "raw value: background: repeating-linear-gradient(90deg, var(--rz-color-text-secondary) 0 12px, transparent 12px 20px);": 1
+  },
+  "src/components/data-viz/CycleBars.vue": {
+    "raw value: border: 1px solid;": 1,
+    "raw value: mask-image: linear-gradient(105deg, #000 calc(100% - 28px), transparent calc(100% - 28px) calc(100% - 24px), #000 calc(100% - 24px));": 1
+  },
+  "src/components/data-viz/CycleTargetGuides.vue": {
+    "raw value: background: repeating-linear-gradient(180deg, var(--rz-color-text-secondary) 0 12px, transparent 12px 20px);": 1
+  },
+  "src/components/data-viz/HourlyBarChart.vue": {
+    "raw value: stroke-width: 10px;": 1
+  },
+  "src/components/data-viz/RaceCar.vue": {
+    "raw value: filter: drop-shadow(0 6px 8px var(--rz-elevation-card-large));": 1,
+    "raw value: filter: drop-shadow(0 4px 6px var(--rz-elevation-card-large));": 1
+  },
+  "src/components/data-viz/RaceTrack.vue": {
+    "raw value: height: 48px;": 1,
+    "raw value: border: 1px solid;": 1,
+    "raw value: width: 1px;": 1,
+    "raw value: height: 1px;": 1,
+    "raw value: border-top: 2px dashed var(--rz-color-border-subtle);": 1
+  },
+  "src/components/data-viz/StepFlowChart.vue": {
+    "raw value: stroke-width: 1px;": 1,
+    "raw value: border: 2px solid var(--tone-border);": 1
+  },
+  "src/components/layout/TvCanvas.vue": {
+    "raw value: outline: 2px dashed color-mix(in srgb, var(--rz-color-status-warning-content) 70%, transparent);": 1
+  },
+  "src/components/shell/FooterBrandBar.vue": {
+    "raw value: height: 92px;": 1,
+    "raw value: left: 608px;": 1,
+    "raw value: width: 1321px;": 1,
+    "raw value: height: 385px;": 1,
+    "raw value: -webkit-mask: var(--pattern) left top / auto 385px repeat-x;": 1,
+    "raw value: mask: var(--pattern) left top / auto 385px repeat-x;": 1,
+    "raw value: height: 48px;": 1,
+    "raw value: max-height: 48px;": 1,
+    "raw value: max-width: 420px;": 1,
+    "raw value: width: 4px;": 1,
+    "raw value: height: 4px;": 1
+  },
+  "src/components/shell/ScreenNavStrip.vue": {
+    "raw value: width: 56px;": 1,
+    "raw value: height: 56px;": 1,
+    "raw value: box-shadow: 0 0 0 4px color-mix(in srgb, var(--rz-color-data-neutral) 60%, transparent);": 1
+  },
+  "src/components/shell/SlideHeader.vue": {
+    "raw value: height: 72px;": 1
+  },
+  "src/components/shell/TvShell.vue": {
+    "raw value: border-radius: 0 0 60px 60px;": 1,
+    "raw value: inset 1px 0 0 var(--rz-color-border-subtle),": 1
+  },
+  "src/components/status/RunStatusBadge.vue": {
+    "raw value: border: 1px solid;": 1
+  },
+  "src/components/status/StatusBand.vue": {
+    "raw value: height: 76px;": 1
+  },
+  "src/components/table/DataTable.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1,
+    "raw value: border-bottom: 1px solid var(--rz-color-border-subtle);": 1,
+    "raw value: border-top: 1px solid var(--rz-color-border-subtle);": 1
+  },
+  "src/components/table/LocationTable.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1
+  },
+  "src/slides/_shared/FastCycleAssets.vue": {
+    "raw value: border-top: 3px dashed var(--rz-color-text-secondary);": 1
+  },
+  "src/slides/cycles/Cycles.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 1,
+    "raw value: width: 320px;": 1,
+    "raw value: width: 40px;": 1,
+    "raw value: height: 3px;": 1,
+    "raw value: background: repeating-linear-gradient(90deg, var(--rz-color-text-secondary) 0 12px, transparent 12px 20px);": 1,
+    "raw value: grid-template-columns: 32px 136px 124px;": 1
+  },
+  "src/slides/discrete-location/DiscreteLocation.vue": {
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1
+  },
+  "src/slides/discrete-station/DiscreteStation.vue": {
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1
+  },
+  "src/slides/news/News.vue": {
+    "raw value: mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / 0.45));": 1,
+    "raw value: border: 1px solid transparent;": 1,
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 2,
+    "raw value: max-height: 240px;": 1,
+    "raw value: transform: translateY(8px);": 1
+  },
+  "src/slides/run-fast-cycles/RunFastCycles.vue": {
+    "raw value: grid-template-columns: 560px minmax(0, 1fr);": 1
+  },
+  "src/slides/run-speed/RunSpeed.vue": {
+    "raw value: --kpi-visual-width: 460px;": 1
+  },
+  "src/slides/shift-fast-cycles/ShiftFastCycles.vue": {
+    "raw value: grid-template-columns: 560px minmax(0, 1fr);": 1
+  },
+  "src/slides/shift-throughput/ShiftThroughput.vue": {
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1
+  },
+  "src/slides/welcome/Welcome.vue": {
+    "raw value: border: 1px solid var(--rz-color-border-subtle);": 2,
+    "raw value: width: 560px;": 1,
+    "raw value: grid-template-columns: minmax(0, 1fr) 640px;": 1,
+    "raw value: mask-image: linear-gradient(to bottom, #000 calc(100% - 88px), rgb(0 0 0 / 0.3));": 1,
+    "raw value: height: 40px;": 1,
+    "raw value: max-width: 240px;": 1
+  },
+  "src/slides/x-bar-r/XBarR.vue": {
+    "raw value: grid-template-columns: 760px minmax(0, 1fr);": 1
+  },
+  "src/templates/T2ListSupport.vue": {
+    "raw value: grid-template-columns: minmax(0, 1fr) 430px;": 1,
+    "raw value: grid-auto-rows: 380px;": 1
+  },
+  "src/templates/T3HeroSupport.vue": {
+    "raw value: grid-template-rows: 380px minmax(0, 1fr);": 1,
+    "raw value: grid-auto-columns: 430px;": 1
+  }
+}

@@ -27,12 +27,13 @@ Run only when the coordinator says the user explicitly approved the named slides
 
 For each approved slide, on the current branch (never `main`):
 
-1. Run the checks in `CLAUDE.md`: `npx vue-tsc --noEmit -p tsconfig.json`, `npm run tokens:check`, `npx storybook build --quiet -o <scratch dir>`. If any fails, stop and report the output; commit nothing.
+1. Run the checks in `CLAUDE.md` with `npm run gates`. If it fails, stop and report the output; commit nothing.
 2. Commit one slide per commit: `Add <Name> slide` or `Redesign <Name> slide`, with the attribution lines given in the session. Include the slide's files, components and docs it touched. Push the branch.
 3. Audit sheet "Redzone TV Audit", id `1wmntH7v1445zW4YJC4Df5eEw_MR2qnaGd_3h64l_OuM`: tab `Slides` and `Components`, find the row by name in column C and set column I to `Approved` for the slide and each component it created or changed. Edit no other column.
 4. Add a row to `docs/agent/approved-slides.md` (slide, folder, group, form from the plan header, what it is a good graphic reference for).
-5. Append to `docs/agent/progress.md` (append only; do not read the whole file): question, hero, layout chosen and why, what was left out, stories, components reused and created, review rounds and verdicts, rule IDs failed, open questions.
+5. Append to `docs/agent/progress.md` (append only; do not read the whole file): question, hero, layout chosen and why, what was left out, stories, components reused and created, review rounds and verdicts (include the Gemini QUESTION and verdict of each call and how many of its findings the Reviewer accepted), rule IDs failed, open questions.
 6. Add the Changelog line for any new component if the Builder did not.
+7. Record the metrics line: `node scripts/append-metric.mjs --slide "<exact name in docs/agent/queue.md>" --group "<Multiple location|Single location|Other>" --date <YYYY-MM-DD> --rounds <n> --verdicts <PASS|RETURN|STOP,...> --blocking <n,...> --rules-failed <IDs> --gemini-calls <n> --gemini-accepted <n> --gemini-rejected <n> --user-feedback-rounds <n> --models "<role=model,...>"`. Use the numbers from the Reviewer reports and the coordinator's brief; leave out any flag you do not know (it is stored as null). If the script fails, report its message and do not edit the file by hand.
 
 Reply with a short list of what was done per slide and anything that failed.
 
@@ -45,3 +46,16 @@ The published site lives in the user's personal public repo, remote `origin` (`j
 3. Push the branch: `git push origin <branch>`, then publish it: `git push origin <branch>:main` (fast-forward only; never force).
 4. The `gh` account for `origin` is `jose-angel-qad`. If another account is active, switch with `gh auth switch` for the check and restore the previous account afterwards.
 5. Watch the deploy run (`gh run list --repo jose-angel-qad/tv-slides --limit 1`, then `gh run watch`) and confirm the story loads on the site URL. Report the run result and the URL, or the failure output.
+
+## Mode: report (only when the coordinator asks for the morning report)
+
+You write one file, `docs/agent/morning-report.md` (gitignored, rewritten whole every time). You never mark anything `Approved` and edit no other file. Read only: `docs/agent/queue.md`, `docs/agent/metrics.jsonl`, and for each slide that is not `published` the `report.md` in the highest-numbered round folder that has one, under `docs/agent/review/<slide-folder>/round-<n>/`. Do not read `progress.md`, the Gemini reports or any published slide's folder.
+
+Start the file with `Updated: <YYYY-MM-DD HH:MM>`. Then one section per slide whose state is not `published`, in queue order:
+
+- `### <Slide>`: state and the `Updated` date from the queue.
+- Review: the round number and the `VERDICT` line of the latest report (or `no review yet`). Blocking findings count only if the report lists them.
+- Waiting for the user: the text of its `Pending question` (question and options, as written) or `nothing`.
+- Storybook (port 6006): one link per story, `http://localhost:6006/iframe.html?id=<id>&viewMode=story`. The id is the story title lowercased with `/` and spaces turned into `-`, then `--`, then the export name in kebab-case; characters Storybook drops, such as parentheses, are left out (`Slides/Single location/Hourly Counts` and `Positive` give `slides-single-location-hourly-counts--positive`). Take the title and export names from `src/slides/<slide-folder>/*.stories.ts`.
+
+End with one line: how many slides are `published` and the number of lines in `metrics.jsonl`. Reply with the file path and the number of slides waiting for a decision.

@@ -80,3 +80,13 @@ The slide must look as finished as the approved slides in `docs/agent/approved-s
 - Cards use the existing card style (radius, border, elevation). No borders around zones (BRAND-08).
 - Text never truncates product names; long names wrap.
 - It reads in under 5 seconds from across the room: squint at the screenshot; the answer must still be the first thing you see.
+
+## Raw values gate
+
+`npm run raw-values:check` (part of `npm run gates`) finds raw style values that should be tokens. Decisions agreed with the user on December 14, 2026.
+
+- **What counts as a raw value.** A hex color, `rgb(`, `rgba(`, `hsl(`, or a number with `px`, `rem` or `em` in a `.vue` or `.css` file under `src/`. A number built in code (`${n}px`) is not scanned.
+- **Allowed without a mark.** Only `0`. Every other value, including 1 px and 2 px borders, uses a token or carries a mark.
+- **Mark for an intentional exception.** A comment `rz-raw: <reason>` on the same line or the line above, for example `/* rz-raw: chart geometry, fixed 104 px bar */`. The reason is required: a mark without one is itself a violation.
+- **Ignored.** Comments, `src/stories/docs/` and `src/stories/foundations/` (the Foundations pages, where values are declared), the token definitions (`src/foundations/`), and story and mock files (`*.stories.ts`, `mock.ts`).
+- **Baseline.** The violations that exist today are stored in `docs/agent/raw-values-baseline.json`, keyed by file and the text of the line (not the line number, which moves). The gate fails only for violations that are not in the baseline. The baseline is regenerated on purpose with `node scripts/check-raw-values.mjs --update-baseline`, and it shrinks as violations are fixed.

@@ -11,7 +11,8 @@
     "build-storybook:publish": "STORYBOOK_PUBLISH=1 storybook build -o storybook-publish",
     "tokens:check": "node scripts/check-contrast.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-      "gates": "npm run typecheck && npm run tokens:check && npm run build-storybook -- --quiet -o /tmp/rz-gate-storybook"
+    "raw-values:check": "node scripts/check-raw-values.mjs",
+    "gates": "npm run typecheck && npm run tokens:check && npm run raw-values:check && npm run build-storybook -- --quiet -o /tmp/rz-gate-storybook"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

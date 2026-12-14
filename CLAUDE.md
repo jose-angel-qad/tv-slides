@@ -7,8 +7,12 @@ Figma: TV Component library, file `NdSZgV65miScsprBzqt38n`. Figma wins on visual
 
 1. Guidelines: `src/stories/docs/guidelines/` (Overview, Accessibility, Information design, Brand expression). Cite rules by ID (A11Y-04, INFO-05, BRAND-08).
 2. Foundations: `src/foundations/` (`foundations.css`, `tv-type.css`, `tokens.ts`, `tokens/tv-colors.json`) and the Foundations pages in Storybook.
-3. Style reference: `src/slides/run-throughput/`. Every new slide must look like part of the same set: same shell, tokens, type roles, card style and chart language. It is not a layout template: each slide's layout comes from its own key question.
+3. Style reference: the approved slides in `docs/agent/approved-slides.md` (Run Throughput and the Other group). Every new slide must look like part of the same set: same shell, tokens, type roles, card style and chart language. They are graphic references, not layout templates: each slide's layout comes from its own key question, and a layout is reused only when the same question and data shape fit.
 4. Slide definitions: `docs/agent/kb-definitions.md` (official) and `docs/agent/slide-design-guide.md` (key question, must show, scenarios).
+
+## Slide workflow
+
+Creating or redesigning a TV slide runs through five agents (Researcher, Planner, Builder, Reviewer, Ops). The main session coordinates them and relays their questions to the user. Read `docs/agent/workflow.md` before starting a slide. Approved slides (graphic references): `docs/agent/approved-slides.md`. Builder and Reviewer rules: `docs/agent/system-rules.md`.
 
 ## Design system rules
 
@@ -32,6 +36,6 @@ Figma: TV Component library, file `NdSZgV65miScsprBzqt38n`. Figma wins on visual
 
 - Agents work on a branch and never commit to `main` directly. The user merges after approval.
 - Storybook runs on port 6006 (`.claude/launch.json`, name `storybook`). Restart it after changing `.storybook/main.ts` or after a branch switch that adds or removes files.
-- Checks before every commit: `npx vue-tsc --noEmit -p tsconfig.json`, `npm run tokens:check`, `npx storybook build --quiet -o <scratch dir>`.
+- Checks before every commit: `npm run gates` (typecheck, token contrast, raw style values and a Storybook build into a temp folder).
 - Visual checks: screenshot Storybook with the built-in browser pane, in Light and Dark (`&globals=theme:light`).
 - Reference images (local only, gitignored): `references/` (116 captures of the current product, by group) and `docs/agent/kb-examples/` (Knowledge Base examples). They show the current product, which the redesign replaces.
