@@ -10,7 +10,7 @@ Gemini receives only the text below and the screenshots. Never the plan, the cod
 - Model: `gemini-4-hydrogen-high`. Never above `high` (`xhigh` is slower and spends more quota), never below `medium`. Models available: `agy models`.
 - Images: `agy` has no attach flag. Put the screenshots in the working directory and tell it to open them with its file viewing tool.
 - Safe run: `--mode plan` (no edits). Do not use `--dangerously-skip-permissions`. The prompt must say "answer directly, do not create plans or files, do not run commands"; otherwise plan mode writes a plan file instead of answering, or a shell command gets denied and nothing is returned.
-- Quota: the free account has a weekly limit (`agy usage`). One call costs about 3 to 5 percent. If `agy usage` shows under 10 percent left, skip Gemini and say so in the report.
+- Quota: the free account has a weekly limit (`agy usage`). One call costs about 3 to 5 percent. Run `node scripts/gemini-quota.mjs` first: exit 0 means 10 percent or more left; on 1 (under 10 percent), 2 (`agy` unavailable) or 3 (unreadable), skip Gemini and say so in the report.
 - Privacy: the screenshots leave the company to the Google account signed in on this machine. They contain sample content only. Never send real customer data or unreleased material that is not a slide screenshot.
 
 ## How often

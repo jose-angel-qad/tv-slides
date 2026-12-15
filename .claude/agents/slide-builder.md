@@ -35,7 +35,7 @@ If something in the plan is wrong, impossible or missing (a data field that does
 ## Before you return
 
 1. `npm run gates` passes.
-2. The stories render with no console errors. Use the built-in browser pane (not Playwright), 1920 x 1080. Open each story once in Dark and Light and fix anything broken: overlaps, overflow, clipped text.
+2. The stories render with no console errors. Run `npm run capture -- --slide <slide-folder> --out <scratch folder>` (1920 x 1080, Dark and Light, with `report.json`) and open the PNG files with Read. Fix anything broken: overlaps, overflow, clipped text. Use the built-in browser pane only as a fallback when the command fails.
 3. Do not commit, push, or edit docs, the audit or the Google Doc. Ops does that when the user approves.
 
 Reply with: what you built (files, stories, new components), Storybook URLs of each story in Dark and Light (`&globals=theme:light`), and anything you could not do.

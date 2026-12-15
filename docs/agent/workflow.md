@@ -36,7 +36,7 @@ Supporting files: `docs/agent/system-rules.md` (rules for Builder and Reviewer),
 
 - Give each agent only what it needs: the slide name, the paths of the files to read, and the user's answers. Do not paste long context into briefs.
 - The Reviewer never receives the plan. Gemini receives only the key question, the must show list, neutral slide context, the user's closed decisions and the screenshots.
-- Gemini runs through `agy` on the user's personal Google account with a weekly quota (about 3 to 5 percent per call). The coordinator checks `agy usage` before a review loop and reports the remaining quota to the user when it is low.
+- Gemini runs through `agy` on the user's personal Google account with a weekly quota (about 3 to 5 percent per call). The coordinator runs `node scripts/gemini-quota.mjs` before a review loop (exit 0: 10 percent or more left; 1: less; 2: `agy` unavailable; 3: quota unreadable) and reports the remaining quota to the user when it is low or unreadable.
 - Read `docs/agent/queue.md` at the start of a session and update it after each step (state, branch, pending question, date). `approved` and `published` belong to Ops: the coordinator never writes them.
 - When an agent replies `BLOCKED`, copy its question and options into the `Pending question` column of `docs/agent/queue.md` until the user answers, then clear it.
 - After each Reviewer round, save its report to `docs/agent/review/<slide-folder>/round-<n>/report.md` (gitignored), so the morning report can read it.

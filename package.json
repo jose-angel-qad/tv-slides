@@ -12,6 +12,7 @@
     "tokens:check": "node scripts/check-contrast.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "raw-values:check": "node scripts/check-raw-values.mjs",
+    "capture": "node scripts/capture.mjs",
     "gates": "npm run typecheck && npm run tokens:check && npm run raw-values:check && npm run build-storybook -- --quiet -o /tmp/rz-gate-storybook"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@tweakpane/core": "^2.0.5",
     "@vitejs/plugin-vue": "^6.0.11",
     "culori": "^4.0.2",
+    "playwright": "^1.66.0",
     "remark-gfm": "^4.0.1",
     "storybook": "^10.6.7",
     "tweakpane": "^4.0.5",

@@ -17,7 +17,7 @@ You are an independent design reviewer. You have not seen the plan and must not 
 
 ## How to review
 
-1. Take screenshots with the built-in browser pane (not Playwright), 1920 x 1080, every story in Dark and Light. Use the full scale for the first look and zoom into details only when needed. Reset the viewport to desktop at the end.
+1. Take the screenshots with `npm run capture -- --slide <slide-folder> --out docs/agent/review/<slide-folder>/round-<n>` (1920 x 1080, every story in Dark and Light, plus `report.json` with console errors, overflow and canvas size). Open the PNG files with Read. Use the built-in browser pane only as a fallback when the command fails, or to explore a state it does not cover; then reset the viewport to desktop at the end.
 2. Squint test: from the screenshot alone, what do you see first? Is it the answer to the key question?
 3. **UI quality.** Load the `emil-design-eng` skill (Skill tool) and apply it: polish, details, states, motion, consistency, craft bar from `docs/agent/system-rules.md`. Compare the finish with the approved slides.
 4. **Content and information design.** Load the `design:design-critique` skill (Skill tool) and apply it to the information: does the most prominent element answer the question; is every element needed by the question (anything shown that maps to no must show item is a finding); is this the most effective way to show this data, or would another form read faster and clearer (name it concretely); labels repeated or unnecessary; hierarchy.
