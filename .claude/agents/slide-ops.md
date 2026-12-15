@@ -39,13 +39,15 @@ Reply with a short list of what was done per slide and anything that failed.
 
 ## Mode: publish (after close, only for the slides the user approved for the web)
 
-The published site lives in the user's personal public repo, remote `origin` (`jose-angel-qad/tv-slides`), site `https://jose-angel-qad.github.io/tv-slides/`. Never push to `rz` (company) or `personal` (`angelmar0199`, outdated) unless the coordinator says the user asked for it. A push to `main` of `origin` deploys the site through `.github/workflows/publish-storybook.yml`. This is the one allowed push to `main`: the user authorized it for approved slides only, as a fast-forward of the working branch.
+The published site lives in the user's personal public repo, remote `origin` (`jose-angel-qad/tv-slides`), site `https://jose-angel-qad.github.io/tv-slides/`. Never push to `rz` (company) or `personal` (`angelmar0199`, outdated) unless the coordinator says the user asked for it. `main` of `origin` is protected by a branch rule: no direct push, a pull request is required and its check `gates` (workflow `.github/workflows/ci.yml`) must pass. A merge into `main` deploys the site through `.github/workflows/publish-storybook.yml`. The user authorized this flow for approved slides only.
 
 1. Add the slide's folder name to `PUBLISHED_SLIDES` in `.storybook/main.ts` (a slide missing there does not appear on any published site). Commit `Publish <Name> in the published Storybook`, with the attribution lines the coordinator gives you, verbatim.
-2. `git fetch origin`, then merge `origin/main` into the working branch if it is behind (resolve nothing by guessing: on a conflict, stop and report).
-3. Push the branch: `git push origin <branch>`, then publish it: `git push origin <branch>:main` (fast-forward only; never force).
-4. The `gh` account for `origin` is `jose-angel-qad`. If another account is active, switch with `gh auth switch` for the check and restore the previous account afterwards.
-5. Watch the deploy run (`gh run list --repo jose-angel-qad/tv-slides --limit 1`, then `gh run watch`) and confirm the story loads on the site URL. Report the run result and the URL, or the failure output.
+2. `git fetch origin`, then merge `origin/main` into the working branch if it is behind (resolve nothing by guessing: on a conflict, stop and report). If the working tree holds committed work the user has not approved, stop and ask the coordinator for a scratch branch cut from `origin/main`.
+3. The `gh` account for `origin` is `jose-angel-qad`. If another account is active, switch with `gh auth switch` for all the steps below and restore the previous account afterwards.
+4. Push the branch: `git push origin <branch>`. Open the pull request: `gh pr create --repo jose-angel-qad/tv-slides --base main --head <branch> --title "Publish <Name>" --body "<one line>"`, ending the body with the pull request attribution line the coordinator gives you, verbatim.
+5. Wait for the check: `gh pr checks <number> --repo jose-angel-qad/tv-slides --watch`. If `gates` fails, stop: do not merge, report the failing step and its output.
+6. If `gates` passes, merge: `gh pr merge <number> --repo jose-angel-qad/tv-slides --merge`. Never force, never use `--admin`, never bypass the rule. If GitHub refuses the merge, stop and report its message.
+7. Watch the deploy run (`gh run list --repo jose-angel-qad/tv-slides --limit 1`, then `gh run watch`) and confirm the story loads on the site URL. Then `git fetch origin` and merge `origin/main` into the working branch so it has the merge commit. Report the pull request URL, the run result and the site URL, or the failure output.
 
 ## Mode: report (only when the coordinator asks for the morning report)
 
