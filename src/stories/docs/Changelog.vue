@@ -4,6 +4,19 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 15, 2026: Cycles consistency update (round 11)</h2>
+    <ul>
+      <li>Cycles: shared Cycle run card on top (whole minutes, one muted "m": "Avg. cycle 56 • Target 60 m"), asset state as one icon before the name, chart header "Current cycle", empty delta header (Target moves to the card), legend "Within target" and "Past grace period" (fill red). Inactive bars are solid (color = timing); an Inactive cycle within the target reads "left". No product is the flat gray line, not the amber band. The time and word of the delta are left aligned.</li>
+      <li>Run status badge: new <code>variant="icon"</code> (32 px icon, label as aria-label) replaces <code>plain</code> and <code>compact</code>. Run states: <code>rejected</code> is negative (red, trash) everywhere; <code>scrap</code> and <code>unassigned</code> removed. Cycle bars: prop <code>inactive</code> removed. Chart legend item: type <code>inactive</code> removed.</li>
+    </ul>
+
+    <h2>December 15, 2026: Run (Fast Cycles) round 10</h2>
+    <ul>
+      <li>Tokens: new <code>color.surface.sunken</code> (Dark <code>#1A1B1F</code>, Light <code>#ECEEF1</code>) and <code>gradient/surface/subtle</code>. Changed: <code>status/negative/fill</code> is <code>#F26148</code> in both modes, <code>status/negative/on-fill</code> <code>#4A0E04</code>, <code>data/neutral</code> Light <code>#2E7BEA</code>.</li>
+      <li>Cycle bars: chart marks use the fill tokens, props <code>elapsed</code> (any unit), <code>format</code>, <code>gutter</code> and <code>halo</code> (text outline in the surface behind). The label stays right of the bar. Cycle target guides: props <code>contained</code>, <code>gutter</code>, <code>axis</code>. <code>cycleTiming</code> moved to <code>slides/_shared</code> in seconds.</li>
+      <li>New: Cycle run card, Cycle history cells. Metric cell: <code>tint</code>, <code>soft</code>, <code>reserveIcon</code>. Data table columns: <code>divider</code>, <code>sunken</code>, <code>flush</code>. Chart legend item: types <code>icon</code>, <code>skipped</code>, <code>past-grace</code>; <code>overrun</code> uses the warning fill.</li>
+    </ul>
+
     <h2>December 11, 2026: Line Balance round 4</h2>
     <ul>
       <li>Step flow chart, round 3: tall <code>data/neutral</code> bars, the bottleneck is a negative bar (no badge), two quiet gridlines with numbers on the left, a 16 px gap between connectors and bars. Line Balance header: the alert label is the strong line, the thresholds the muted line.</li>

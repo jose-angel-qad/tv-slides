@@ -270,11 +270,11 @@ export const Cycles: StoryObj = {
       <div style="position: relative; display: flex; flex-direction: column; border: 1px solid var(--rz-color-border-subtle); border-radius: var(--rz-radius-lg); background: var(--rz-gradient-surface-default); overflow: hidden">
         <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="zone" :target="60" :grace="10" :max="cycleMax" style="--layer-pad-r: 24px" /></div>
         <div v-for="(e, i) in cycleElapsed" :key="i" :style="rowBox">
-          <CycleBars :elapsed-minutes="e" :target="60" :grace="10" :max="cycleMax" />
+          <CycleBars :elapsed="e" :target="60" :grace="10" :max="cycleMax" />
         </div>
         <div :style="rowBox"><CycleBars :max="cycleMax" :message="{ text: 'Rejected cycle (scrap)', status: 'negative', icon: 'delete_fill' }" /></div>
         <div :style="rowBox"><CycleBars :max="cycleMax" :message="{ text: 'No product assigned', status: 'warning', icon: 'block_fill' }" /></div>
-        <div :style="rowBox"><CycleBars :elapsed-minutes="38" :max="noTargetMax" /></div>
+        <div :style="rowBox"><CycleBars :elapsed="38" :max="noTargetMax" /></div>
         <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="line" :target="60" :grace="10" :max="cycleMax" /></div>
       </div>
     </StoryFrame>`,

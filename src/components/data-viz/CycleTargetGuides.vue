@@ -11,6 +11,7 @@ import { AXIS_STROKE, BAND_NEGATIVE_SOFT, BAND_WARNING_SOFT, CYCLE_LABEL_GUTTER,
 //   no grace the red zone starts at T. No labels, no grace line: the legend writes the grace value once.
 // - line: the zero axis (data/axis, 2 px) and ONE dashed target line at T (text/secondary, 3 px, dash 12 / 8, the
 //   shared target line), over the bars. The column header carries the value with the same dash style as key.
+// `contained`: the red zone ends at the track end (Run (Fast Cycles), where it would otherwise steal width).
 // Same right gutter as Cycle bars (CYCLE_LABEL_GUTTER), so every x matches. The red zone runs through the gutter and
 // the column padding to the column edge (`--layer-pad-r`, set by the Data table overlay). Without a target: nothing.
 const props = withDefaults(
@@ -22,16 +23,22 @@ const props = withDefaults(
     grace?: number
     /** Right end of the track in minutes (cycleScaleMax). */
     max: number
+    /** The past-grace zone stops at the track end instead of running through the label gutter to the column edge. */
+    contained?: boolean
+    /** Right gutter (label room), px. Must match Cycle bars. Default CYCLE_LABEL_GUTTER. */
+    gutter?: number
+    /** Draw the zero axis line (default). Off when the table draws its own divider there. */
+    axis?: boolean
   }>(),
-  { grace: 0 },
+  { grace: 0, contained: false, gutter: CYCLE_LABEL_GUTTER, axis: true },
 )
 const pct = (v: number) => Math.max(0, Math.min(100, (v / props.max) * 100))
 const vars = computed(() => ({
-  '--gutter': `${CYCLE_LABEL_GUTTER}px`,
+  '--gutter': `${props.gutter}px`,
   '--line-w': `${TARGET_STROKE}px`,
   '--axis': `${AXIS_STROKE}px`,
-  '--warn': `color-mix(in srgb, var(--rz-color-status-warning-content) ${BAND_WARNING_SOFT}%, transparent)`,
-  '--neg': `color-mix(in srgb, var(--rz-color-status-negative-content) ${BAND_NEGATIVE_SOFT}%, transparent)`,
+  '--warn': `color-mix(in srgb, var(--rz-color-status-warning-fill) ${BAND_WARNING_SOFT}%, transparent)`,
+  '--neg': `color-mix(in srgb, var(--rz-color-status-negative-fill) ${BAND_NEGATIVE_SOFT}%, transparent)`,
 }))
 </script>
 
@@ -39,10 +46,10 @@ const vars = computed(() => ({
   <div class="rz-cycle-guides" :style="vars" aria-hidden="true">
     <template v-if="props.target && props.part === 'zone'">
       <div v-if="props.grace" class="zone warn" :style="{ left: `${pct(props.target)}%`, width: `${pct(props.target + props.grace) - pct(props.target)}%` }" />
-      <div class="zone neg" :style="{ left: `${pct(props.target + props.grace)}%` }" />
+      <div class="zone neg" :class="{ contained: props.contained }" :style="{ left: `${pct(props.target + props.grace)}%` }" />
     </template>
     <template v-if="props.part === 'line'">
-      <div class="axis" />
+      <div v-if="props.axis" class="axis" />
       <div v-if="props.target" class="line" :style="{ left: `${pct(props.target)}%` }" />
     </template>
   </div>
@@ -64,6 +71,9 @@ const vars = computed(() => ({
 .zone.neg {
   right: calc(-1 * (var(--gutter) + var(--layer-pad-r, 0px)));
   background: var(--neg);
+}
+.zone.neg.contained {
+  right: 0;
 }
 .axis {
   position: absolute;

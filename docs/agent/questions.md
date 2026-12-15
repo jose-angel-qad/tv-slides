@@ -286,3 +286,47 @@ Format per entry:
 - Rule conflict: the brief's fixed node size vs A11Y-17 (never fix a text box height). Default: one shared minimum size (176 x 100) for all nodes in every state; if text needs more, all nodes grow together.
 - Data gaps for the user: WIP has no age; the queue after the last listed step is in today's data but not in the brief model (dropped); thresholds are per location, not per buffer; bars are shift totals while WIP is live, so at shift start every node can show Low; no unit name; where thresholds are set and their usual values are not confirmed.
 - Handoff: the layout fits up to 6 stations at full node size. 7 to 14 stations need a compact node (number only, "WIP" named once in the header), which changes the brief's node text. To ask when the handoff scenarios start.
+
+## Run (Fast Cycles) (round 4 plan, business change, 2026-12-15)
+- Plan: header of `src/slides/run-fast-cycles/RunFastCycles.vue` (replaces rounds 1 to 3). Designed for the proposed cycle logic (T = TMIN / OEE target, overrun amber, past T + grace red, active target removed), pending implementation.
+- Key question change (proposal for the guide, not edited): "Is each asset keeping its cycles within target on this run?" Why: the reliable answer is per asset (source note); "keeping" covers the cycle running now (where the crew acts) and the run's finished cycles (whether the asset holds the pace). Guide's run level question kept only as one consistent run average.
+- Decision: one cycle status vocabulary shared with Cycles and Shift (Fast Cycles): within / overrun / past grace, plus Rejected, No product, No cycle running. cycleTiming moves to `_shared` in seconds.
+- Decision: within target is neutral blue, not green (business text says green; approved Cycles and status economy use neutral).
+- Decision: run id and reference, the active average and today's "Avg. to target" are dropped.
+- Open 1: the OEE target is not in the TV payload today. Which one sets T: location or product target as configured, or the run's offset target the platform uses for OEE (run target plus site offset)? Recommendation: the server sends T (and grace) per run, so TV and stoppage generation agree.
+- Open 2: grace source. TV uses only the location grace today; Cycles plan uses product over location. Recommendation: the same grace the platform uses to open the stoppage.
+- Open 3: run average. Does averageCycleSeconds include rejected cycles and planned overrun? Recommendation: finished GOOD cycles, total time.
+- Open 4: maximum number of assets per fast cycles location (no cap in code). First pass up to 6 rows.
+- Open 5: show Active / Inactive per asset (data exists in the cycle model, not used here today)? Recommendation: no.
+- Open 6 (engineering): data is read once per slide appearance; with cycles of a few minutes a finished cycle keeps growing on screen and turns red. Recommendation: refresh cycles at least every cycle or each 30 s.
+- Open 7: run count unit for cycle locations (outCount may be 0 without a unit conversion, not confirmed).
+
+## Run (Fast Cycles) (round 5 plan, user mockup, 2026-12-15)
+- Plan: header of `src/slides/run-fast-cycles/RunFastCycles.vue` (replaces round 4). Layout from the user's mockup: shared run card on top; table in three parts (Asset | Current cycle | This run & last 12 cycles) with a divider before part 3.
+- Key question unchanged: "Is each asset keeping its cycles within target on this run?" Hero moves from the current cycle bar to the "This run" card per asset. Must show changes (proposal for the guide, not edited): adds asset state icon (Active / Inactive) and optional asset subtitle; the history becomes 12 color squares; run result "N of M within target" per asset is the answer.
+- Decision (user): Rejected and No product do not count in N of M and do not appear in the history. Planner check: no problem found. Note: a rejected cycle that ran past grace (a stoppage was opened) leaves no trace in the history; acceptable because the stoppage is allocated elsewhere.
+- Confirmed dependency (user): asset state reaches the TV. Expected field: the open cycle's current status period (`Cycle.statusPeriods`, `getCurrentStatusPeriod()`, ACTIVE / INACTIVE), already in the run payload (server CycleEx) and unused by TV today. Alternative in the same payload: `Cycle.runningPeriods` (AVAILABLE / UNAVAILABLE, CycleDowntime flag). Engineering confirms which one.
+- Decision: state label "Inactive" (pause icon), not "Stopped": matches the data (INACTIVE) and Cycles; "Stopped" is the line run state (negative, stop icon). Confirm with the user.
+- Proposal for the business ("This run" status): share of the run's finished GOOD cycles within T. >= 80% neutral blue (info tint, no icon), 50 to 80% amber (warning icon), < 50% red (negative icon); fewer than 5 finished cycles neutral. 80 / 50 / 5 are placeholders.
+  - Alternative B: the asset's average cycle vs T (blue <= T, amber <= T + G, red beyond). Ties to the OEE target directly (avg <= T means TMIN / avg >= OEE target), no new thresholds, but then the card should show the average, not N of M, or number and color can disagree (9 of 19 within target yet blue).
+  - Alternative C: share >= OEE target. Rejected: no logical link between a share of cycles and the OEE target.
+  - Alternative D: cycles past grace in the run (stoppages opened) as the red trigger. Could combine with A; open.
+  - Unknown: thresholds and minimum sample; whether cycles lengthened by a planned stop (planned performance problem; the server removes planned overrun from its averages) count as a miss; which T judges a cycle if the OEE target changes mid-run (plan: current T).
+- Decision: no mark inside the squares (color only, user); empty slots are outlines only when the asset has fewer than 12 finished cycles.
+- Decision: no hatch on Inactive bars here (the icon carries the state). Cycles has the hatch: keep or drop when Cycles adopts the shared pieces (user).
+- Shared pieces: new `CycleRunCard` (Run Fast Cycles, Shift Fast Cycles, Cycles) and `CycleHistorySquares`. Cycles changes listed in the plan, to apply only when the user publishes Fast Cycles.
+- Still open from round 4: T and grace not in the payload (server should send them), data read once per appearance (refresh), up to 6 asset rows, run count unit.
+
+## Cycles consistency update (round 11 plan, 2026-12-15)
+- Plan: "Round 11" block at the top of `src/slides/cycles/Cycles.vue`. Why: the user approved Run (Fast Cycles) and asked that all cycle slides read the same. Key question, data, timing rule and hero unchanged; only the finish moves to the Fast Cycles grammar.
+- Agreed with the user (via the coordinator): shared `CycleRunCard` on top with "Target" out of the table header; asset state as one icon before the name (Active green play, Inactive gray pause, Rejected red trash, No product gray block); legend "Within target", no Active / Inactive entries; no hatch on Inactive bars (bar solid, color = timing); chart marks on fill tokens, texts and icons on content tokens; one Rejected (red, trash) in both slides; card progress states as the shared card. No history cells in Cycles.
+- Decision (data check): Cycles times are whole minutes (product shows hours and minutes, never seconds), so no m:ss. The card gets bare whole minutes and the single "m" marker: "Avg. cycle 56 • Target 60 m".
+- Decision: chart column header "Current cycle" (as Fast Cycles); the delta column header is empty.
+- Decision: RunStatusBadge variant "icon" replaces "plain"/"compact" (Cycles was the only user); RUN_STATE `rejected` becomes negative; `scrap` and `unassigned` are removed. Side effect: Shift (Fast Cycles) rows (AssetCycleRows, not approved, back to not started) show Rejected in red too.
+- Decision: CycleBars `inactive` hatch and ChartLegendItem type `inactive` are removed (Cycles was the only user).
+- Kept: layout, row heights, scale x 1.25, clamp, end label rule, zero axis, uncontained red zone, delta icons in the reserved slot, Rejected band, run average rule.
+- Dependency: the card form of Fast Cycles round 5.7 (Target highlighted, single unit marker). The Builder uses it as shipped and does not fork it; if it cannot take bare minutes plus a marker, stop and report.
+- User question 1: past 60 minutes, keep the card in minutes ("Avg. cycle 72 • Target 90 m", recommended: both numbers in one unit) or switch to hours and minutes (then the single marker does not fit).
+- User question 2: No product chart cell. Change the amber band to the gray flat line of Fast Cycles (recommended: matches the gray state icon) or keep the amber band (approved in round 5).
+- User question 3: Inactive cycle within target. Show "39m left" like Active (recommended: with no "Target" header the column must say one thing, time to target; the icon says Inactive) or keep round 10's "21m inactive".
+- For Ops at close: update the Cycles row in `docs/agent/approved-slides.md` (no hatch, no Target column, state icon before the name, shared run card).
