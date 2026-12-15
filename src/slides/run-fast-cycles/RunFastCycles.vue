@@ -447,8 +447,7 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
         <span v-if="R(row).delta" class="delta" :class="R(row).delta!.over ? PHASE_STATUS[R(row).delta!.phase as 'overrun' | 'past-grace'] : ''">
           <StatusIcon v-if="R(row).delta!.over" :status="PHASE_STATUS[R(row).delta!.phase as 'overrun' | 'past-grace']" :size="32" :label="phaseLabel(R(row).delta!.phase)" />
           <span v-else class="icon-slot" />
-          <span class="num">{{ formatCycleClock(R(row).delta!.amount) }}</span>
-          <span class="word">{{ R(row).delta!.over ? 'overrun' : 'left' }}</span>
+          <span class="txt"><span class="num">{{ formatCycleClock(R(row).delta!.amount) }}</span><span class="word">{{ R(row).delta!.over ? 'overrun' : 'left' }}</span></span>
         </span>
       </template>
     </DataTable>
@@ -519,19 +518,24 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
    Fixed geometry: icon 32 px, time 92 px ("10:02"), word 132 px ("overrun"), right aligned so "left" and "overrun" end at the same x. */
 .delta {
   display: grid;
-  grid-template-columns: 32px 92px auto; /* rz-raw: fixed geometry, icon and time slots; the word is left aligned right after the time */
+  grid-template-columns: 32px max-content; /* rz-raw: fixed geometry, icon slot; time and word are one inline group */
   align-items: center;
   column-gap: var(--rz-spacing-2xs);
   color: var(--rz-color-text-secondary);
 }
+/* Time and word: one inline group with a fixed gap, so the gap is the same on every row. */
+.delta .txt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--rz-spacing-xs);
+  white-space: nowrap;
+}
 .delta .num {
-  justify-self: start;
   font: var(--rz-tv-type-chart-value);
   font-variant-numeric: var(--rz-tv-figures-table);
   color: var(--rz-color-text-primary);
 }
 .delta .word {
-  justify-self: start;
   font: var(--rz-tv-type-content);
 }
 .delta.warning,

@@ -10,6 +10,7 @@ import MiniHourlyBars from './MiniHourlyBars.vue'
 import SpeedGauge from './SpeedGauge.vue'
 import RaceTrack from './RaceTrack.vue'
 import RaceCar from './RaceCar.vue'
+import CycleHistoryCells from './CycleHistoryCells.vue'
 import CycleBars from './CycleBars.vue'
 import CycleTargetGuides from './CycleTargetGuides.vue'
 import { cycleScaleMax } from './chartGeometry'
@@ -291,6 +292,26 @@ export const CycleGuides: StoryObj = {
       <div style="position: relative; height: 360px; border: 1px solid var(--rz-color-border-subtle); border-radius: var(--rz-radius-lg); background: var(--rz-gradient-surface-default); overflow: hidden">
         <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="zone" :target="60" :grace="10" :max="cycleMax" style="--layer-pad-r: 24px" /></div>
         <div style="position: absolute; inset: 0 24px"><CycleTargetGuides part="line" :target="60" :grace="10" :max="cycleMax" /></div>
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Cycle history cells: the last finished cycles of one asset, oldest at the left.
+export const CycleHistory: StoryObj = {
+  name: 'Cycle history cells',
+  render: () => ({
+    components: { StoryFrame, CycleHistoryCells },
+    setup: () => ({
+      full: ['within', 'within', 'overrun', 'within', 'within', 'within', 'past-grace', 'within', 'within', 'overrun', 'within', 'within'],
+      few: ['within', 'overrun', 'within', 'within'],
+      mixed: ['past-grace', 'past-grace', 'overrun', 'within', 'overrun', 'past-grace', 'within', 'within', 'overrun', 'within', 'past-grace', 'within'],
+    }),
+    template: `<StoryFrame :width="700">
+      <div style="display: grid; gap: 32px">
+        <CycleHistoryCells :cycles="full" label="Last 12 cycles, 10 within target" />
+        <CycleHistoryCells :cycles="few" label="Last 4 cycles" />
+        <CycleHistoryCells :cycles="mixed" label="Last 12 cycles, mixed" />
       </div>
     </StoryFrame>`,
   }),
