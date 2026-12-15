@@ -25,12 +25,12 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 
 | Slide | State | Branch | Pending question | Updated |
 | --- | --- | --- | --- | --- |
-| Scoreboard | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| Leaderboard | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| Shift Dashboard | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| Run Dashboard | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| Up/Down Stream | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| Throughput Dashboard | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
+| Scoreboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Leaderboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Shift Dashboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Run Dashboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Up/Down Stream | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Throughput Dashboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
 | Maintenance Status | not started | agent/slides | Definition pending | 2026-12-14 |
 | SPC Dashboard | not started | agent/slides | Definition pending | 2026-12-14 |
 
@@ -38,22 +38,22 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 
 | Slide | State | Branch | Pending question | Updated |
 | --- | --- | --- | --- | --- |
-| Pareto | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
+| Pareto | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
 | Counts | published | main | - | 2026-12-14 |
 | Hourly OEE | published | main | - | 2026-12-14 |
 | Hourly Counts | published | main | - | 2026-12-14 |
 | Units/Man Hour | published | main | - | 2026-12-14 |
 | Run Speed | published | main | - | 2026-12-14 |
 | Cycles | published | main | - | 2026-12-14 |
-| Run (Fast Cycles) | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| Shift (Fast Cycles) | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
+| Run (Fast Cycles) | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Shift (Fast Cycles) | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
 | Discrete Location | published | main | - | 2026-12-14 |
 | Discrete Station | published | main | - | 2026-12-14 |
 | Line Balance | published | main | - | 2026-12-14 |
 | Run Throughput | published | main | - | 2026-12-14 |
 | Shift Throughput | published | main | - | 2026-12-14 |
-| Operations | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
-| X-Bar R | pending approval | agent/slides | Assumptions in questions.md | 2026-12-14 |
+| Operations | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| X-Bar R | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
 
 ### Other
 
@@ -66,5 +66,6 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 
 ## Notes
 
-- The Cycles, Discrete, Hourly and Line Balance slides were redesigned with the five-agent pipeline. The slides in `pending approval` are earlier round 2 drafts that have not gone through Researcher, Planner and the Gemini review yet.
+- The Cycles, Discrete, Hourly and Line Balance slides were redesigned with the five-agent pipeline. No slide is in `pending approval` right now.
+- Slides sent back to `not started` on December 15, 2026 (Scoreboard, Leaderboard, Shift Dashboard, Run Dashboard, Up/Down Stream, Throughput Dashboard, Pareto, Run (Fast Cycles), Shift (Fast Cycles), Operations, X-Bar R): they were designed before the Researcher had the code context, and the Multiple location ones copy earlier slides and force cards where a table or another component may fit better. Each one goes through Researcher, Planner and Builder again; the old build is only a starting point.
 - Highlight and Company Inherited Highlight are one slide with an inherited variant, as in Storybook.
