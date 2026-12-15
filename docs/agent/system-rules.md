@@ -39,13 +39,11 @@ Use `src/components/status/RunStatusBadge.vue` everywhere a run state appears (S
 | Breakdown | negative | `error` |
 | Inactive | neutral | `do_not_disturb_on` |
 | Active (asset, Cycles and Fast Cycles) | neutral (icon in `status/positive/content` in the plain Cycles badge, user decision) | `play_arrow` |
-| Rejected (asset, Fast Cycles rows, `rejected`) | warning | `delete` |
-| Inactive (asset, Cycles, `paused`) | neutral | `pause` |
-| Rejected (asset, Cycles, `scrap`) | negative | `delete` |
-| No product (asset, Fast Cycles rows, `no-product`) | neutral | `block` |
-| No product (asset, Cycles, `unassigned`) | warning | `block` |
+| Rejected (asset, `rejected`) | negative (red) | `delete` |
+| Inactive (asset, `paused`) | neutral | `pause` |
+| No product (asset, `no-product`) | neutral | `block` |
 
-Asset states describe one asset's cycle. Active is neutral on purpose (not the green Running): the row's timing owns the status. Cycles' Rejected (`scrap`) is negative because the user's wireframe asks for a red X: a scrapped cycle there is the failure to see. Fast Cycles rows keep `rejected` (warning). Cycles shows the badge as `variant="plain"` (icon and label, no pill).
+Asset states describe one asset's cycle. Active is neutral on purpose (not the green Running): the row's timing owns the status. Rejected is one state, red with the trash icon, in every cycle slide. In Cycles the state is one 32 px icon before the asset name (`RunStatusBadge variant="icon"`), not a badge.
 
 - A badge is secondary feedback. It never replaces the main KPI's primary feedback.
 

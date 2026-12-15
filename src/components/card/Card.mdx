@@ -35,4 +35,15 @@ Two to four secondary facts in one card next to a hero tile, when each fact is a
 - `layout="list"` (off by default) for a card wider than its content: one row per fact across the full width, label at the left, values right aligned on one column with the detail as a second line under the value, rows spread evenly, faint `data/axis` hairlines between rows. Used by Run speed.
 - Props: `facts` (`label`, `value`, `detail`, `status`, `statusLabel`), `layout`.
 
+## Cycle run card
+
+The run header of Run (Fast Cycles) and Cycles: one line with the product, its progress and the run's average cycle. Pending approval.
+
+- Same frame as the tiles: gradient surface, 1 px `border/subtle`, `radius/lg`, `elevation/card`, padding 8 / 32.
+- Left: product (h2) and its code in `text/secondary`. Middle: a thin Progress bar (`size="sm"`) and "<strong>91</strong> of 120 batches". Right: the average cycle with a clock icon (or the status icon past the target, the value takes the status content color), "Avg. cycle", the value (chart value), a bullet and "Target" with the target number in the same strong style as the average. The label "Target" stays regular.
+- Values are strings, so each slide formats them: Fast Cycles m:ss, Cycles whole minutes without unit ("56", "Target 60"), also past 60.
+- `unitMinutes` adds one muted "m" after the group, once for the card; rows never repeat the unit.
+- No finished cycle: the average shows "–". No target: "Avg. cycle 3:24" alone.
+- Props: `product`, `code`, `completed`, `planned`, `unit`, `average`, `target`, `unitMinutes`, `averageStatus`, `averageStatusLabel`.
+
 <Stories />

@@ -105,14 +105,24 @@ A top-view car facing right, the marker of the Race track. Pending approval.
 
 One asset's open cycle on a time scale shared by every row of a run (Cycles). Pending approval.
 
-- Cycle bars: one bar per asset from zero (the elapsed cycle time), one target T. Blue (`data/neutral`) within T, `status/warning/content` from T up to T + grace G (overrun), `status/negative/content` past T + G. The whole bar takes the color, no hatch, no second bar. G = 0 turns the bar red right past T. No target: blue bar, no phases.
-- Inactive asset (`inactive`): the whole bar is a hatch (`hatchCss`) that says "not cooking" and takes the phase color: `text/secondary` within T, `status/warning/content` past T, `status/negative/content` past T + grace. Hatch is the state, color is the timing. It ends at the elapsed time with its label, and the line and zones apply behind it.
-- Shared scale: 0 to (T + G) x 1.25 (`cycleScaleMax`), so the last fifth of the track is headroom. Every row and the guides use it.
-- Cycle target guides draw the marks once, as continuous layers through the whole table (use them in a Data table `overlayColumn`): `part="zone"` (underlay, soft warning tint from T to T + G, soft negative tint from T + G to the column edge, `BAND_WARNING_SOFT` and `BAND_NEGATIVE_SOFT` in `chartGeometry.ts`) and `part="line"` (overlay, the dashed target line, `text/secondary` 3 px). No labels: the Target column header carries the value with the dashed key. Without a target, no line and no zone. The zone tints skip rows listed in `overlayBreaks`.
-- The only number on a row is the elapsed time after the bar end (chart value, surface halo, never touching the line). A bar past the scale clamps at the track end with a slanted cut; the label sits in the gutter and keeps the true value.
+- Cycle bars: one bar per asset from zero (the elapsed cycle time), one target T. Chart marks use data and FILL tokens: `data/neutral` within T, `status/warning/fill` from T up to T + grace G (overrun), `status/negative/fill` past T + G. Text and icons keep the content tokens. The whole bar takes the color, no hatch, no second bar. G = 0 turns the bar red right past T. No target: blue bar, no phases.
+- Inactive asset: the same solid bar, color = timing. The state icon before the asset name says Inactive; there is no hatch.
+- Shared scale: 0 to `cycleScaleMax` (Cycles uses (T + G) x 1.25; Run (Fast Cycles) passes (T + G) x 1.1 as `max`). Every row and the guides use it.
+- End label: the elapsed time sits to the right of the bar, always (chart value). When it would touch the target line it moves to just right of the line. Label halo: a text outline (8 px, `paint-order: stroke`) in the surface behind the chart, set with `halo` (default `surface/default`; Run (Fast Cycles) passes `surface/sunken` because Current cycle is a sunken section). A bar past the scale clamps at the track end with a slanted cut; the label sits in the gutter and keeps the true value.
+- `gutter` (px, default `CYCLE_LABEL_GUTTER` 112): the room at the right of the track for a clamped bar's label. It must match the same prop on Cycle target guides. Run (Fast Cycles) uses 92.
+- Cycle target guides draw the marks once, as continuous layers through the whole table (use them in a Data table `overlayColumn`): `part="zone"` (underlay, soft warning tint from T to T + G, soft negative tint from T + G to the column edge, built from the fill tokens with `BAND_WARNING_SOFT` and `BAND_NEGATIVE_SOFT`) and `part="line"` (overlay, the dashed target line, `text/secondary` 3 px). The tints skip rows listed in `overlayBreaks`. Without a target, no line and no zone.
+- Guides props `contained`: the past grace zone stops at the track end (before the gutter) instead of the column edge; `gutter`: same value as the bars; `axis` (default on): a hairline at the start of the track, off when the column has its own divider.
 - Bars: 32 px thick, end corners `min(10, thickness x 0.15)`, centered in a 64 px block (same y in every row).
-- `message` (Rejected, No product) replaces the bar with a band: 64 px high, radius md, `status/{status}/subtle` background and `subtle-border`, icon 32 px and label in `status/{status}/content`. Rejected is negative (`delete`), No product is warning (`block`). Secondary feedback, never a Status band.
-- Props: Cycle bars `elapsedMinutes`, `target`, `grace`, `max`, `message`, `inactive`, `label`. Guides `part`, `target`, `grace`, `max`.
-- Chart legend item: types `overrun` (warning square) for the amber phase and `inactive` (neutral gray hatch swatch, the key for the hatch); `total` was removed.
+- `message` (Rejected, No product) replaces the bar with a band: 64 px high, radius md, `status/{status}/subtle` background and `subtle-border`, icon 32 px and label in `status/{status}/content`. Secondary feedback, never a Status band.
+- Props: Cycle bars `elapsed` (same unit as `target`, `grace`, `max`), `target`, `grace`, `max`, `format` (label text, default `formatDuration`; Run (Fast Cycles) passes `formatCycleClock`, m:ss), `gutter`, `halo`, `message`, `label`. Guides `part`, `target`, `grace`, `max`, `contained`, `gutter`, `axis`.
+- Chart legend item: types `overrun` (warning fill square), `past-grace` (negative fill square), `skipped` and `icon` (props `icon`, `color`). `below-target` stays the content red for hourly charts; `total` was removed.
+
+## Cycle history cells
+
+The last finished cycles of one asset as a row of cells, oldest at the left (Run (Fast Cycles)). Pending approval.
+
+- Props: `cycles` (a phase per finished good cycle: `within`, `overrun`, `past-grace`), `slots` (default 12), `label`.
+- Cell 22 x 36 px, 4 px gap (fixed geometry). Fill: `data/neutral` within, `status/warning/fill` overrun, `status/negative/fill` past grace. The first cell has a left radius `radius/sm`, the right end is flat.
+- Slots without a cycle yet are 2 px `border/subtle` outlines at the oldest (left) side, so every row keeps the same width.
 
 <Stories />

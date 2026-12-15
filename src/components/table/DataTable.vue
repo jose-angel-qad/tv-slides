@@ -11,6 +11,8 @@ import { computed } from 'vue'
 //   edge and the last at its right edge (the sheet padding). Header: Inter 28, text/secondary, one
 //   line; replace it with `head-<key>`. Cells render from `cell-<key>` (props: row); without a slot the
 //   raw value shows. No first-column special case: the name is a normal slot.
+// - Sunken section: columns with `sunken` share one deeper surface (surface/sunken, deeper than the card)
+//   behind their cells and layers, header included. `divider` draws a thick 4 px line on a column's left edge.
 // - Rows: `fill` shares the height between `rowMin` and `rowMax` (equal rows); without it rows hug
 //   their content at `rowMin`.
 // - Full-height layers: `overlayColumn` (a column key) places the `underlay` slot (behind the cells'
@@ -22,6 +24,12 @@ export interface DataTableColumn {
   label: string
   width?: string
   align?: 'start' | 'end' | 'center'
+  /** Thick (4 px) border/subtle line on the column's left edge, header included (a vertical split between parts of the table). */
+  divider?: boolean
+  /** The column sits in the sunken section: contiguous sunken columns share one deeper background (surface/sunken). */
+  sunken?: boolean
+  /** No left padding in the cells and layers: content (a bar) starts at the column's left edge, right after a divider. */
+  flush?: boolean
 }
 export interface DataTableRow {
   id: string
@@ -54,6 +62,11 @@ const segments = computed(() => {
   if (start <= props.rows.length + 1) out.push({ start, end: '-1' })
   return out
 })
+const sunkenSpan = computed(() => {
+  const idx = props.columns.map((c, i) => (c.sunken ? i : -1)).filter((i) => i >= 0)
+  return idx.length ? { start: idx[0] + 1, end: idx[idx.length - 1] + 2 } : null
+})
+const layerFlags = computed(() => ({ flush: !!props.columns[overlayIndex.value]?.flush, divider: !!props.columns[overlayIndex.value]?.divider }))
 const edge = (ci: number) => ({ first: ci === 0, last: ci === props.columns.length - 1 })
 const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 1 ? 'var(--rz-spacing-xl)' : 'var(--rz-spacing-sm)'))
 </script>
@@ -65,12 +78,13 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
     role="table"
     :style="{ '--tracks': tracks, '--rows': props.rows.length, '--row-min': `${props.rowMin}px`, '--row-max': `${props.rowMax}px` }"
   >
+    <div v-if="sunkenSpan" class="sunken" aria-hidden="true" :style="{ gridColumn: `${sunkenSpan.start} / ${sunkenSpan.end}`, gridRow: '1 / -1' }" />
     <div class="tr" role="row">
       <div
         v-for="(c, ci) in props.columns"
         :key="c.key"
         class="th"
-        :class="[c.align, edge(ci)]"
+        :class="[c.align, edge(ci), { divider: c.divider }]"
         role="columnheader"
         :style="{ gridColumn: ci + 1, gridRow: 1 }"
       >
@@ -82,7 +96,7 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
         v-for="(c, ci) in props.columns"
         :key="c.key"
         class="td"
-        :class="[c.align, edge(ci)]"
+        :class="[c.align, edge(ci), { divider: c.divider, flush: c.flush }]"
         role="cell"
         :style="{ gridColumn: ci + 1, gridRow: ri + 2 }"
       >
@@ -91,10 +105,10 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
     </div>
     <template v-if="overlayIndex >= 0">
       <template v-for="g in segments" :key="g.start">
-        <div v-if="$slots.underlay" class="layer under" :class="edge(overlayIndex)" :style="{ gridColumn: overlayIndex + 1, gridRow: `${g.start} / ${g.end}`, '--layer-pad-r': layerPadR }">
+        <div v-if="$slots.underlay" class="layer under" :class="[edge(overlayIndex), layerFlags]" :style="{ gridColumn: overlayIndex + 1, gridRow: `${g.start} / ${g.end}`, '--layer-pad-r': layerPadR }">
           <div class="inner"><slot name="underlay" /></div>
         </div>
-        <div v-if="$slots.overlay" class="layer over" :class="edge(overlayIndex)" :style="{ gridColumn: overlayIndex + 1, gridRow: `${g.start} / ${g.end}`, '--layer-pad-r': layerPadR }">
+        <div v-if="$slots.overlay" class="layer over" :class="[edge(overlayIndex), layerFlags]" :style="{ gridColumn: overlayIndex + 1, gridRow: `${g.start} / ${g.end}`, '--layer-pad-r': layerPadR }">
           <div class="inner"><slot name="overlay" /></div>
         </div>
       </template>
@@ -157,6 +171,17 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
 .tr + .tr + .tr .td {
   border-top: 1px solid var(--rz-color-border-subtle);
 }
+.td.flush {
+  padding-left: 0;
+}
+.th.divider,
+.td.divider {
+  border-left: 4px solid var(--rz-color-border-subtle); /* rz-raw: fixed geometry, the thick section divider */
+}
+.sunken {
+  z-index: 0;
+  background: var(--rz-color-surface-sunken);
+}
 .end {
   justify-content: flex-end;
   text-align: end;
@@ -172,6 +197,12 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
 }
 .layer.first {
   padding-left: var(--rz-spacing-xl);
+}
+.layer.flush {
+  padding-left: 0;
+}
+.layer.flush.divider {
+  padding-left: 4px; /* rz-raw: fixed geometry, the divider width: the track starts right after the line */
 }
 .layer.last {
   padding-right: var(--rz-spacing-xl);

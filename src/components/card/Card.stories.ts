@@ -4,6 +4,7 @@ import { guideParameters, guideRender } from '../../stories/docs/guide'
 import KpiTile from './KpiTile.vue'
 import StatTile from './StatTile.vue'
 import FactCard from './FactCard.vue'
+import CycleRunCard from './CycleRunCard.vue'
 import SpeedGauge from '../data-viz/SpeedGauge.vue'
 
 const meta: Meta = { title: 'Components/Card' }
@@ -102,4 +103,41 @@ export const StatTileGuide: StoryObj = {
   tags: ['!dev', 'guide'],
   parameters: guideParameters,
   render: guideRender('stat-tile'),
+}
+
+// Cycle run card: the run header of Run (Fast Cycles) and Cycles. Three variants.
+const lots = { singular: 'lot', plural: 'lots' }
+export const CycleRunCardWithin: Story = {
+  name: 'Cycle run card, within target',
+  render: () => ({
+    components: { StoryFrame, CycleRunCard },
+    template: `<StoryFrame :width="1840">
+      <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="91" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="3:24" target="3:30" unit-minutes />
+    </StoryFrame>`,
+  }),
+}
+export const CycleRunCardOver: Story = {
+  name: 'Cycle run card, average over target',
+  render: () => ({
+    components: { StoryFrame, CycleRunCard },
+    template: `<StoryFrame :width="1840">
+      <div style="display: grid; gap: 24px">
+        <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="82" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="3:12" target="2:38" unit-minutes average-status="negative" average-status-label="Overrun, past the grace period" />
+        <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="82" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="2:50" target="2:38" unit-minutes average-status="warning" average-status-label="Overrun, within the grace period" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+export const CycleRunCardMinutes: Story = {
+  name: 'Cycle run card, whole minutes with the unit',
+  render: () => ({
+    components: { StoryFrame, CycleRunCard },
+    setup: () => ({ lots }),
+    template: `<StoryFrame :width="1840">
+      <div style="display: grid; gap: 24px">
+        <CycleRunCard product="Salsa Frosties" code="K-24" :completed="8" :planned="50" :unit="lots" average="56" target="60" unit-minutes />
+        <CycleRunCard product="Salsa Frosties" code="K-24" :completed="0" :planned="50" :unit="lots" :average="null" target="90" unit-minutes />
+      </div>
+    </StoryFrame>`,
+  }),
 }

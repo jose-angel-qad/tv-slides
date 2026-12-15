@@ -17,6 +17,8 @@ import person from '@material-symbols/svg-600/outlined/person.svg?raw'
 import image from '@material-symbols/svg-600/outlined/image.svg?raw'
 import inbox from '@material-symbols/svg-600/outlined/inbox.svg?raw'
 import checklist from '@material-symbols/svg-600/outlined/checklist.svg?raw'
+// Label icon (Cycle run card): the clock before the average. Outlined, not status.
+import schedule from '@material-symbols/svg-600/outlined/schedule.svg?raw'
 // News types (line log categories): filled, like the badge icons.
 import frontHandFill from '@material-symbols/svg-600/outlined/front_hand-fill.svg?raw'
 import sportsHandballFill from '@material-symbols/svg-600/outlined/sports_handball-fill.svg?raw'
@@ -52,6 +54,7 @@ const ICONS = {
   image,
   inbox,
   checklist,
+  schedule,
   front_hand_fill: frontHandFill,
   sports_handball_fill: sportsHandballFill,
   campaign_fill: campaignFill,

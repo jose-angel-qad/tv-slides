@@ -23,10 +23,10 @@ A line's run state, the TV version of the Redzone app badge. Use it everywhere a
 - Pill: full radius, `status/{status}/subtle` background, 1 px `status/{status}/subtle-border`, icon and label in `status/{status}/content` (neutral: `text/secondary`).
 - Label: Inter SemiBold 28 (`body-strong`), sentence case. Icon: Material Symbols Outlined, weight 600, filled, 32 px.
 - One badge per row or card. It is secondary feedback and never replaces the main KPI's Status band.
-- Props: `state`, `label` (optional override, for example "Stopped 12m"), `variant` (`pill` default, or `plain`).
-- `variant="plain"` (Cycles, state under the asset name): icon and label only, no background or border, label Inter Regular 28 (`body`). Neutral states use `text/secondary`; Active (`plainAccent`) takes the icon in `data/neutral` and the label in `text/primary`. `compact`: the label always `text/secondary` and in the surrounding font (the state under a row name; Cycles shows it on every row, Rejected and No product included).
-- The Inactive badge stays gray whatever the timing: an Inactive cycle past its target shows it in the hatched bar and the Target cell, not in the badge.
-- Cycles uses Active, Inactive (`paused`), Rejected (`scrap`, a message band in the chart) and No product (`unassigned`, warning: the cycle counts toward no run until someone assigns a product); Fast Cycles asset rows keep `rejected` (see the table).
+- Props: `state`, `label` (optional override, for example "Stopped 12m"), `variant` (`pill` default, or `icon`).
+- `variant="icon"` (Cycles, state before the asset name): only the 32 px icon, no background, border or label; the label is the `aria-label`. Neutral states use `text/secondary`; Active (`plainAccent`) takes `status/positive/content` (user decision); Rejected is `status/negative/content`. It replaces the former `plain` and `compact` variants.
+- The Inactive state stays gray whatever the timing: an Inactive cycle past its target shows it in the bar color and the time-to-target cell, not in the icon.
+- Cycles and Fast Cycles use Active, Inactive (`paused`), Rejected (`rejected`) and No product (`no-product`); `scrap` and `unassigned` were removed.
 
 | State | Status | Icon |
 | --- | --- | --- |
@@ -37,13 +37,11 @@ A line's run state, the TV version of the Redzone app badge. Use it everywhere a
 | Stopped | negative | `stop` |
 | Breakdown | negative | `error` |
 | Inactive | neutral | `do_not_disturb_on` |
-| Active (asset) | neutral (icon in `status/positive/content` in the plain Cycles badge, user decision) | `play_arrow` |
-| Rejected (asset, Fast Cycles rows, `rejected`) | warning | `delete` |
-| Inactive (asset, Cycles, `paused`) | neutral | `pause` |
-| Rejected (asset, Cycles, `scrap`) | negative | `delete` |
-| No product (asset, Fast Cycles rows, `no-product`) | neutral | `block` |
-| No product (asset, Cycles, `unassigned`) | warning | `block` |
+| Active (asset) | neutral (icon in `status/positive/content` in the icon variant, user decision) | `play_arrow` |
+| Rejected (asset, `rejected`) | negative | `delete` |
+| Inactive (asset, `paused`) | neutral | `pause` |
+| No product (asset, `no-product`) | neutral | `block` |
 
-Asset states are for one asset's cycle. Active is neutral on purpose: the row's timing owns the status, so it is not the green Running. Cycles' Rejected (`scrap`) is negative because the user's wireframe asks for a red X: a scrapped cycle there is the failure to see.
+Asset states are for one asset's cycle. Active is neutral on purpose: the row's timing owns the status, so it is not the green Running. Rejected is red with the trash icon in every cycle slide: a rejected cycle is the failure to see.
 
 <Stories />

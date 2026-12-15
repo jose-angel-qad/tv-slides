@@ -3,12 +3,14 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import MaterialIcon, { type MaterialIconName } from '../icon/MaterialIcon.vue'
 import { STATUS_CONTENT_COLOR, STATUS_SUBTLE_BORDER_COLOR, STATUS_SUBTLE_COLOR, type Status } from '../status/status'
 import { formatDuration } from '../../utils/format'
-import { CYCLE_LABEL_GUTTER, HBAR_THICKNESS, barRadius, hatchCss } from './chartGeometry'
+import { CYCLE_LABEL_GUTTER, HBAR_THICKNESS, barRadius } from './chartGeometry'
 
-// Inventory: "Cycle bars" (Data viz). One asset's open cycle as ONE horizontal bar on a time scale shared by
+// Chart marks use the data and FILL tokens (data/neutral, status/warning/fill, status/negative/fill), one color per state
+// across the slide's bars, zones, history cells and legend; text and icons keep the content tokens.
+// Inventory: "Cycle bars" (Data viz). Unit free: pass minutes (default label) or seconds with a `format` (Run (Fast Cycles), m:ss). One asset's open cycle as ONE horizontal bar on a time scale shared by
 // every row of a run (Cycles). The bar is a whole color by phase, not segments: data/neutral within the target
 // T, status/warning/content past T (overrun, inside the grace period), status/negative/content past T + grace.
-// Inactive asset (`inactive`): the whole bar is a hatch (hatchCss) tinted by the same phases (neutral, warning, negative).
+// An Inactive asset draws the same solid bar (color = timing); the state icon before the asset name says Inactive.
 // No second bar. A phase is strictly greater than its limit; with no grace the bar goes from neutral to
 // red at T; without a target the bar stays data/neutral.
 // The target line and the zones are NOT drawn here: Cycle target guides draws them once, as one continuous
@@ -32,45 +34,40 @@ export interface CycleBarsMessage {
 }
 const props = withDefaults(
   defineProps<{
-    elapsedMinutes?: number | null
-    /** Target cycle duration T in minutes. Absent: no phases, the bar is data/neutral. */
+    /** Elapsed time of the open cycle, in the same unit as target, grace and max (minutes in Cycles, seconds in Run (Fast Cycles)). */
+    elapsed?: number | null
+    /** Target cycle duration T. Absent: no phases, the bar is data/neutral. */
     target?: number | null
-    /** Grace period after T in minutes (0: none). */
+    /** Grace period after T (0: none). */
     grace?: number
-    /** Right end of the track in minutes (cycleScaleMax). */
+    /** Right end of the track (cycleScaleMax). */
     max: number
+    /** End label text from the elapsed value. Default: formatDuration (minutes, "1h 35m"). */
+    format?: (value: number) => string
+    /** Right gutter (room for a clamped bar's label), px. Must match Cycle target guides. Default CYCLE_LABEL_GUTTER. */
+    gutter?: number
+    /** Text halo color: the surface behind the bars. Default surface/default; pass surface/sunken on a sunken section. */
+    halo?: string
     message?: CycleBarsMessage
-    /** Inactive asset: the bar is a hatch tinted by phase (text/secondary, warning, negative). */
-    inactive?: boolean
     /** Accessible description of the whole row. */
     label?: string
   }>(),
-  { grace: 0, inactive: false },
+  { grace: 0, format: formatDuration, gutter: CYCLE_LABEL_GUTTER, halo: 'var(--rz-color-surface-default)' },
 )
 
 const pct = (v: number) => Math.max(0, Math.min(100, (v / props.max) * 100))
-const elapsed = computed(() => (props.elapsedMinutes && props.elapsedMinutes > 0 ? props.elapsedMinutes : 0))
+const elapsed = computed(() => (props.elapsed && props.elapsed > 0 ? props.elapsed : 0))
 const phase = computed(() => {
   if (!props.target || elapsed.value <= props.target) return 'within'
   return elapsed.value <= props.target + props.grace ? 'overrun' : 'past-grace'
 })
-// Inactive: the same 45 degree stripes as the in-progress hatch (hatchCss). Hatch = state (not cooking), color = timing:
-// text/secondary within T, warning past T, negative past T + grace (same tokens as the solid bars).
-const inactiveHatch = computed(() =>
-  hatchCss(
-    phase.value === 'overrun'
-      ? 'var(--rz-color-status-warning-content)'
-      : phase.value === 'past-grace'
-        ? 'var(--rz-color-status-negative-content)'
-        : 'var(--rz-color-text-secondary)',
-  ),
-)
 const clamped = computed(() => elapsed.value > props.max)
 const vars = computed(() => ({
   '--bar-h': `${HBAR_THICKNESS}px`,
   '--block-h': `${HBAR_THICKNESS * 2}px`,
   '--bar-r': `${barRadius(HBAR_THICKNESS)}px`,
-  '--gutter': `${CYCLE_LABEL_GUTTER}px`,
+  '--gutter': `${props.gutter}px`,
+  '--halo': props.halo,
 }))
 
 // End label placement (see the header comment). LABEL_GAP = spacing/xs (8 px), the same gap after the bar end,
@@ -95,14 +92,15 @@ onMounted(() => {
   }, { immediate: true, flush: 'post' })
 })
 onBeforeUnmount(() => ro?.disconnect())
-const labelLeft = computed(() => {
-  if (!trackW.value || !labelW.value) return `calc(${pct(elapsed.value)}% + ${LABEL_GAP}px)`
+// The label always sits right of the bar end; when it would touch the target line it moves to just right of it.
+const placement = computed(() => {
+  if (!trackW.value || !labelW.value) return { left: `calc(${pct(elapsed.value)}% + ${LABEL_GAP}px)` }
   let left = (pct(elapsed.value) / 100) * trackW.value + LABEL_GAP
   if (props.target) {
     const l = (pct(props.target) / 100) * trackW.value
     if (left < l + LINE_HALF + LABEL_GAP && left + labelW.value + LABEL_GAP > l - LINE_HALF) left = l + LINE_HALF + LABEL_GAP
   }
-  return `${left}px`
+  return { left: `${left}px` }
 })
 </script>
 
@@ -121,8 +119,8 @@ const labelLeft = computed(() => {
       <span>{{ props.message.text }}</span>
     </div>
     <div v-else ref="trackEl" class="track" aria-hidden="true">
-      <div v-if="elapsed" class="bar" :class="[props.inactive ? 'inactive' : phase, { cut: clamped }]" :style="{ width: `${pct(elapsed)}%` }" />
-      <span v-if="elapsed" ref="labelEl" class="end-label" :style="{ left: labelLeft }">{{ formatDuration(props.elapsedMinutes!) }}</span>
+      <div v-if="elapsed" class="bar" :class="[phase, { cut: clamped }]" :style="{ width: `${pct(elapsed)}%` }" />
+      <span v-if="elapsed" ref="labelEl" class="end-label" :style="{ left: placement.left }">{{ props.format(props.elapsed!) }}</span>
     </div>
   </div>
 </template>
@@ -161,13 +159,10 @@ const labelLeft = computed(() => {
   background: var(--rz-color-data-neutral);
 }
 .bar.overrun {
-  background: var(--rz-color-status-warning-content);
-}
-.bar.inactive {
-  background: v-bind(inactiveHatch);
+  background: var(--rz-color-status-warning-fill);
 }
 .bar.past-grace {
-  background: var(--rz-color-status-negative-content);
+  background: var(--rz-color-status-negative-fill);
 }
 .bar.cut {
   /* Clamped bar: a 4 px slanted gap, 24 px before the track end, cut out of the bar (mask, so the zone shows through). Fixed geometry. */
@@ -180,5 +175,9 @@ const labelLeft = computed(() => {
   font: var(--rz-tv-type-chart-value);
   color: var(--rz-color-text-primary);
   white-space: nowrap;
+  /* Halo in the surface behind the chart (prop halo) keeps the number readable over the target line and zones. */
+  paint-order: stroke;
+  -webkit-text-stroke: 8px var(--halo); /* rz-raw: halo width, fixed geometry */
+  stroke-linejoin: round;
 }
 </style>

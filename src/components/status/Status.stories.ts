@@ -101,23 +101,22 @@ export const RunBadge: Story = {
         <RunStatusBadge state="rejected" />
         <RunStatusBadge state="no-product" />
         <RunStatusBadge state="paused" />
-        <RunStatusBadge state="scrap" />
       </div>
     </StoryFrame>`,
   }),
 }
 
-// Run status badge, plain: icon and label, no pill (Cycles status column).
-export const RunBadgePlain: Story = {
-  name: 'Run status badge, plain',
+// Run status badge, icon: only the 32 px icon before an asset name (Cycles); the label is the aria-label.
+export const RunBadgeIcon: Story = {
+  name: 'Run status badge, icon',
   render: () => ({
     components: { StoryFrame, RunStatusBadge },
     template: `<StoryFrame>
       <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-        <RunStatusBadge variant="plain" state="active" />
-        <RunStatusBadge variant="plain" state="paused" />
-        <RunStatusBadge variant="plain" state="scrap" />
-        <RunStatusBadge variant="plain" state="no-product" />
+        <RunStatusBadge variant="icon" state="active" />
+        <RunStatusBadge variant="icon" state="paused" />
+        <RunStatusBadge variant="icon" state="rejected" />
+        <RunStatusBadge variant="icon" state="no-product" />
       </div>
     </StoryFrame>`,
   }),

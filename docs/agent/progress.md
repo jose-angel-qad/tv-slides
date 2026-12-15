@@ -323,3 +323,24 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - Hourly counts and Units per man hour: the shift total and gap hero is left out because Shift throughput answers it.
 - Cycles: the product image is left out.
 - Discrete station: rework is left out (no value per station) and so is a Run status badge (the state is the band; question logged).
+
+### Run (Fast Cycles) (approved 2026-12-15, redesign, round 5.7)
+- Question: is each asset keeping its cycles within target on this run? (Proposal for the guide, not edited.)
+- Hero: "This run" per asset: the N of M within target card and the last 12 finished cycles as color squares, next to the live cycle bar.
+- Layout and why: one shared run card on top (product, progress, average cycle against target), then one Data table in three parts: Asset (with its state icon), Current cycle (sunken section, bars on one scale), This run (result card and history squares), with a divider before part 3. Same question shape as Cycles (one comparable answer per asset against one target), with a history added per row.
+- Left out: run id and reference, active average, "Avg. to target", hatch on Inactive bars (the icon carries the state), a mark inside the history squares, Rejected and No product in the N of M count and in the history (user decision).
+- Stories (2): Positive, Negative (mock runFastCyclesPositive, runFastCyclesNegative).
+- Components created: CycleRunCard, CycleHistoryCells, cycle timing helper moved to slides/_shared/cycleTiming.ts (the Cycles slide uses it too). Changed: CycleBars (fill tokens, elapsed, format, gutter, halo), CycleTargetGuides (contained, gutter, axis), ChartLegendItem (icon, skipped, past-grace types), RunStatusBadge (variant icon), DataTable (divider, sunken, flush columns), MetricCell (tint, soft, reserveIcon), MaterialIcon (schedule), tokens (negative fill and on-fill, data neutral in Light, surface sunken, gradient surface subtle).
+- Review: the review folders hold a screenshot check (round 1 report.json, ok true, no problems) and a Gemini report; no Reviewer VERDICT line was found in the files Ops read. Verdicts to be added by the coordinator. Visual checks in Light and Dark by the coordinator and the user.
+- Rule IDs failed: none recorded in the sources Ops read.
+- Open: CycleRunCard and CycleHistoryCells have no Storybook story yet (CLAUDE.md asks for one per new component); the Changelog and the Docs entries exist. Payload gaps from round 4 still open: T and grace should come from the server per run, data is read once per appearance, up to 6 asset rows, the run count unit.
+- Same commit: Cycles (see its entry), with the shared components. Not in the commit: MiniHourlyBars changes (the earlier history bars, not used by either slide), AttentionCountCard, the Card and DataViz stories for other slides.
+
+### Cycles (approved, update to the shared cycle design, 2026-12-15)
+- Question and hero unchanged (round 11 plan, questions.md): each asset's cycle against its target and the grace period; the chart column is the hero.
+- Layout change: a shared Cycle run card on top ("Avg. cycle 56 • Target 60 m", whole minutes and one muted "m"), Target column moved into the card, asset state as one 32 px icon before the name (Active, Inactive, Rejected, No product), chart header "Current cycle", legend "Within target" and "Past grace period". Inactive bars are solid (color = timing), no hatch. No product is the flat gray line.
+- Left out: Target header in the table, Inactive legend entry, history squares (no history in Cycles).
+- Stories (3): Positive, Negative, No grace (unchanged).
+- Components changed or reused: Cycle run card (new, shared with Run (Fast Cycles)), Cycle bars, Cycle target guides, Run status badge (icon variant; plain and compact removed; scrap and unassigned removed), Chart legend item (inactive type removed).
+- Review: round 11 visual checks by the coordinator. The Changelog shows the gray flat line for No product and the "left" wording for an Inactive cycle within target (the recommended options of questions 1 and 2). Verdicts to be added by the coordinator.
+- Open: confirm with the user the answers to questions 1 to 3 in questions.md (minutes or hours past 60, No product flat line, Inactive wording). Only the flat line and the wording are visible in the commit.

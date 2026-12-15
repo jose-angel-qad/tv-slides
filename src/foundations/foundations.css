@@ -89,10 +89,13 @@
  * Composite tokens that mirror Figma styles. Declared on [data-theme] (not :root) so the
  * var() references resolve against the active mode's colors.
  *   gradient/surface/default -> --rz-gradient-surface-default (one style, Dark and Light)
+ *   gradient/surface/subtle  -> --rz-gradient-surface-subtle (surface/raised at 55% fading to nothing: small cards inside a card,
+ *                               where the default gradient is the card's own and would not show)
  *   elevation/card           -> --rz-elevation-card (colors elevation/card/small and /large)
  *   elevation/sheet          -> --rz-elevation-sheet (color elevation/sheet/shadow)
  */
 [data-theme] {
+  --rz-gradient-surface-subtle: linear-gradient(180deg, color-mix(in srgb, var(--rz-color-surface-raised) 55%, transparent) 0%, transparent 100%);
   --rz-gradient-surface-default: linear-gradient(
     180deg,
     var(--rz-color-gradient-surface-start) 0%,

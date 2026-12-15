@@ -1,5 +1,106 @@
 <script setup lang="ts">
 // =============================================================================================
+// ROUND 11, CYCLES CONSISTENCY UPDATE (plan, 2026-12-15). Latest word; rounds 10, 9 and 8 below hold where not
+// overridden. BUILT 2026-12-15 (Builder). Decisions on the three user questions: the Planner's recommendations (1 minutes past 60,
+// 2 flat No product line, 3 Inactive within T reads "left"); the user can revert them. The delta words are left aligned
+// right after the time (as Fast Cycles round 5.7), not right aligned.
+// Why: the user approved Run (Fast Cycles) (plan rounds 5 to 5.7 in its header) and asked that every cycle slide read
+// the same. Logged in docs/agent/questions.md, "Cycles consistency update".
+//
+// Question: unchanged ("Is each asset's cycle within its target time, and which ones are past the grace period?").
+// The data, the timing rule (cycleTiming: within <= T < overrun <= T + G < past grace, T rounded to whole minutes)
+// and the hero (the chart column: one bar per asset against the shared dashed line and the two zones) do not change.
+// This round changes the finish so it matches Fast Cycles; it adds and removes no information.
+//
+// Understanding (checked, nothing new needed)
+// Data: same model (types.ts). Times are whole minutes: averageMinutes is whole minutes, T is rounded to whole minutes
+//   once per run, elapsed is whole minutes; the product shows hours and minutes, never seconds (source note calc 3 and
+//   4). So m:ss would always end in ":00" and is NOT used on Cycles.
+// Intent: same as round 8.
+// Required elements: same as round 8. State per asset (Active, Inactive, Rejected, No product) moves from the badge
+//   under the name to an icon before the name; the target value moves from the column header to the run card.
+//
+// Changes (C1 to C8), Builder specs
+// C1 Run card -> shared CycleRunCard (src/components/card/CycleRunCard.vue), replacing the .summary section and its
+//    CSS. Same card as Run (Fast Cycles) in the form round 5.7 ships it (Target value highlighted, one unit marker).
+//    Props: product = p.name, code = p.sku, completed, planned, unit = p.unit ("8 of 50 lots"), averageStatus and
+//    averageStatusLabel from the same avgPhase rule as today (warning past T, negative past T + G; the status icon
+//    takes the clock's slot). Time format for Cycles: WHOLE MINUTES, bare numbers, and the card's single unit marker
+//    "m" written once at the end: "Avg. cycle 56 • Target 60 m" (today the slide writes "56m" and "Target 1h").
+//    Minutes stay minutes past 60 ("Avg. cycle 72 • Target 90 m"): the two numbers are read against each other, so
+//    they share one unit. No finished cycle: average "–". No T: "Avg. cycle 56 m", no target part. USER QUESTION 1
+//    confirms minutes past 60. The card is NOT forked or restyled for Cycles; if the 5.7 card API cannot take bare
+//    numbers plus a marker, the Builder stops and reports (do not change run-fast-cycles files).
+//    Progress and count: the card's own rules (ProgressBar sm 320 px, count beside it, no cap shown past the plan,
+//    planned 0 = empty bar), so Cycles and Fast Cycles show progress the same way.
+// C2 Table header: "Target 60m" and its dashed key leave the last column header (the card writes T once). That header
+//    becomes empty, as Fast Cycles' delta column. The chart column header becomes "Current cycle" (as Fast Cycles;
+//    otherwise the header row would read "Asset" alone). The Asset header stays.
+// C3 Asset state: RunStatusBadge plain under the name -> ONE icon (32 px, no box, no label) at the START of the name,
+//    always present, same x on every row; the name (card-title) wraps to two lines, never cut. Second line removed.
+//    Active play_arrow_fill status/positive/content; Inactive pause_fill text/secondary; Rejected delete_fill
+//    status/negative/content; No product block_fill text/secondary. aria-label = the state word.
+//    Implementation: RunStatusBadge variant "icon" (replaces the "plain" + "compact" variant, whose only user is
+//    Cycles), driven by RUN_STATE keys active, paused, rejected, no-product. RUN_STATE stays the single source of
+//    icons, labels and colors (Fast Cycles can move to it later; its files are not touched now).
+//    Asset column: icon 32 + gap xs + name; width measured by the Builder, target about 370 px (Fast Cycles' asset
+//    column) instead of 400; the freed width goes to the chart. Row heights 88 to 148 kept.
+// C4 Legend: "Cycle time" -> "Within target" (on-target, data/neutral). The Inactive hatch entry is removed (no hatch,
+//    C5). No Active / Inactive icon entries (Fast Cycles 5.2 removed them). "Overrun" (overrun, hidden when G = 0) and
+//    "Past grace period (10m)" now with type `past-grace` (status/negative/fill), not `below-target` (content red);
+//    G = 0: that swatch reads "Overrun", as Fast Cycles.
+// C5 Inactive bar: no hatch. Solid bar, color = timing like any bar (data/neutral, warning fill, negative fill). The
+//    state icon before the name says Inactive. Cycles stops passing `inactive` to CycleBars; the prop, inactiveHatch,
+//    the `.bar.inactive` rule and its DataViz Docs line are removed (Cycles is the only user). ChartLegendItem type
+//    `inactive` is removed too (only Cycles used it). hatchCss stays in chartGeometry if other code uses it.
+// C6 One color per state on chart marks: bars, zones and legend swatches use data/neutral, status/warning/fill,
+//    status/negative/fill (final red #F26148 per the token work of round 5.7). Already true in the shared CycleBars and
+//    CycleTargetGuides; C4 fixes the last mark (legend). Texts and icons (delta, average, state icons, band label)
+//    keep the content tokens.
+// C7 Rejected unified: RUN_STATE `rejected` becomes negative + delete_fill (one Rejected, red, in every cycle slide).
+//    `scrap` and `unassigned` are removed (Cycles was their only user); Cycles maps rejected -> `rejected`,
+//    no-product -> `no-product` (neutral). system-rules state table: one Rejected row (negative, delete), one No
+//    product row (neutral, block), paragraph under it rewritten. Rejected band in the chart cell unchanged (negative
+//    subtle band, delete_fill, "Rejected cycle (scrap)", same as Fast Cycles).
+// C8 No product chart cell: the amber message band becomes the Fast Cycles flat state (block_fill + "No product
+//    assigned", body text/secondary, no band, the 64 px block), because a gray state icon next to an amber band says
+//    two different things. Line and zones keep skipping the row. USER QUESTION 2.
+// Delta column (consistency with Fast Cycles 5.6): same [icon 32][time][word] grid; the word slot is right aligned so
+//    "left" and "overrun" end on one edge. Slots re-measured by the Builder for "1h 35m" and "overrun"; nothing
+//    touches the card edge. Inactive within T: "39m left" like an Active row (today "21m inactive", round 10), because
+//    the column no longer has a "Target" header and must say one thing: time to target. USER QUESTION 3.
+//
+// Not changed (kept on purpose)
+// - Layout: card on top, one DataTable Asset | chart | delta, legend in the footer, shell, row heights 88 to 148.
+// - Chart: scale (T + G) x 1.25 (Fast Cycles uses 1.1 to fit its extra columns; Cycles has the room), clamp with cut
+//   mark and true end label, end label rule (inside the bar end near the line), zero axis line, red zone running to
+//   the column edge (not `contained`: nothing sits right of it here), default gutter, line and zones skip band rows.
+// - Delta values and words: formatDuration ("18m left", "1h 35m overrun"), warning and negative icons in the
+//   reserved slot (round 8 question 1), time past the TARGET, not past grace. Inactive past T escalates like Active
+//   (round 10).
+// - Rejected band (negative subtle tokens) and its copy. The run average status rule (round 8 question 3).
+// - No history cells, no "On target / Completed" card, no sunken section, no divider: Cycles are long, one cycle per
+//   asset is the answer (not in Cycles' must show).
+// - No asset subtitle (Fast Cycles dropped it too). Lot code stays out (round 8).
+//
+// Not shown (new): the "Target" column header and its dashed key (value in the card); the state word under the name
+// (the icon carries it, aria-label keeps the word); the Inactive hatch and its legend entry.
+//
+// Components
+// - Reused: CycleRunCard (as shipped by Fast Cycles round 5.7), DataTable, CycleBars, CycleTargetGuides,
+//   ChartLegendItem, StatusIcon, formatDuration, cycleTiming.
+// - Changed: RunStatusBadge (variant "icon" replaces "plain"/"compact"), runState.ts (rejected negative; scrap and
+//   unassigned removed), CycleBars (inactive hatch removed), ChartLegendItem (type inactive removed). New: none.
+// - Docs: Status.mdx and Status stories (icon variant, Rejected red), DataViz.mdx (CycleBars without hatch, legend
+//   types), Card.mdx (Cycles uses the run card), Changelog lines, system-rules state table.
+//
+// Scenarios, first pass (mock.ts data unchanged)
+// - Positive: as round 8 (T 60m, G 10m). Expect card "Avg. cycle 56 • Target 60 m" neutral; Kettle 4 Inactive solid
+//   red bar with pause icon; Kettle 5 Inactive blue bar "39m left"; Kettle 6 Rejected (red trash icon + band).
+// - Negative: as round 8 (T 40m). Expect card average red past T + G; Kettle 3 clamp "2h 15m" / "1h 35m overrun";
+//   Kettle 6 No product: gray block icon + flat "No product assigned".
+// - Later: G = 0 story (exists: legend "Within target" + "Overrun" red swatch), no target, multi run.
+// =============================================================================================
 // ROUND 10 (user decision "A", 2026-12-08). Latest word; rounds 9 and 8 below hold where not overridden.
 // Nothing in the product exempts an Inactive asset from the target or the grace period (the total
 // clock includes inactive time), so an Inactive cycle escalates by elapsed time like any other:
@@ -177,17 +278,18 @@
 // - Later (after approval): G = 0, no target, finished cycle, multi run, more than 6 assets.
 // =============================================================================================
 import { computed } from 'vue'
-import ProgressBar from '../../components/data-display/ProgressBar.vue'
+import CycleRunCard from '../../components/card/CycleRunCard.vue'
+import MaterialIcon from '../../components/icon/MaterialIcon.vue'
 import ChartLegendItem from '../../components/data-viz/ChartLegendItem.vue'
 import CycleBars, { type CycleBarsMessage } from '../../components/data-viz/CycleBars.vue'
 import CycleTargetGuides from '../../components/data-viz/CycleTargetGuides.vue'
 import { cycleScaleMax } from '../../components/data-viz/chartGeometry'
 import RunStatusBadge from '../../components/status/RunStatusBadge.vue'
+import type { RunState } from '../../components/status/runState'
 import StatusIcon from '../../components/status/StatusIcon.vue'
-import { STATUS_CONTENT_COLOR } from '../../components/status/status'
 import DataTable from '../../components/table/DataTable.vue'
-import { formatCount, formatDuration } from '../../utils/format'
-import { cycleDelta, phaseOf, runTarget, type CyclePhase } from './cycleTiming'
+import { formatDuration } from '../../utils/format'
+import { cycleDelta, phaseOf, runTarget, type CyclePhase } from '../_shared/cycleTiming'
 import type { CycleAsset, CyclesData } from './types'
 
 // ROUND 7 (user review): end labels unchanged; lot codes in one column (fixed 216 px badge slot); Active badge icon is
@@ -471,11 +573,13 @@ const props = defineProps<{ data: CyclesData }>()
 
 // First pass draws one run; products[] already holds more.
 const p = computed(() => props.data.products[0])
-const unitName = computed(() => (p.value.planned === 1 ? p.value.unit.singular : p.value.unit.plural))
 // T = TMIN / OEE target (whole minutes) and the grace period G, once per run.
-const rt = computed(() => runTarget(p.value))
-const target = computed(() => rt.value.target)
-const grace = computed(() => rt.value.grace)
+// The shared timing module works in seconds; Cycles keeps minutes and rounds T to whole minutes (step 60).
+const rt = computed(() =>
+  runTarget({ idealSeconds: p.value.idealMinutes && p.value.idealMinutes * 60, oeeTarget: p.value.oeeTarget, graceSeconds: p.value.graceMinutes && p.value.graceMinutes * 60 }, 60),
+)
+const target = computed(() => (rt.value.target == null ? null : rt.value.target / 60))
+const grace = computed(() => rt.value.grace / 60)
 const scaleMax = computed(() =>
   cycleScaleMax(target.value, grace.value, p.value.assets.map((a) => a.elapsedMinutes ?? 0)),
 )
@@ -484,26 +588,22 @@ const timed = (a: CycleAsset) => a.state === 'active' || a.state === 'paused'
 const rows = computed(() =>
   p.value.assets.map((a) => ({ id: a.id, asset: a, delta: timed(a) ? cycleDelta(a.elapsedMinutes, target.value, grace.value) : null })),
 )
-// Fixed geometry (px): asset 400 holds the longest name and the "No product" badge (210); the target column is
-// 360: icon 32 + value slot 136 ("1h 35m") + word slot 124 ("overrun") + gaps, plus the cell padding, and the
-// header "Target 60m" with its 40 px key on one line. The chart takes the rest. Summary progress track: 320.
+// Fixed geometry (px): asset 370 (icon 32 + gap + name on up to two lines, as Fast Cycles); the delta column is 336:
+// icon 32 + time slot 140 ("1h 35m") + word ("overrun") + gaps, the cell padding and the sheet padding. The chart takes the rest.
 const columns = [
-  { key: 'asset', label: 'Asset', width: '400px' },
-  { key: 'chart', label: '', width: 'minmax(0, 1fr)' },
-  { key: 'target', label: 'Target', width: '360px', align: 'end' as const },
+  { key: 'asset', label: 'Asset', width: '370px' },
+  { key: 'chart', label: 'Current cycle', width: 'minmax(0, 1fr)' },
+  { key: 'delta', label: '', width: '336px' },
 ]
 type Row = { asset: CycleAsset; delta: ReturnType<typeof cycleDelta> }
 const R = (r: unknown) => r as Row
-const stateOf = (a: CycleAsset) =>
-  a.state === 'paused' ? 'paused' : a.state === 'rejected' ? 'scrap' : a.state === 'no-product' ? 'unassigned' : 'active'
+const stateOf = (a: CycleAsset): RunState => (a.state === 'paused' ? 'paused' : a.state)
+// Rejected is a band in the chart; No product is the flat gray line (block icon + text, no band), as Fast Cycles.
 const message = (a: CycleAsset): CycleBarsMessage | undefined =>
-  a.state === 'rejected'
-    ? { text: 'Rejected cycle (scrap)', status: 'negative', icon: 'delete_fill' }
-    : a.state === 'no-product'
-      ? { text: 'No product assigned', status: 'warning', icon: 'block_fill' }
-      : undefined
-// Rows with a message band keep their chart cell clean: the target line and the zones skip them.
-const breaks = computed(() => p.value.assets.filter((a) => !!message(a)).map((a) => a.id))
+  a.state === 'rejected' ? { text: 'Rejected cycle (scrap)', status: 'negative', icon: 'delete_fill' } : undefined
+const flat = (a: CycleAsset) => a.state === 'no-product'
+// Rows with a band or a flat line keep their chart cell clean: the target line and the zones skip them.
+const breaks = computed(() => p.value.assets.filter((a) => !!message(a) || flat(a)).map((a) => a.id))
 
 const PHASE_STATUS = { overrun: 'warning', 'past-grace': 'negative' } as const
 const phaseLabel = (ph: CyclePhase) => (ph === 'overrun' ? 'Overrun, within the grace period' : grace.value ? 'Overrun, past the grace period' : 'Overrun')
@@ -511,11 +611,12 @@ const rowLabel = (r: Row) => {
   const a = r.asset
   const m = message(a)
   if (m) return `${a.name}: ${m.text}`
+  if (flat(a)) return `${a.name}: No product assigned`
   const cycle = `${a.name}: cycle ${formatDuration(a.elapsedMinutes ?? 0)}`
   if (!r.delta) return `${cycle}, no target`
   return r.delta.over
-    ? `${cycle}, ${formatDuration(r.delta.minutes)} ${phaseLabel(r.delta.phase).toLowerCase()}`
-    : `${cycle}, ${formatDuration(r.delta.minutes)} left`
+    ? `${cycle}, ${formatDuration(r.delta.amount)} ${phaseLabel(r.delta.phase).toLowerCase()}`
+    : `${cycle}, ${formatDuration(r.delta.amount)} left`
 }
 // Run average: the same thresholds as the bars (amber past T, red past T + G), icon and color only then.
 const avgPhase = computed(() => (p.value.averageMinutes != null ? phaseOf(p.value.averageMinutes, target.value, grace.value) : 'within'))
@@ -524,25 +625,21 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? null : PHASE_STA
 
 <template>
   <div class="rz-cycles" :data-location="props.data.location">
-    <section class="summary" :aria-label="p.name">
-      <h2 class="product">{{ p.name }}<span v-if="p.sku" class="sku">{{ p.sku }}</span></h2>
-      <div class="progress">
-        <ProgressBar size="sm" :value="p.completed" :max="p.planned" />
-      </div>
-      <span class="count"><strong>{{ formatCount(p.completed) }}</strong> of {{ formatCount(p.planned) }} {{ unitName }}</span>
-      <div class="averages">
-        <div class="avg" :style="avgStatus ? { color: STATUS_CONTENT_COLOR[avgStatus] } : undefined">
-          <span class="avg-label">Avg. cycle</span>
-          <StatusIcon v-if="avgStatus" :status="avgStatus" :size="32" :label="phaseLabel(avgPhase)" />
-          <span class="avg-value" :class="{ tinted: avgStatus }">{{ p.averageMinutes != null ? formatDuration(p.averageMinutes) : '-' }}</span>
-        </div>
-      </div>
-    </section>
+    <CycleRunCard
+      :product="p.name"
+      :code="p.sku"
+      :completed="p.completed"
+      :planned="p.planned"
+      :unit="p.unit"
+      :average="p.averageMinutes != null ? String(p.averageMinutes) : null"
+      :target="target ? String(target) : undefined"
+      unit-minutes
+      :average-status="avgStatus ?? undefined"
+      :average-status-label="phaseLabel(avgPhase)"
+    />
 
     <DataTable class="table" :columns="columns" :rows="rows" overlay-column="chart" :overlay-breaks="breaks" :row-min="88" :row-max="148">
-      <template #head-target>
-        <span class="head-key"><span class="key" aria-hidden="true" />Target {{ target ? formatDuration(target) : '–' }}</span>
-      </template>
+      <template #head-chart><span class="head-chart">Current cycle</span></template>
 
       <template #underlay>
         <CycleTargetGuides part="zone" :target="target" :grace="grace" :max="scaleMax" />
@@ -553,44 +650,41 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? null : PHASE_STA
 
       <template #cell-asset="{ row }">
         <div class="asset">
+          <RunStatusBadge class="state" variant="icon" :state="stateOf(R(row).asset)" />
           <span class="name">{{ R(row).asset.name }}</span>
-          <span class="sub"><RunStatusBadge variant="plain" compact :state="stateOf(R(row).asset)" /></span>
         </div>
       </template>
       <template #cell-chart="{ row }">
+        <div v-if="flat(R(row).asset)" class="idle" role="img" :aria-label="rowLabel(R(row))">
+          <MaterialIcon name="block_fill" :size="32" />
+          <span>No product assigned</span>
+        </div>
         <CycleBars
-          :elapsed-minutes="R(row).asset.elapsedMinutes"
+          v-else
+          :elapsed="R(row).asset.elapsedMinutes"
           :target="target"
           :grace="grace"
           :max="scaleMax"
           :message="message(R(row).asset)"
-          :inactive="R(row).asset.state === 'paused'"
           :label="rowLabel(R(row))"
         />
       </template>
-      <template #cell-target="{ row }">
-        <span v-if="R(row).asset.state === 'paused' && !R(row).delta?.over" class="delta inactive">
-          <span class="icon-slot" />
-          <span class="num">{{ formatDuration(R(row).asset.elapsedMinutes ?? 0) }}</span>
-          <span class="word">inactive</span>
-        </span>
-        <template v-else-if="timed(R(row).asset)">
+      <template #cell-delta="{ row }">
+        <template v-if="timed(R(row).asset)">
           <span v-if="!R(row).delta" class="delta none">–</span>
           <span v-else class="delta" :class="R(row).delta!.over ? PHASE_STATUS[R(row).delta!.phase as 'overrun' | 'past-grace'] : ''">
             <StatusIcon v-if="R(row).delta!.over" :status="PHASE_STATUS[R(row).delta!.phase as 'overrun' | 'past-grace']" :size="32" :label="phaseLabel(R(row).delta!.phase)" />
             <span v-else class="icon-slot" />
-            <span class="num">{{ formatDuration(R(row).delta!.minutes) }}</span>
-            <span class="word">{{ R(row).delta!.over ? 'overrun' : 'left' }}</span>
+            <span class="txt"><span class="num">{{ formatDuration(R(row).delta!.amount) }}</span><span class="word">{{ R(row).delta!.over ? 'overrun' : 'left' }}</span></span>
           </span>
         </template>
       </template>
     </DataTable>
 
     <ul class="legend" aria-label="Legend">
-      <ChartLegendItem type="on-target" label="Cycle time" />
-      <ChartLegendItem v-if="p.assets.some((a) => a.state === 'paused')" type="inactive" label="Inactive" />
+      <ChartLegendItem type="on-target" label="Within target" />
       <ChartLegendItem v-if="target && grace" type="overrun" label="Overrun" />
-      <ChartLegendItem v-if="target" type="below-target" :label="grace ? `Past grace period (${formatDuration(grace)})` : 'Overrun'" />
+      <ChartLegendItem v-if="target" type="past-grace" :label="grace ? `Past grace period (${formatDuration(grace)})` : 'Overrun'" />
     </ul>
   </div>
 </template>
@@ -604,119 +698,62 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? null : PHASE_STA
   flex-direction: column;
   gap: var(--rz-spacing-md);
 }
-/* Run summary: one card (card style), product and code | progress | count ... the average. */
-.summary {
-  display: flex;
-  align-items: center;
-  gap: var(--rz-spacing-lg);
-  padding: var(--rz-spacing-sm) var(--rz-spacing-xl);
-  border: 1px solid var(--rz-color-border-subtle);
-  border-radius: var(--rz-radius-lg);
-  background: var(--rz-gradient-surface-default);
-  box-shadow: var(--rz-elevation-card);
-}
-.product {
-  display: flex;
-  align-items: baseline;
-  gap: var(--rz-spacing-sm);
-  margin: 0;
-  font: var(--rz-tv-type-card-title);
-  letter-spacing: var(--rz-tv-tracking-card-title);
-  color: var(--rz-color-text-primary);
-}
-.sku {
-  font: var(--rz-tv-type-body);
-  letter-spacing: normal;
-  color: var(--rz-color-text-secondary);
-  white-space: nowrap;
-}
-/* Fixed geometry: the progress track is 320 px so it reads as a bar, not a line. */
-.progress {
-  flex: none;
-  width: 320px;
-}
-.count {
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
-  white-space: nowrap;
-}
-.count strong {
-  font: var(--rz-tv-type-body-strong);
-  color: var(--rz-color-text-primary);
-}
-.averages {
-  margin-left: auto;
-  display: flex;
-}
-.avg {
-  display: flex;
-  align-items: center;
-  gap: var(--rz-spacing-xs);
-  white-space: nowrap;
-}
-.avg-label {
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
-}
-.avg-value {
-  font: var(--rz-tv-type-chart-value);
-  color: var(--rz-color-text-primary);
-}
-.avg-value.tinted {
-  color: inherit;
-}
 .table {
   flex: 1;
   min-height: 0;
 }
-/* Header key: the line style of the chart (dashed) then the target, on one line. */
-.head-key {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rz-spacing-xs);
-}
-/* Fixed geometry: 40 px long, 3 px thick, the chart line's stroke (chartGeometry TARGET_STROKE, dash 12 / 8). */
-.key {
-  flex: none;
-  width: 40px;
-  height: 3px;
-  background: repeating-linear-gradient(90deg, var(--rz-color-text-secondary) 0 12px, transparent 12px 20px);
+.head-chart {
+  padding-left: var(--rz-spacing-md);
 }
 .asset {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: var(--rz-spacing-xs);
   min-width: 0;
 }
+.state {
+  flex: none;
+}
 .name {
+  min-width: 0;
   font: var(--rz-tv-type-card-title);
   letter-spacing: var(--rz-tv-tracking-card-title);
   color: var(--rz-color-text-primary);
 }
-.sub {
+/* Flat state in the chart cell: plain text where the bar would be, no band and no status. Same 64 px block as the bars. */
+.idle {
   display: flex;
   align-items: center;
-  font: var(--rz-tv-type-content);
+  flex: 1;
+  gap: var(--rz-spacing-xs);
+  height: 64px; /* rz-raw: fixed geometry, the 64 px bar block of CycleBars */
+  margin-left: var(--rz-spacing-md);
+  font: var(--rz-tv-type-body);
   color: var(--rz-color-text-secondary);
-  white-space: nowrap;
 }
-/* Time to target, one line: [icon 32][value][word], all slots fixed, so values share one right edge and words one
-   left edge in every row, and the icon slot is reserved on "left" rows. Fixed geometry: value 136 px ("1h 35m"),
-   word 124 px ("overrun" in content, 32 px). Amber and red rows carry the warning and negative icon (A11Y). */
+/* Time to target, one line: [icon 32][time][word]. Time and word are left aligned in two columns, the word right
+   after the time with the same gap on every row, and the icon slot is reserved on "left" rows. Fixed geometry: time
+   slot 140 px ("1h 35m"). Amber and red rows carry the warning and negative icon (A11Y). */
 .delta {
   display: grid;
-  grid-template-columns: 32px 136px 124px;
+  grid-template-columns: 32px max-content; /* rz-raw: fixed geometry, icon slot; time and word are one inline group */
   align-items: center;
   column-gap: var(--rz-spacing-2xs);
   color: var(--rz-color-text-secondary);
 }
+/* Time and word: one inline group with a fixed gap, so the gap is the same on every row. */
+.delta .txt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--rz-spacing-xs);
+  white-space: nowrap;
+}
 .delta .num {
-  justify-self: end;
   font: var(--rz-tv-type-chart-value);
   font-variant-numeric: var(--rz-tv-figures-table);
   color: var(--rz-color-text-primary);
 }
 .delta .word {
-  text-align: start;
   font: var(--rz-tv-type-content);
 }
 .delta.warning,
@@ -726,9 +763,6 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? null : PHASE_STA
 .delta.negative,
 .delta.negative .num {
   color: var(--rz-color-status-negative-content);
-}
-.delta.inactive .num {
-  color: var(--rz-color-text-secondary);
 }
 .delta.none {
   display: block;
