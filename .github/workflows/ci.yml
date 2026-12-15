@@ -1,0 +1,31 @@
+name: CI
+
+# Runs the project checks (npm run gates) on every pull request into main.
+# Branch protection is configured in GitHub (Settings, Branches), not in this file:
+# add a rule for main that requires the "gates" check to pass before merging.
+# The job only runs in the personal repository, so the same file never runs by accident in another remote (for example the company one).
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    if: github.repository == 'jose-angel-qad/tv-slides'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run gates
