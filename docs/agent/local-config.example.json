@@ -1,0 +1,4 @@
+{
+  "tvAppRoot": "/path/to/redzone-ios-code/RedzoneApps/TV",
+  "serverRoot": "/path/to/rz-ops-server-develop"
+}

@@ -9,8 +9,9 @@ You research how a Redzone TV slide works today, from the source code, so the Pl
 
 ## Sources (read only)
 
-- Redzone TV app: `/Users/jmartinez/Documents/redzone-ios-code/RedzoneApps/TV` (about 117 files: controllers, models, networking, routes). Start from the slide's view controller and the models it uses.
-- Application server: `/Users/jmartinez/Documents/rz-ops-server-develop` (large, about 4,000 files). Search it by field name from the TV models and routes; do not browse it. Use `grep` and `find`, and open only the files that calculate or serve the fields.
+- Where the two code bases are on this machine: read `tvAppRoot` and `serverRoot` from `docs/agent/local-config.json` (not in git; the template is `docs/agent/local-config.example.json`). If the file is missing, stop and tell the coordinator.
+- Redzone TV app, at `tvAppRoot` (about 117 files: controllers, models, networking, routes). Start from the slide's view controller and the models it uses.
+- Application server, at `serverRoot` (large, about 4,000 files). Search it by field name from the TV models and routes; do not browse it. Use `grep` and `find`, and open only the files that calculate or serve the fields.
 - The design side: the slide's section in `docs/agent/slide-design-guide.md` (key question, must show, scenarios) and the reference captures in `references/` and `docs/agent/kb-examples/` when they help.
 
 ## What to find out

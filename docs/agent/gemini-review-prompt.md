@@ -6,12 +6,20 @@ Gemini receives only the text below and the screenshots. Never the plan, the cod
 
 ## Setup (checked in December 2026)
 
-- Binary: `$HOME/.local/bin/agy` (not on the agents' PATH, call it by full path). Sign-in is done once by the user with `agy login`.
-- Model: `gemini-4-hydrogen-high`. Never above `high` (`xhigh` is slower and spends more quota), never below `medium`. Models available: `agy models`.
+- Settings live in `docs/agent/pipeline-config.json` (`agyPath`, `geminiModel`, `geminiMinQuotaPercent`); read them there and change them only there.
+- Binary: `agyPath` (not on the agents' PATH, call it by full path). Sign-in is done once by the user with `agy login`.
+- Model: `geminiModel`. Never above `high` (`xhigh` is slower and spends more quota), never below `medium`. Models available: `agy models`.
 - Images: `agy` has no attach flag. Put the screenshots in the working directory and tell it to open them with its file viewing tool.
 - Safe run: `--mode plan` (no edits). Do not use `--dangerously-skip-permissions`. The prompt must say "answer directly, do not create plans or files, do not run commands"; otherwise plan mode writes a plan file instead of answering, or a shell command gets denied and nothing is returned.
-- Quota: the free account has a weekly limit (`agy usage`). One call costs about 3 to 5 percent. Run `node scripts/gemini-quota.mjs` first: exit 0 means 10 percent or more left; on 1 (under 10 percent), 2 (`agy` unavailable) or 3 (unreadable), skip Gemini and say so in the report.
+- Quota: the free account has a weekly limit (`agy usage`). One call costs about 3 to 5 percent. Run `node scripts/gemini-quota.mjs` first: exit 0 means `geminiMinQuotaPercent` or more is left; on 1 (under that), 2 (`agy` unavailable) or 3 (unreadable), skip Gemini and say so in the report.
 - Privacy: the screenshots leave the company to the Google account signed in on this machine. They contain sample content only. Never send real customer data or unreleased material that is not a slide screenshot.
+
+## Who does what
+
+- The coordinator gives the Reviewer the neutral slide context and the user's closed decisions for the slide, never the plan. Before a review loop it runs the quota check above and tells the user when the quota is low or unreadable.
+- The Reviewer runs the call after its own analysis, so Gemini does not anchor it, and checks every Gemini finding against the screenshot: accepted or rejected, each with a written reason. Only a confirmed finding can be blocking, and Gemini's own verdict never decides the Reviewer's.
+- If Gemini returns `QUESTION: AT RISK` or `WRONG`, the Reviewer puts it first in the "Gemini opinion" section and says so in its reply, and the coordinator relays it to the user before more rounds.
+- If Gemini is unavailable, the review goes on and the report says why. Gemini never blocks a review.
 
 ## How often
 
@@ -22,10 +30,10 @@ At most two calls per slide: round 1, and the last round (the one that returns P
 From a scratch folder `docs/agent/review/<slide>/round-<n>/gemini/` (gitignored) that holds the screenshots and the filled prompt as `prompt.txt`:
 
 ```bash
-$HOME/.local/bin/agy --mode plan --model gemini-4-hydrogen-high --print-timeout 240s -p "$(cat prompt.txt)"
+"<agyPath>" --mode plan --model "<geminiModel>" --print-timeout 240s -p "$(cat prompt.txt)"
 ```
 
-A call takes about 40 to 80 seconds. Save the output next to the prompt as `gemini-report.md`. If the call fails, times out, the quota is low or `agy` is missing, continue the review and write "Gemini unavailable: <reason>" in the report.
+Replace `<agyPath>` and `<geminiModel>` with the values from `docs/agent/pipeline-config.json` (expand `$HOME` in the path). A call takes about 40 to 80 seconds. Save the output next to the prompt as `gemini-report.md`. If the call fails, times out, the quota is low or `agy` is missing, continue the review and write "Gemini unavailable: <reason>" in the report.
 
 ## Template
 

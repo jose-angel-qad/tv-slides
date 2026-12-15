@@ -1,0 +1,5 @@
+{
+  "agyPath": "$HOME/.local/bin/agy",
+  "geminiModel": "gemini-4-hydrogen-high",
+  "geminiMinQuotaPercent": 10
+}
