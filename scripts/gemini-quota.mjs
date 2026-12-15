@@ -2,14 +2,28 @@
 // Exit codes: 0 = at least the minimum left, 1 = less than the minimum left,
 //             2 = agy is not available, 3 = agy answered but the quota could not be read.
 // Usage: node scripts/gemini-quota.mjs [--min 10]
-// AGY_PATH overrides the agy location (default: $HOME/.local/bin/agy). `agy usage` does not spend quota.
+// Settings come from docs/agent/pipeline-config.json (agyPath, geminiMinQuotaPercent). AGY_PATH overrides the agy location.
+// `agy usage` does not spend quota.
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const agy = process.env.AGY_PATH || join(homedir(), '.local/bin/agy')
+let config
+try {
+  config = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../docs/agent/pipeline-config.json'), 'utf8'))
+} catch (error) {
+  console.error(`gemini-quota: could not read docs/agent/pipeline-config.json (${error.message})`)
+  process.exit(3)
+}
+const agy = process.env.AGY_PATH || String(config.agyPath).replace(/^\$HOME(?=\/|$)/, homedir())
 
-let min = 10
+let min = Number(config.geminiMinQuotaPercent)
+if (!Number.isFinite(min)) {
+  console.error('gemini-quota: geminiMinQuotaPercent in docs/agent/pipeline-config.json must be a number')
+  process.exit(3)
+}
 const minIndex = process.argv.indexOf('--min')
 if (minIndex !== -1) {
   min = Number(process.argv[minIndex + 1])

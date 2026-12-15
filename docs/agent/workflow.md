@@ -26,7 +26,7 @@ Supporting files: `docs/agent/system-rules.md` (rules for Builder and Reviewer),
    - `PASS`: go to step 5.
    - `RETURN`: the Builder fixes the blocking findings, then a new Reviewer round.
    - `STOP`, or still `RETURN` after round 3: the coordinator stops and shows the user the three outputs (what each round changed, its verdict and findings, and the reviewer's alternatives). The user refines.
-   - **Gemini opinion.** The Reviewer also asks Gemini (round 1, and the last round if the slide changed; at most two calls per slide). The coordinator gives the Reviewer the neutral slide context and the user's closed decisions for this slide, never the plan. Gemini is advisory: the Reviewer accepts or rejects each finding with a reason. If Gemini returns `QUESTION: AT RISK` or `WRONG`, the coordinator relays it to the user before more rounds. If Gemini is unavailable, the review goes on.
+   - **Gemini opinion.** The Reviewer also asks Gemini as an advisory second opinion. All the rules (when, how, quota, privacy, what each role does with the answer) are in `docs/agent/gemini-review-prompt.md`.
 5. **User review.** The coordinator reports the Storybook URLs, what was built, the Reviewer's verdict and non-blocking findings. The user gives feedback.
 6. **Feedback.** Information or intent feedback goes to the Planner (then Builder and Reviewer again). Visual feedback goes to the Builder, then one Reviewer round. While iterating, no docs, audit or commits (see "Closing").
 7. **All scenarios.** When the user approves the first pass, the Builder builds every remaining scenario of the guide. One Reviewer round covers the new stories.
@@ -35,8 +35,8 @@ Supporting files: `docs/agent/system-rules.md` (rules for Builder and Reviewer),
 ## Rules for the coordinator
 
 - Give each agent only what it needs: the slide name, the paths of the files to read, and the user's answers. Do not paste long context into briefs.
-- The Reviewer never receives the plan. Gemini receives only the key question, the must show list, neutral slide context, the user's closed decisions and the screenshots.
-- Gemini runs through `agy` on the user's personal Google account with a weekly quota (about 3 to 5 percent per call). The coordinator runs `node scripts/gemini-quota.mjs` before a review loop (exit 0: 10 percent or more left; 1: less; 2: `agy` unavailable; 3: quota unreadable) and reports the remaining quota to the user when it is low or unreadable.
+- The Reviewer never receives the plan. What Gemini receives is in `docs/agent/gemini-review-prompt.md`.
+- Before a review loop the coordinator runs `node scripts/gemini-quota.mjs` and tells the user when the Gemini quota is low or unreadable (details in `docs/agent/gemini-review-prompt.md`).
 - Read `docs/agent/queue.md` at the start of a session and update it after each step (state, branch, pending question, date). `approved` and `published` belong to Ops: the coordinator never writes them.
 - When an agent replies `BLOCKED`, copy its question and options into the `Pending question` column of `docs/agent/queue.md` until the user answers, then clear it.
 - After each Reviewer round, save its report to `docs/agent/review/<slide-folder>/round-<n>/report.md` (gitignored), so the morning report can read it.
