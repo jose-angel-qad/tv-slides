@@ -7,17 +7,18 @@
 // title attribute. Off by default, so product names still wrap (INFO-23). Only Run speed's track header
 // uses it, an accepted exception decided by the user (the header sits above a two-lane track that needs
 // the height).
-// `large`: title in the slide-title role (lg, 44 px bold) for a slide whose card title names the measure (Counts).
-// Off by default, so other slides do not shift.
-// `baseline`: the title and the actions slot share one text baseline (a large title with a one-line verdict on the right). Off by default.
-const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean; large?: boolean; baseline?: boolean }>()
+// Every container title uses the chart-title role (36 px semibold, the only size for container titles, so it does
+// not compete with the 44 px slide title). The title and the actions slot share one text baseline.
+// The actions slot holds one line of summary at most (value in text/primary, the rest in text/secondary).
+// Legends never go in the header: they sit in a row under the card, outside it.
+const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean }>()
 </script>
 
 <template>
   <section class="rz-chart-card">
-    <header class="header" :class="{ baseline: props.baseline }">
+    <header class="header">
       <div class="heading">
-        <h2 class="title" :class="{ 'one-line': props.oneLine, large: props.large }" :title="props.oneLine ? props.title : undefined"><slot name="title">{{ props.title }}</slot></h2>
+        <h2 class="title" :class="{ 'one-line': props.oneLine }" :title="props.oneLine ? props.title : undefined"><slot name="title">{{ props.title }}</slot></h2>
         <p v-if="props.subtitle || $slots.subtitle" class="subtitle"><slot name="subtitle">{{ props.subtitle }}</slot></p>
       </div>
       <div class="actions"><slot name="actions" /></div>
@@ -42,12 +43,9 @@ const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean;
 }
 .header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--rz-spacing-lg);
-}
-.header.baseline {
-  align-items: baseline;
 }
 .heading {
   display: flex;
@@ -66,9 +64,6 @@ const props = defineProps<{ title: string; subtitle?: string; oneLine?: boolean;
   letter-spacing: var(--rz-tv-tracking-card-title);
   color: var(--rz-color-text-primary);
   min-width: 0;
-}
-.title.large {
-  font: var(--rz-tv-type-slide-title);
 }
 .one-line {
   overflow: hidden;

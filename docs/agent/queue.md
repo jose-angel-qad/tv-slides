@@ -25,20 +25,20 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 
 | Slide | State | Branch | Pending question | Updated |
 | --- | --- | --- | --- | --- |
-| Scoreboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| Leaderboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| Shift Dashboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| Run Dashboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| Up/Down Stream | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| Throughput Dashboard | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| Maintenance Status | not started | agent/slides | Definition pending | 2026-12-14 |
-| SPC Dashboard | not started | agent/slides | Definition pending | 2026-12-14 |
+| Scoreboard | researched | agent/slides | Researcher notes ready (source-notes). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| Leaderboard | researched | agent/slides | Researcher notes ready (source-notes). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| Shift Dashboard | researched | agent/slides | Researcher notes ready (source-notes). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| Run Dashboard | researched | agent/slides | Researcher notes ready (source-notes, with proposed key question). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| Up/Down Stream | researched | agent/slides | Researcher notes ready (source-notes, with proposed key question). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| Throughput Dashboard | researched | agent/slides | Researcher notes ready (source-notes, with proposed key question). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| Maintenance Status | not started | agent/slides | Blocked: not in the Knowledge Base and never researched. Researcher pass started 2026-12-16 to find what the code answers and which questions go to the product owner. | 2026-12-16 |
+| SPC Dashboard | not started | agent/slides | Blocked: not in the Knowledge Base and never researched. Researcher pass started 2026-12-16 to find what the code answers and which questions go to the product owner. | 2026-12-16 |
 
 ### Single location
 
 | Slide | State | Branch | Pending question | Updated |
 | --- | --- | --- | --- | --- |
-| Pareto | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Pareto | published | main | - | 2026-12-16 |
 | Counts | published | main | - | 2026-12-14 |
 | Hourly OEE | published | main | - | 2026-12-14 |
 | Hourly Counts | published | main | - | 2026-12-14 |
@@ -52,8 +52,8 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 | Line Balance | published | main | - | 2026-12-14 |
 | Run Throughput | published | main | - | 2026-12-14 |
 | Shift Throughput | published | main | - | 2026-12-14 |
-| Operations | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
-| X-Bar R | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Operations | researched | agent/slides | Researcher notes ready (source-notes, with proposed key question). Next: Planner, which picks the form from the data. | 2026-12-15 |
+| X-Bar R | researched | agent/slides | Researcher notes ready (source-notes, with proposed key question). Next: Planner, which picks the form from the data. | 2026-12-15 |
 
 ### Other
 
@@ -67,5 +67,6 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 ## Notes
 
 - The Cycles, Discrete, Hourly and Line Balance slides were redesigned with the five-agent pipeline. No slide is in `pending approval` right now.
-- Slides sent back to `not started` on December 15, 2026 (Scoreboard, Leaderboard, Shift Dashboard, Run Dashboard, Up/Down Stream, Throughput Dashboard, Pareto, Run (Fast Cycles), Shift (Fast Cycles), Operations, X-Bar R): they were designed before the Researcher had the code context, and the Multiple location ones copy earlier slides and force cards where a table or another component may fit better. Each one goes through Researcher, Planner and Builder again; the old build is only a starting point.
+- Slides sent back to `not started` on December 15, 2026 (Scoreboard, Leaderboard, Shift Dashboard, Run Dashboard, Up/Down Stream, Throughput Dashboard, Pareto, Run (Fast Cycles), Shift (Fast Cycles), Operations, X-Bar R), then researched the same day; Run (Fast Cycles) and Shift (Fast Cycles) were rebuilt and published on December 16, 2026: they were designed before the Researcher had the code context, and the Multiple location ones copy earlier slides and force cards where a table or another component may fit better. Each one goes through Researcher, Planner and Builder again; the old build is only a starting point.
+- SPC Dashboard stays under Multiple location (it already is in this table and in the Slide Design Guide).
 - Highlight and Company Inherited Highlight are one slide with an inherited variant, as in Storybook.

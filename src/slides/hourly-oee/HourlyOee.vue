@@ -6,9 +6,9 @@ import { formatPercent, formatPercentTick } from '../../utils/format'
 import { useElementSize } from '../../utils/useElementSize'
 import type { HourlyOeeData } from './types'
 
-// Round 5 (user feedback): the card title is the measure only, large (slide-title role, 44 px bold, ChartCard `large`):
+// Round 5 (user feedback): the card title is the measure only, in the container title role (chart-title, 36 px semibold):
 // "OEE per hour". The verdict ("5 of 6 hours on target") moves to the right of the card header as a quiet neutral line
-// (body-strong, text/secondary) on the same baseline (ChartCard `baseline`). It stays neutral even when hours are
+// (count in text/primary, the rest in text/secondary) on the same baseline. It stays neutral even when hours are
 // below target: the below-target bars and their icons carry the exception, so the verdict does not repeat the color.
 // Overrides the title text in the plan below.
 // Design plan (round 3: redesign from the code facts in docs/agent/source-notes/hourly-oee.md)
@@ -151,12 +151,12 @@ const answer = computed(() => {
   const met = done.filter((h) => round1(h.value!) >= round1(h.target!)).length
   return { met, total: done.length }
 })
-// Header (round 5): the card title is the measure only, large (44 px) at the left; the verdict is a quiet neutral line
-// at the right on the same baseline. The below-target bars and their icons carry the exception, not the text color.
+// Header (round 5): the card title is the measure only (36 px container title); the verdict is one summary line
+// at the right on the same baseline (count in text/primary, the rest in text/secondary). The below-target bars and their icons carry the exception, not the text color.
 const title = 'OEE per hour'
 const verdict = computed(() => {
   const { met, total } = answer.value
-  return total === 0 ? 'First hour in progress' : `${met} of ${total} ${total === 1 ? 'hour' : 'hours'} on target`
+  return total === 0 ? { value: '', rest: 'First hour in progress' } : { value: `${met} of ${total}`, rest: ` ${total === 1 ? 'hour' : 'hours'} on target` }
 })
 
 const chartEl = ref<HTMLElement | null>(null)
@@ -165,9 +165,9 @@ const { width, height } = useElementSize(chartEl)
 
 <template>
   <div class="rz-hourly-oee">
-    <ChartCard class="chart" :title="title" large baseline>
+    <ChartCard class="chart" :title="title">
       <template #actions>
-        <span class="verdict">{{ verdict }}</span>
+        <p class="summary"><span v-if="verdict.value" class="summary-value">{{ verdict.value }}</span>{{ verdict.rest }}</p>
       </template>
       <div ref="chartEl" class="chart-area">
         <HourlyBarChart
@@ -200,10 +200,16 @@ const { width, height } = useElementSize(chartEl)
   min-width: 0;
   min-height: 0;
 }
-.verdict {
-  font: var(--rz-tv-type-body-strong);
+/* Container summary (one line, right side of the header): the rest in text/secondary body, the value in text/primary. */
+.summary {
+  margin: 0;
+  font: var(--rz-tv-type-body);
   color: var(--rz-color-text-secondary);
   white-space: nowrap;
+}
+.summary-value {
+  font: var(--rz-tv-type-card-title);
+  color: var(--rz-color-text-primary);
 }
 .chart-area {
   flex: 1;

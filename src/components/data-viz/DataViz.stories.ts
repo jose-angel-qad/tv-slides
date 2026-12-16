@@ -14,6 +14,8 @@ import CycleHistoryCells from './CycleHistoryCells.vue'
 import CycleBars from './CycleBars.vue'
 import CurrentCycleText from './CurrentCycleText.vue'
 import { formatCycleTime } from '../../slides/_shared/cycleTiming'
+import ProblemMarker from './ProblemMarker.vue'
+import BarCell from './BarCell.vue'
 import CycleTargetGuides from './CycleTargetGuides.vue'
 import { cycleScaleMax } from './chartGeometry'
 
@@ -76,6 +78,8 @@ export const Legend: StoryObj = {
         <ChartLegendItem type="below-target" label="Below target" />
         <ChartLegendItem type="in-progress" label="In progress" />
         <ChartLegendItem type="target" label="Target" />
+        <ChartLegendItem type="category" swatch-color="var(--rz-color-status-negative-content)" label="Availability" />
+        <ChartLegendItem type="marker" shape="asterisk" label="Planned" />
       </ul>
     </StoryFrame>`,
   }),
@@ -153,6 +157,47 @@ export const Bars: StoryObj = {
     components: { StoryFrame, BarList },
     setup: () => ({ barRows }),
     template: `<StoryFrame :width="1400"><BarList :rows="barRows" :target="40" /></StoryFrame>`,
+  }),
+}
+
+// Bar list, behind variant (Top problems): the bar is the label's background, the count before the name, the value
+// outside. Long names wrap, a tiny value keeps a stub, a zero value draws no bar.
+const behindRows = [
+  { id: '1', prefix: '9 ×', label: 'Waiting for materials', value: 247, valueText: '4m', marker: { shape: 'circle', color: 'var(--rz-color-status-negative-content)' } },
+  { id: '2', prefix: '6 ×', label: 'Connector does not seat on the first try', value: 142, valueText: '2m', marker: { shape: 'asterisk', color: 'var(--rz-color-status-warning-content)' } },
+  { id: '3', prefix: '2 ×', label: 'Torque tool fault', value: 96, valueText: '2m', marker: { shape: 'circle', color: 'var(--rz-color-data-neutral)' } },
+  { id: '4', prefix: '1 ×', label: 'Label jam', value: 20, valueText: '<1m', marker: { shape: 'circle' } },
+  { id: '5', prefix: '1 ×', label: 'Scanner reset', value: 0, valueText: '0m', marker: { shape: 'circle', color: 'var(--rz-color-text-primary)' } },
+]
+export const BarsBehind: StoryObj = {
+  name: 'Bar list, behind',
+  render: () => ({
+    components: { StoryFrame, BarList },
+    setup: () => ({ behindRows }),
+    template: `<StoryFrame :width="605"><BarList variant="behind" :rows="behindRows" /></StoryFrame>`,
+  }),
+}
+
+// Problem marker: circle (unplanned) and asterisk (planned) in the four type colors and with no type.
+export const Markers: StoryObj = {
+  name: 'Problem marker',
+  render: () => ({
+    components: { StoryFrame, ProblemMarker },
+    template: `<StoryFrame :width="600"><div style="display: flex; gap: 24px; align-items: center">
+      <ProblemMarker color="var(--rz-color-status-negative-content)" /><ProblemMarker color="var(--rz-color-status-warning-content)" /><ProblemMarker color="var(--rz-color-data-neutral)" /><ProblemMarker color="var(--rz-color-text-primary)" /><ProblemMarker />
+      <ProblemMarker shape="asterisk" color="var(--rz-color-status-negative-content)" /><ProblemMarker shape="asterisk" color="var(--rz-color-status-warning-content)" /><ProblemMarker shape="asterisk" color="var(--rz-color-data-neutral)" /><ProblemMarker shape="asterisk" color="var(--rz-color-text-primary)" /><ProblemMarker shape="asterisk" />
+    </div></StoryFrame>`,
+  }),
+}
+
+// Bar cell: one bar and its value inside a table cell, three rows on one shared scale (largest, middle, short stub).
+export const BarCellStory: StoryObj = {
+  name: 'Bar cell',
+  render: () => ({
+    components: { StoryFrame, BarCell },
+    template: `<StoryFrame :width="900"><div style="display: flex; flex-direction: column; gap: 24px">
+      <BarCell :value="905" :max="905" number="905" unit="cases" time="1h 5m" /><BarCell :value="380" :max="905" number="380" unit="cases" time="27m" /><BarCell :value="12" :max="905" number="12" unit="cases" /><BarCell :value="0" :max="905" number="130" unit="cases" time="22m" muted />
+    </div></StoryFrame>`,
   }),
 }
 

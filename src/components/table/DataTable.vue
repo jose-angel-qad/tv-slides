@@ -11,6 +11,7 @@ import { computed } from 'vue'
 //   edge and the last at its right edge (the sheet padding). Header: Inter 28, text/secondary, one
 //   line; replace it with `head-<key>`. Cells render from `cell-<key>` (props: row); without a slot the
 //   raw value shows. No first-column special case: the name is a normal slot.
+// - `header` (default true): false removes the column header row (no empty strip; the rows start at the top edge).
 // - Sunken section: columns with `sunken` share one deeper surface (surface/sunken, deeper than the card)
 //   behind their cells and layers, header included. `divider` draws a thick 4 px line on a column's left edge.
 // - Rows: `fill` shares the height between `rowMin` and `rowMax` (equal rows); without it rows hug
@@ -54,8 +55,10 @@ const props = withDefaults(
     overlayBreaks?: string[]
     /** Minimum height of a group row, px (default 56; Shift (Fast Cycles) gives 72 when there is room). */
     groupMin?: number
+    /** false: no column header row (the card title and the cells explain themselves, Pareto). Default true. */
+    header?: boolean
   }>(),
-  { fill: true, rowMin: 88, rowMax: 148, groupMin: 56 },
+  { header: true, fill: true, rowMin: 88, rowMax: 148, groupMin: 56 },
 )
 const tracks = computed(() => props.columns.map((c) => c.width ?? 'minmax(0, 1fr)').join(' '))
 const overlayIndex = computed(() => (props.overlayColumn ? props.columns.findIndex((c) => c.key === props.overlayColumn) : -1))
@@ -102,12 +105,12 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
 <template>
   <div
     class="rz-data-table"
-    :class="{ fill: props.fill }"
+    :class="{ fill: props.fill, 'no-head': !props.header }"
     role="table"
     :style="{ '--tracks': tracks, '--row-tracks': rowTracks, '--group-min': `${props.groupMin}px`, '--row-min': `${props.rowMin}px`, '--row-max': `${props.rowMax}px` }"
   >
     <div v-for="(sg, si) in sunkenSegments" :key="`sunken-${si}`" class="sunken" aria-hidden="true" :style="{ gridColumn: sg.col, gridRow: sg.row }" />
-    <div class="tr" role="row">
+    <div v-if="props.header" class="tr" role="row">
       <div
         v-for="(c, ci) in props.columns"
         :key="c.key"
@@ -202,6 +205,9 @@ const layerPadR = computed(() => (overlayIndex.value === props.columns.length - 
 /* Dividers between body rows: a top border on every body cell except the first row's. */
 .tr + .tr + .tr .td {
   border-top: 1px solid var(--rz-color-border-subtle);
+}
+.no-head .tr + .tr .td {
+  border-top: 1px solid var(--rz-color-border-subtle); /* rz-raw: 1 px row divider, as the others */
 }
 .tr + .tr + .tr .td.after-group {
   border-top: 0;

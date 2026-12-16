@@ -16,6 +16,7 @@ import celebration from '@material-symbols/svg-600/outlined/celebration.svg?raw'
 import person from '@material-symbols/svg-600/outlined/person.svg?raw'
 import image from '@material-symbols/svg-600/outlined/image.svg?raw'
 import inbox from '@material-symbols/svg-600/outlined/inbox.svg?raw'
+import checkCircle from '@material-symbols/svg-600/outlined/check_circle.svg?raw'
 import checklist from '@material-symbols/svg-600/outlined/checklist.svg?raw'
 // Label icon (Cycle run card): the clock before the average. Outlined, not status.
 import schedule from '@material-symbols/svg-600/outlined/schedule.svg?raw'
@@ -53,6 +54,7 @@ const ICONS = {
   person,
   image,
   inbox,
+  check_circle: checkCircle,
   checklist,
   schedule,
   front_hand_fill: frontHandFill,

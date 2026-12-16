@@ -4,6 +4,27 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 16, 2026: one container header</h2>
+    <ul>
+      <li>Foundations: new size <code>font/size/md-plus</code> (<code>--rz-tv-font-size-md-plus</code>, 36 px), used only by the Chart card title role (<code>chart-title</code>, Geist SemiBold, line height 40, tracking -1%). Container titles no longer match the 44 px slide title, so the two do not compete. The scale now has 6 sizes.</li>
+      <li>Chart card: the <code>large</code> prop (44 px title) is removed and every container title uses 36 px; the title and the actions slot always share one text baseline (the <code>baseline</code> prop is removed). Counts, Hourly counts, Hourly OEE, Units per man hour and Line balance no longer pass them.</li>
+      <li>Actions slot: one line of summary at most, the value in <code>text/primary</code> (card title role) and the rest in <code>text/secondary</code> (body). Counts and Line balance drop their two line column; Hourly counts, Hourly OEE and Units per man hour set the count in primary ("6 of 10 hours on target"); Leaderboard's points key follows the same pattern.</li>
+      <li>Legends always sit in a row under the card, outside it, with the Chart legend item. Shift throughput, Run throughput and Discrete station (Top problems) moved theirs out of the card. Run throughput's template (T3 Hero + support) now stacks the chart card and an optional legend row; the sheet's bottom padding is 24 like Pareto, Run and Shift (Fast Cycles).</li>
+    </ul>
+    <h2>December 16, 2026: Pareto round 4.2</h2>
+    <ul>
+      <li>Pareto: the type after each name is the tablet's short word (Avl, Perf, Qual, Unalloc); the legend keeps the full words. Output and time sit in aligned columns at the right edge of the Output lost cell (tabular figures), no longer at the end of each bar.</li>
+      <li>Bar cell: <code>valueText</code>, <code>extra</code> and <code>roomChars</code> are replaced by <code>number</code>, <code>unit</code>, <code>time</code>, <code>numberChars</code>, <code>unitChars</code> and <code>timeChars</code> (fixed figure columns).</li>
+    </ul>
+    <h2>December 16, 2026: Pareto round 4.1</h2>
+    <ul>
+      <li>Pareto: no column header, one label at the end of each bar with output and time ("380 cases · 27m"), the problems not shown folded into a last muted row, the legend under the card (Color and Shape groups, one divider) and the problem type written after each name (not color alone). Empty state uses the Empty state message with <code>check_circle</code>.</li>
+      <li>Bar cell: new <code>extra</code> (time, text/secondary), <code>muted</code> and <code>roomChars</code> (room kept for the longest label). Chart legend item: new types <code>category</code> (square in <code>swatchColor</code>) and <code>marker</code> (Problem marker, <code>shape</code>). Data table: new <code>header</code> prop (false removes the header row; default unchanged). Icon: <code>check_circle</code> (outlined) added.</li>
+    </ul>
+    <h2>December 16, 2026: Pareto round 4 (first pass)</h2>
+    <ul>
+      <li>New: Bar cell (Data viz), one 32 px neutral bar with its value at the end, on a shared scale, for a table cell. Pareto is rebuilt as one Data table inside a Chart card: Problem (marker, count, name), Output lost (Bar cell, the row hero) and Time lost, with the legend under the title and the total in the card header.</li>
+    </ul>
     <h2>December 16, 2026: OEE per asset (Run round 5.9, Shift round 4.3)</h2>
     <ul>
       <li>Metric cell: <code>fixed</code> prop, a fixed 176 px width left aligned in its column (icon plus a three digit value with the percent sign, "120%"), so a short value does not leave a wide empty badge. Run and Shift (Fast Cycles) use it for the per asset OEE in a 288 px column; the dash cell has the same width.</li>

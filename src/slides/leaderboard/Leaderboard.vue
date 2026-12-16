@@ -59,7 +59,7 @@ const rows = computed<BarListRow[]>(() =>
 <template>
   <div class="rz-leaderboard">
     <ChartCard :title="title">
-      <template #actions><span class="key">Points per hour: 4, 2, 1 or 0</span></template>
+      <template #actions><p class="key">Points per hour: <span class="key-value">4, 2, 1 or 0</span></p></template>
       <div class="list">
         <BarList :rows="rows" :max="Math.max(top, 1)" :label-width="560" />
       </div>
@@ -75,8 +75,14 @@ const rows = computed<BarListRow[]>(() =>
   display: grid;
 }
 .key {
+  margin: 0;
   font: var(--rz-tv-type-body);
   color: var(--rz-color-text-secondary);
+  white-space: nowrap;
+}
+.key-value {
+  font: var(--rz-tv-type-card-title);
+  color: var(--rz-color-text-primary);
 }
 .list {
   flex: 1;

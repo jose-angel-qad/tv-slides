@@ -13,7 +13,7 @@ const scale = [
   { role: 'Clock time', style: 'clock/time', token: 'clock-time', family: 'Geist', weight: 'SemiBold', size: 'lg (44)', lh: 'lg (52)', tracking: '-1%', sample: '8:20 PM' },
   { role: 'Clock date', style: 'clock/date', token: 'clock-date', family: 'Geist', weight: 'Regular', size: 'sm (28)', lh: '2xs (34)', tracking: '0', sample: 'Wed, Nov 18' },
   { role: 'Card title', style: 'card/title', token: 'card-title', family: 'Geist', weight: 'Medium', size: 'md (32)', lh: 'sm (40)', tracking: '-1%', sample: 'Estimated finish' },
-  { role: 'Chart card title', style: 'chart/title', token: 'chart-title', family: 'Geist', weight: 'SemiBold', size: 'md (32)', lh: 'sm (40)', tracking: '-1%', sample: 'Cases per hour' },
+  { role: 'Chart card title', style: 'chart/title', token: 'chart-title', family: 'Geist', weight: 'SemiBold', size: 'md-plus (36)', lh: 'sm (40)', tracking: '-1%', sample: 'Cases per hour' },
   { role: 'Chart value label', style: 'chart/value', token: 'chart-value', family: 'Geist', weight: 'SemiBold', size: 'md (32)', lh: 'xs (36)', tracking: '0', sample: '453' },
   { role: 'Chart target value', style: 'chart/target-value', token: 'chart-target-value', family: 'Geist', weight: 'SemiBold', size: 'sm (28)', lh: '2xs (34)', tracking: '0', sample: '440' },
   { role: 'Status band text', style: 'status/band', token: 'status-band', family: 'Inter', weight: 'SemiBold', size: 'md (32)', lh: 'sm (40)', tracking: '0', sample: '6 ahead of plan' },
@@ -24,7 +24,7 @@ const scale = [
 ]
 
 // Global layer: Figma variables in the "TV type" collection, bound to every text style.
-const sizes = [['sm', 28], ['md', 32], ['lg', 44], ['xl', 104], ['2xl', 136]]
+const sizes = [['sm', 28], ['md', 32], ['md-plus', 36], ['lg', 44], ['xl', 104], ['2xl', 136]]
 const lineHeights = [['2xs', 34], ['xs', 36], ['sm', 40], ['md', 48], ['lg', 52], ['xl', 104], ['2xl', 136]]
 </script>
 
@@ -57,7 +57,7 @@ const lineHeights = [['2xs', 34], ['xs', 36], ['sm', 40], ['md', 48], ['lg', 52]
       <li><strong>Proportional figures by default.</strong> Values change only when the slide changes, never while it is on screen, so nothing shifts in front of the viewer. Proportional figures space large values evenly (no gap after a 1). In Figma, text styles use Numbers: Proportional uppercase/lining.</li>
       <li><strong>Tabular figures in two cases</strong> (Guidelines, A11Y-05): the clock, which changes every minute (<code>--rz-tv-figures-clock-time</code>), and numbers in table columns that people compare top to bottom (<code>--rz-tv-figures-table</code>). Any new table uses <code>font-variant-numeric: var(--rz-tv-figures-table)</code> on its numeric cells. In Figma, use Numbers: Monospace uppercase/lining for these.</li>
       <li>Letter spacing: KPI values and the slide title use -2% (<code>--rz-tv-letter-spacing-tight</code>); card and chart titles and the clock use -1% (<code>--rz-tv-letter-spacing-snug</code>). Tracking is in em, so set it on the element that has the font, never on a parent.</li>
-      <li><strong>Reuse before adding.</strong> The scale has 5 sizes. 104 and 136 are reserved for KPI values. A new role picks an existing size and line height; it never adds a one-off size.</li>
+      <li><strong>Reuse before adding.</strong> The scale has 6 sizes. 36 (<code>md-plus</code>) is reserved for container titles. 104 and 136 are reserved for KPI values. A new role picks an existing size and line height; it never adds a one-off size.</li>
     </ul>
 
     <h2>Global layer: sizes and line heights</h2>
