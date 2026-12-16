@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import XBarR from './XBarR.vue'
 import { slideRender } from '../_shared/slideStory'
-import { xBarRNegative, xBarRPositive } from './mock'
+import { xBarRInControl, xBarROutOfControl } from './mock'
 import type { XBarRData } from './types'
 
-// X-Bar R (Single location). Status: Pending approval (round 2).
-// Key question: is this characteristic in control? Hero: points outside the control limits with the
-// control status in the Status band; X-bar and range charts on the left; Cpk, Cp and spec limits.
-// Positive: in control. Negative: out of control, Cpk below target, long names.
+// X-Bar R (Single location). Key question: is this characteristic in control?
+// Hero: the control status of the latest sample; X-bar and Range charts share one time axis; Cpk and Cp.
+// First pass: in control, and out of control (limit rule and pattern rule, long name).
 const meta: Meta<{ data: XBarRData }> = {
   title: 'Slides/Single location/X-Bar R',
   ...slideRender<XBarRData>(XBarR, 'X-Bar R'),
@@ -15,5 +14,5 @@ const meta: Meta<{ data: XBarRData }> = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Positive: Story = { name: 'Positive, in control', args: { data: xBarRPositive } }
-export const Negative: Story = { name: 'Negative, out of control', args: { data: xBarRNegative } }
+export const InControl: Story = { name: 'In control', args: { data: xBarRInControl } }
+export const OutOfControl: Story = { name: 'Out of control', args: { data: xBarROutOfControl } }

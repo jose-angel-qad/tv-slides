@@ -1,222 +1,152 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import ChartCard from '../../components/card/ChartCard.vue'
-import KpiTile from '../../components/card/KpiTile.vue'
-import type { FillStatus } from '../../components/status/status'
-import FactCard, { type Fact } from '../../components/card/FactCard.vue'
-import LineChart from '../../components/data-viz/LineChart.vue'
-import EmptyState from '../../components/feedback/EmptyState.vue'
-import MaterialIcon from '../../components/icon/MaterialIcon.vue'
-import StatusIcon from '../../components/status/StatusIcon.vue'
-import { formatCount, formatDuration, formatPercent, formatPercentTick, formatTime } from '../../utils/format'
-import { useElementSize } from '../../utils/useElementSize'
-import type { OpenItem, OperationsData } from './types'
-
-// Design plan (round 2)
+// Design plan, round 4 (2026-12-16). Replaces round 3. Built from docs/agent/source-notes/operations.md (code facts)
+// and the user's final decisions of 2026-12-16: (1) the per minute count chart is removed (the Counts slide shows it)
+// and its space goes to what needs action; (2) the shift OEE keeps the product's four target levels (star, green,
+// amber, red), each with its own icon and word; (3) Data sheets and Maintenance are hidden when the customer does not
+// have Compliance or Reliability (PROVISIONAL: the server gating is not confirmed, the design decides).
 //
-// Question: what needs attention on this line right now? (guide, kept)
-// Answer (hero): "Needs attention", the number of open items, with the most severe one in the
-// Status band (the slide's one primary feedback): a breakdown is negative, a problem or a pending
-// data sheet is a warning, nothing open is positive. Under it, the items themselves, most severe and
-// oldest first; each says what it is in words and with its icon: breakdown (negative), problem
-// (warning), pending data sheet (neutral checklist icon), and how long it has been open.
+// ---------------------------------------------------------------------------------------------
+// Question (refined; replaces the guide's "What needs attention on this line right now?")
+// "What is waiting for someone to act on at this line, and is the run on schedule?"
+// Why: the guide's question was written before the code facts. "Attention" was read as breakdowns, but the slide
+// has no breakdown count (breakdowns only exist as a full screen takeover, out of scope here). What the slide really
+// holds is two things: work waiting for a person (problems without a reason, data sheets, maintenance checks) and
+// the run's standing (units ahead or behind, shift OEE level, progress and time left). With the chart removed the
+// waiting work is the only part a person can act on from the floor, so it leads; the run standing is the context.
+// Researcher's proposal ("Is this line on plan, and what is waiting...") is kept in substance with the order flipped.
+//
+// ---------------------------------------------------------------------------------------------
+// Understanding
+// Data (field: meaning; source = source note calc N unless stated):
+// - problemsWaiting: problems of the current shift with no reason (problem type) yet. Non-cycle lines: only problems
+//   with no asset; cycle lines: all. 0 with no shift. NOT breakdowns. (calc 4)
+// - dataSheetsOpen: open data sheets at this line whose template is flagged "include in operations page", plus open
+//   sheets assigned to the line's companion user. Maintenance checks excluded. Does not depend on the shift. (calc 5)
+// - maintenanceOpen: open maintenance check data sheets at this line with the same flag. (calc 6)
+// - compliance, reliability (new booleans): module flags. Not sent by the TV API today (configuration, Not confirmed).
+// - unitsVsSchedule: run output minus min(planned quantity, standard rate x run target % x run time without planned
+//   downtime). Signed, whole number, run unit of measure (for example "EA", "POUCH"). Product hides it when the run
+//   reached its planned quantity and shows exactly 0 as a red "-0". (calc 1)
+// - shiftOee (percent, one decimal in the capture) and oeeLevel (victory status: star, green, amber, red; only green
+//   or red when the enterprise has no target offsets). The level may be judged on OAE when the target is OAE while
+//   the number is OEE (inconsistency, open). Target values themselves are not part of the slide data. (calc 2)
+// - run: product name (run name, or run id, SKU and product name), completed (output) and planned quantity, progress
+//   = completed / planned clamped 0..1, timeLeft = (planned - completed) / target rate (hours and minutes), hidden
+//   when complete, 0 when the target rate is 0. (calc 3)
+// - shift start time (the time next to the sunrise icon), product image, page background by line status. (calc 2, 11)
+// - Breakdown call and countdown clock: full screen takeovers. (calc 9, 10) Out of scope (see Not shown).
+//
+// Intent: the slide is the line's to-do board for the crew and the lead. The counts say what is waiting for a person
+// (reasons to pick, sheets to fill, checks to do). The run facts say whether the run keeps its schedule and how the
+// shift is doing against its targets, so the crew knows how urgent the waiting work is.
+//
+// Required elements (final must show, refined from the guide and the Researcher's list):
+// 1. Problems waiting for a reason (count).  2. Open data sheets (count, Compliance only).
+// 3. Open maintenance checks (count, Reliability only).  4. Units ahead or behind schedule for the current run.
+// 5. Shift OEE with its target level (star, green, amber, red).  6. Current product, progress to planned quantity and
+// time left. Removed from the guide's list: count trend (user decision 1), breakdowns (no such data on the slide).
+//
+// ---------------------------------------------------------------------------------------------
+// Answer (hero): the "Waiting for action" card, left and largest. One row per counter, count first in the KPI
+// primary value role (Geist Bold), then the label in the card title role. A Status band at the top of the card is
+// the slide's one primary feedback (INFO-05) and says it in words:
+// - any count above 0: warning, "{n} items waiting" (sum of the rows shown; "1 item waiting");
+// - all counts 0: positive, "Nothing waiting".
+// Why: the question asks first what is waiting; the counts are the only data that say it and the band turns them into
+// one verdict readable in under 5 seconds.
+// Severity: a count above 0 is warning (work waiting for a person), not negative. The product turns it solid red and
+// pulsing; red stays for being behind schedule and for the red OEE level. No pulsing (no attention motion on TV).
 //
 // Must show, mapped:
-// - Open problems; breakdowns (with Reliability); pending data sheets (with Compliance): the count,
-//   the band and the list.
-//   With Reliability or Compliance off, those kinds are left out.
-// - Units against plan, OEE, product and ETA: Fact card (status only when behind plan or below target;
-//   the product is the context of the ETA and wraps).
-// - Count trend: a compact line chart with the target rate.
+// 1. Problems: hero row "Problems waiting for a reason" (the full words, so it is not read as breakdowns). Row icon
+//    `flag` (identity, outlined, text/secondary). Count above 0: warning triangle + count in warning content color.
+//    Count 0: "None" in text/secondary, neutral, no icon (no green, no check).
+// 2. Data sheets: hero row "Data sheets open", icon `assignment`, same rules. Hidden when compliance is false.
+// 3. Maintenance: hero row "Maintenance checks open", icon `build`, same rules. Hidden when reliability is false.
+//    Rows have a fixed height (one third of the card body); with fewer rows the card keeps its size and the empty
+//    space stays at the bottom (no stretching, no filler). With only Problems, the band reads "{n} problems waiting".
+// 4. Units vs schedule: Stat tile, title "Run schedule", value "390 EA" + word "behind" or "ahead". Behind: negative
+//    status line "Behind schedule" with the octagon. Ahead: neutral, no status (status economy). Exactly 0: "On
+//    schedule", neutral (fixes the product's red "-0"). Run complete: "Run complete", neutral. Target rate 0 or
+//    missing: "No target rate", neutral (the product would show every unit as ahead, a false green).
+// 5. Shift OEE: Stat tile, title "Shift OEE", value "96.0%", status line always shown with the level's icon and word:
+//      star  -> icon `star` (filled), positive content color, word "Above stretch target"
+//      green -> `check_circle`, positive content, "On target"
+//      amber -> `warning`, warning content, "Below target"
+//      red   -> `dangerous`, negative content, "Below minimum"
+//    Offsets disabled (two levels): green "On target", red "Below target" (there is no minimum then).
+//    Exception, stated on purpose: Run (Fast Cycles) uses two states per asset (no amber, no star) because the four
+//    level rule does not reach the TV per asset. Here the shift's victory status does reach the TV, so the four levels
+//    are the product's own verdict (user decision 2). It also breaks status economy (a secondary tile shows a positive
+//    status): accepted because the star is the slide's only sense of play and green tells it apart from the star.
+//    Tokens: no new color. Star uses status/positive/content: it is a stronger "met"; the filled star shape and the
+//    word carry the difference, so it is never color alone. A yellow star token would add a third layer outside the
+//    semantic status set and fail contrast on the light surface.
+// 6. Product, progress and time left: shared run card on top, full width. Product name in the card title role, wraps
+//    to two lines, never truncated; run id and SKU as the code. Progress bar (ProgressBar sm) with "4,210 of 12,000
+//    EA". Right group: clock icon, "Time left", "7h 5m". Complete: "Run complete" replaces time left, bar full.
 //
 // Not shown:
-// - Icon tiles for Problems, Data sheets and Maintenance with no counts (current product): replaced
-//   by the items themselves.
-// - Sunrise time (current product): meaning unknown (questions.md).
-// - Product image.
+// - Per minute count chart and its standard rate line: user decision 1, the Counts slide already shows them.
+// - Shift start time and sunrise icon: answers no must show item; "Shift OEE" already names the window.
+// - Product image: decoration, the name says it (and long names need the width).
+// - Red pulsing tiles: replaced by warning icon and color, no motion.
+// - Page background by line status (stopped red, slow orange): a frame effect, mostly hidden; line state belongs to
+//   the run state slides. Out of scope.
+// - Breakdown call and countdown clock takeovers: not asked; assumed out of scope (open question in questions.md).
+// - Victory points (4, 2, 1, 0): the product does not show them on this slide.
+// - Left slide carousel: optional TV setting, not part of the slide.
 //
 // Layout options:
-// a) KPI tiles on top, list below (round 1): the answer sat under three numbers.
-// b) Count trend as the hero (current product): it does not say what needs attention.
-// c) Attention count and list on the left; facts and trend on the right. Chosen: the answer is the
-//    largest number on screen and is read first (left), the items explain it, the context sits beside.
-const props = defineProps<{ data: OperationsData }>()
-const d = computed(() => props.data)
+// a) Three count tiles in a row on top, run facts below: three equal tiles read as three heroes; the band has no home.
+// b) Product layout: counters in a narrow left column, tiles on top: the counters are the answer and get the least room.
+// c) Chosen: run card across the top (short strip, the long product name needs the width); below it, left about 60%
+//    the "Waiting for action" card (Status band on top, rows below); right about 40% two stacked Stat tiles, "Run
+//    schedule" over "Shift OEE". The answer is the largest block and reads first; the band says it in words; the run
+//    context sits on top and right without competing (secondary type roles).
+// Container titles in the card title role (36 px, md-plus) as in the approved slides; tiles use the Stat tile frame.
+// Graphic references: Run (Fast Cycles) for the shared run card on top; Shift Throughput and Discrete location for
+// Stat tiles with a status line footer; Run Throughput for the Status band finish; Pareto for the empty state.
+// Layout reuse: only the run card strip (same data shape: product, progress, one timing fact). No other layout reused:
+// no approved slide answers a "what is waiting" question with counts.
+//
+// Components:
+// - Reused: TvShell and SlideHeader (story frame), StatusBand, StatusIcon, MaterialIcon, StatTile (with its
+//   StatusLine footer), ProgressBar, EmptyState.
+// - Reused with a small extension: CycleRunCard. Its right group is cycle specific ("Avg. cycle"); add a generic right
+//   fact (icon, label, value) so Operations shows "Time left 7h 5m". Not a new component: same frame, same data shape.
+// - Reused with a small extension: AttentionCountCard (made for this slide in round 3, has a story): add the band on
+//   top, a row identity icon, "None" for 0, fixed row height. StatusLine: optional icon override, used only for the
+//   star level.
+// - New: none. Removed from the slide: ChartCard, LineChart, FactCard.
+// - types.ts and mock.ts rewritten by the Builder: drop trend, plannedRate, breakdown, oeeTarget; add run (product,
+//   code, completed, planned, unit), timeLeftMinutes, oeeLevel, hasTargetOffsets, shift state (active, scheduled
+//   start, none).
+//
+// Scenarios. First pass (build these two first):
+// 1. Base "Work waiting, behind schedule": Line 22; 7 problems waiting, 2 data sheets, 0 maintenance (band warning
+//    "9 items waiting"); 390 POUCH behind; shift OEE 84.2% amber "Below target"; run "76797 RZ Apple Sauce Pouch
+//    3.2 oz Cinnamon Variety 12 Pack", 4,210 of 12,000 POUCH, 7h 5m left.
+// 2. Positive extreme "Nothing waiting, star": all counts 0 (band positive "Nothing waiting", rows "None"); 3,778
+//    POUCH ahead (neutral); shift OEE 96.0% star "Above stretch target".
+// Later (after the user approves the first two): Reliability off (no Maintenance row); Compliance off (no Data sheets
+// row); both off (Problems row only, band "{n} problems waiting"); no open problems with sheets open; green and red
+// OEE levels; offsets disabled (green or red only); no shift with a scheduled start ("Shift starts at 6:00 AM",
+// OEE "–", problems 0, data sheets and maintenance still counted); no run ("No run", schedule tile "–"); run complete;
+// target rate 0 ("No target rate", time left "–"); exactly on schedule; long product name (two lines); large counts
+// (3 digits) and large units (5 digits); summary request failed (EmptyState); Light and Dark for all.
+import type { OperationsData } from './types'
 
-const KIND = {
-  breakdown: { label: 'Breakdown', order: 0 },
-  problem: { label: 'Problem', order: 1 },
-  'data-sheet': { label: 'Data sheet pending', order: 2 },
-} as const
-const items = computed<OpenItem[]>(() =>
-  d.value.items
-    .filter((i) => (i.kind === 'breakdown' ? d.value.reliability : i.kind === 'data-sheet' ? d.value.compliance : true))
-    .sort((a, b) => KIND[a.kind].order - KIND[b.kind].order || b.minutesOpen - a.minutesOpen)
-)
-// The list card fits three items at TV size.
-const shown = computed(() => items.value.slice(0, 3))
-// Items past the third are summarized by kind, so a pending data sheet is never hidden.
-const moreText = computed(() => {
-  const rest = items.value.slice(3)
-  if (!rest.length) return ''
-  const n = (k: OpenItem['kind']) => rest.filter((i) => i.kind === k).length
-  const parts = [
-    n('breakdown') ? `${n('breakdown')} ${n('breakdown') === 1 ? 'breakdown' : 'breakdowns'}` : '',
-    n('problem') ? `${n('problem')} ${n('problem') === 1 ? 'problem' : 'problems'}` : '',
-    n('data-sheet') ? `${n('data-sheet')} ${n('data-sheet') === 1 ? 'data sheet' : 'data sheets'} pending` : '',
-  ].filter(Boolean)
-  return `Also open: ${parts.join(', ')}`
-})
-const band = computed<{ status: FillStatus; label: string }>(() => {
-  const first = items.value[0]
-  if (!first) return { status: 'positive', label: 'Nothing open' }
-  if (first.kind === 'breakdown') return { status: 'negative', label: `Breakdown open ${formatDuration(first.minutesOpen)}` }
-  const problems = items.value.filter((i) => i.kind === 'problem').length
-  if (problems) return { status: 'warning', label: `${problems} open ${problems === 1 ? 'problem' : 'problems'}` }
-  return { status: 'warning', label: `${items.value.length} ${items.value.length === 1 ? 'data sheet' : 'data sheets'} pending` }
-})
-const facts = computed<Fact[]>(() => {
-  const behind = d.value.unitsVsPlan < 0
-  const low = d.value.oee < d.value.oeeTarget
-  const n = Math.abs(d.value.unitsVsPlan)
-  return [
-    {
-      label: 'Units against plan',
-      value: `${formatCount(n)} ${behind ? 'behind' : 'ahead'}`,
-      detail: d.value.unit.plural,
-      status: behind ? 'negative' : undefined,
-      statusLabel: behind ? 'Behind plan' : undefined,
-    },
-    {
-      label: 'OEE',
-      value: formatPercent(d.value.oee),
-      detail: `Target ${formatPercentTick(d.value.oeeTarget)}`,
-      status: low ? 'negative' : undefined,
-      statusLabel: low ? 'Below target' : undefined,
-    },
-    // The product leads the ETA fact as its label, so a long name wraps above the time.
-    { label: d.value.product, value: `ETA ${formatTime(d.value.endsAt)}` },
-  ]
-})
-
-const chartEl = ref<HTMLElement | null>(null)
-const { width, height } = useElementSize(chartEl)
+defineProps<{ data: OperationsData }>()
 </script>
 
 <template>
-  <div class="rz-operations">
-    <div class="left">
-    <KpiTile
-      title="Needs attention"
-      :value="String(items.length)"
-      :unit="items.length === 1 ? 'open item' : 'open items'"
-      :band-status="band.status"
-      :band-text="band.label"
-    />
-    <ChartCard v-if="items.length" class="attention" title="Open now">
-      <ul class="items">
-        <li v-for="i in shown" :key="i.id" class="item">
-          <StatusIcon v-if="i.kind === 'breakdown'" status="negative" :size="40" label="Breakdown" />
-          <StatusIcon v-else-if="i.kind === 'problem'" status="warning" :size="40" label="Problem" />
-          <MaterialIcon v-else class="neutral-icon" name="checklist" :size="40" label="Data sheet" />
-          <div class="text">
-            <span class="name">{{ i.name }}</span>
-            <span class="meta">{{ KIND[i.kind].label }} · open {{ formatDuration(i.minutesOpen) }}</span>
-          </div>
-        </li>
-      </ul>
-      <p v-if="moreText" class="more">{{ moreText }}</p>
-    </ChartCard>
-    <section v-else class="empty"><EmptyState title="Nothing needs attention" /></section>
-    </div>
-    <div class="side">
-      <FactCard :facts="facts" />
-      <ChartCard :title="`${d.unit.plural.charAt(0).toUpperCase()}${d.unit.plural.slice(1)} per hour`">
-        <div ref="chartEl" class="chart-area">
-          <LineChart
-            v-if="width && height"
-            :points="d.trend"
-            :width="width"
-            :height="height"
-            :lines="[{ value: d.targetRate, label: 'Target' }]"
-            :format="formatCount"
-            :x-every="2"
-          />
-        </div>
-      </ChartCard>
-    </div>
-  </div>
+  <div class="rz-operations" />
 </template>
 
 <style scoped>
 .rz-operations {
   position: absolute;
   inset: 0;
-  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-xl);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--rz-spacing-md);
-}
-.left {
-  display: grid;
-  grid-template-rows: 380px minmax(0, 1fr);
-  gap: var(--rz-spacing-md);
-  min-height: 0;
-}
-.attention {
-  min-height: 0;
-}
-.empty {
-  display: flex;
-  border: 1px solid var(--rz-color-border-subtle);
-  border-radius: var(--rz-radius-lg);
-  background: var(--rz-color-surface-default);
-  box-shadow: var(--rz-elevation-card);
-}
-.items {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rz-spacing-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--rz-spacing-sm);
-}
-.more {
-  /* Aligned with the item text (40 px icon + 16 px gap), a step below the list. */
-  margin: var(--rz-spacing-sm) 0 0 calc(var(--rz-space-40) + var(--rz-spacing-sm));
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
-}
-.neutral-icon {
-  color: var(--rz-color-text-secondary);
-}
-.text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.name {
-  font: var(--rz-tv-type-card-title);
-  letter-spacing: var(--rz-tv-tracking-card-title);
-  color: var(--rz-color-text-primary);
-}
-.meta {
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
-}
-.side {
-  display: grid;
-  grid-template-rows: 380px minmax(0, 1fr);
-  gap: var(--rz-spacing-md);
-  min-height: 0;
-}
-.chart-area {
-  flex: 1;
-  min-height: 0;
 }
 </style>

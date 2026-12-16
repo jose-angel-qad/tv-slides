@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import Operations from './Operations.vue'
 import { slideRender } from '../_shared/slideStory'
-import { operationsBasic, operationsNegative, operationsNoItems, operationsPositive } from './mock'
+import { operationsBreakdown, operationsItemsWaiting } from './mock'
 import type { OperationsData } from './types'
 
-// Operations (Single location). Status: Pending approval (round 2).
-// Key question: what needs attention on this line right now? Hero: the open items list; Fact card
-// with units against plan, OEE and ETA; count trend. Positive: one data sheet pending. Negative:
-// breakdown, problems, data sheets, behind plan. Reliability and Compliance off: problems only.
+// Operations (Single location). Key question: what needs attention on this line right now?
+// Hero: the attention card (problems without a reason, data sheets open, maintenance checks open)
+// under a Status band that summarizes the queue or the breakdown call. Facts: units vs schedule,
+// shift OEE, time left. Chart: counts per minute against the planned rate. Design plan in Operations.vue.
+// Items waiting: 20 items, no breakdown (warning band). Breakdown: waiting for a response (negative band).
 const meta: Meta<{ data: OperationsData }> = {
   title: 'Slides/Single location/Operations',
   ...slideRender<OperationsData>(Operations, 'Operations'),
@@ -15,7 +16,5 @@ const meta: Meta<{ data: OperationsData }> = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Positive: Story = { args: { data: operationsPositive } }
-export const Negative: Story = { args: { data: operationsNegative } }
-export const Basic: Story = { name: 'Reliability and Compliance off', args: { data: operationsBasic } }
-export const NoOpenItems: Story = { name: 'No open items', args: { data: operationsNoItems } }
+export const ItemsWaiting: Story = { name: 'Items waiting', args: { data: operationsItemsWaiting } }
+export const BreakdownNoResponse: Story = { name: 'Breakdown, no one responding', args: { data: operationsBreakdown } }

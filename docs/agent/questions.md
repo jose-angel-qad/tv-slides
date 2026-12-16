@@ -374,3 +374,38 @@ Format per entry:
 - Shift: the badge and row sizes are identical in Positive and Negative (5 rows, 2 strips); compact only above 7 rows plus strips.
 - Shift top row hierarchy by ORDER only: OEE primary (first), Shift units secondary, Problems tertiary. The three cards keep equal width, height, value size and weight.
 - Guide update block (NOT applied to the guide or the Doc): Shift (Fast Cycles) "Must show" order (the order expresses the hierarchy, equal cards): OEE or OAE with target (primary), Shift units with start (secondary), Problem types (tertiary); per product the average cycle against target; per asset: state, OEE against the shift target with its status, last 12 cycles, current cycle (time left or overrun). Run: the OEE target is written once in the OEE column header.
+
+## X-Bar R (round 4 plan, 2026-12-16)
+- Replaces the round 3 plan. Plan in `src/slides/x-bar-r/XBarR.vue`.
+- Key question changed from the guide ("Is this characteristic in control?") to "Is this characteristic in control right now, and if not, what happened?": the product judges only the latest sample, and an out of control answer needs the rule and the dots. Researcher's "stable and capable" not used: the product has no capability target, so "capable" would be an invented verdict. Cpk stays as support.
+- Numbers (user delegated, then user approved): USL, LSL, UCL, LCL and Target become chart lines; facts Cpk, Cp and run average (third, for centering against Target, Gemini item 7), all neutral; Center, sigma of x-bar and spec standard dropped.
+- Aligned with the SPC dashboard: rule words, octagon for limit rules and triangle for pattern only, line styles (control dashed, spec solid, Target dashed strong), Target instead of Center, spec labels pinned at the edge when off scale, latest dot emphasized, only the latest sample's rules flagged, legend row.
+- Range chart: no limits drawn and none computed on the TV (the product has no range limits or range rules). The padding 0 of the first moving range is left out, not drawn as 0.
+- Request to engineering (open): the server could send R-bar and UCL(R) for the range chart. The design does not depend on it.
+- Earlier-run samples: the server checks rules over the product's last samples, so the status can name a rule whose points are not on screen. Designed: rule words plus the note "Includes samples from before this run" (Builder scenario). Open human question: should the TV status use only the current run's samples?
+- Edited and deleted samples: not marked (user decision). Only valid active points are drawn.
+- Cpk: neutral (user decision). Optional human question: a global standard such as 1.33?
+- No samples in the current run: hero neutral "No samples yet"; the earlier run's status (product behavior) is not shown. Confirm.
+- Open: current-run-only status (human); global Cpk standard (optional, human); R-bar and UCL(R) from the server (engineering).
+
+## Operations (round 4 plan, 2026-12-16)
+- Question: what are the units value (-390 EA) and the time next to the sunrise icon? Do Data sheets and Maintenance show counts?
+- Options: units against plan for the run; units against plan for the shift. The sunrise time may be the shift start or the run ETA.
+- Assumption used: units against plan for the run (signed, with status); the sunrise time is not shown, the ETA is. Open items are counted and listed by time open; breakdowns are negative, a lone data sheet is a warning.
+- Where it shows: `src/slides/operations/`
+- Answered by the source note (December 2026): -390 EA is units ahead or behind the run schedule (output minus min(planned quantity, planned rate x target % x theoretical minutes)); the sunrise time is the shift start; Data sheets and Maintenance show counts above 0. The product has no item lists, so the round 1 and 2 list by time open is dropped: the plan shows three counts.
+- Question: the KB says breakdowns need Reliability and data sheets need Compliance, but the code has no switch (panels always there). Should the slide hide them when the module is off, and which module does Maintenance belong to?
+- Assumption used: guide intent kept. Reliability off: the band ignores breakdowns. Compliance off: the data sheets row is left out. Maintenance always shown.
+- Question: severity of the counts. The product turns every count above 0 solid red and pulsing.
+- Assumption used: counts above 0 are warning (work waiting for a person); negative is kept for a breakdown waiting for response or with no response; an accepted breakdown is warning. Exactly on schedule is neutral "On schedule" (the product shows a red "-0").
+- Difference logged: the breakdown is shown in the Status band, not as the product's full screen takeover; the countdown overlay and the status page background are out of scope (shared slideshow overlays).
+
+### Operations, round 4 (2026-12-16, replaces the round 3 assumptions above where they differ)
+- Key question changed (Planner): from "What needs attention on this line right now?" to "What is waiting for someone to act on at this line, and is the run on schedule?". Why: the slide has no breakdown data (only a takeover), "attention" was read as breakdowns; what it holds is work waiting for a person plus the run's standing. Guide update block sent to the user for approval.
+- User decisions (final): per minute count chart removed (Counts shows it); shift OEE keeps the four levels with icon and word (star `star` positive "Above stretch target", green `check_circle` "On target", amber `warning` "Below target", red `dangerous` "Below minimum"); Data sheets hidden without Compliance, Maintenance hidden without Reliability.
+- PROVISIONAL: the Compliance and Reliability gating. The TV code and the count queries have no module check; the TV API does not send module flags. The design hides the rows; the server must send the flags (or omit the counts). Confirm with engineering.
+- Exception logged: four OEE levels here vs two states per asset in Run (Fast Cycles). The shift victory status reaches the TV; per asset it does not. Star uses status/positive/content plus the star shape and word, no new color token.
+- Breakdown in the band (round 3) dropped: breakdowns are only a takeover in the product and the user did not ask for them on the slide.
+- Open question (user): the breakdown call and countdown clock full screen takeovers. Assumption used: out of scope for this slide design (no element on the slide). Options: keep them as shared slideshow overlays designed later / bring the breakdown call into the slide. Recommendation: shared overlays later, they cover every slide in the product.
+- Open question (business): the OEE level can be judged on OAE while the number shown is OEE (target set as OAE). Assumption used: label "Shift OEE" as the product.
+- Difference logged: target rate 0 or missing shows "No target rate" (the product shows every unit as ahead in green and a time left of 0h 0m).

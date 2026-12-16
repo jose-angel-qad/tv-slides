@@ -1,31 +1,41 @@
 import type { XBarRData } from './types'
 
-const start = new Date(2026, 10, 18, 14).getTime()
-const series = (values: number[]) => values.map((value, i) => ({ t: new Date(start + i * 1_200_000), value }))
+// Sample times are minutes after midnight on the run day; the last sample (8:12 PM) sits just before
+// the shell clock of the stories (8:20 PM), so the slide never shows a sample from the future.
+const day = new Date(2026, 10, 18).getTime()
+const series = (minutes: number[], values: number[]) => minutes.map((m, i) => ({ t: new Date(day + m * 60_000), value: values[i] }))
 
-const base = {
-  location: 'Bottling Line 2',
-  characteristic: 'Fill weight, 12 oz bottle',
-  unit: 'oz',
-  limits: { ucl: 12.15, center: 12.03, lcl: 11.91, usl: 12.4, lsl: 11.8, rUcl: 0.44, rBar: 0.21 },
-  capabilityTarget: 1.33,
+// Base scenario: in control. 19 samples, no rule failed.
+const inControlTimes = [931, 945, 962, 977, 993, 1006, 1024, 1039, 1055, 1072, 1086, 1102, 1117, 1135, 1149, 1165, 1180, 1197, 1212]
+export const xBarRInControl: XBarRData = {
+  location: 'Line 22',
+  characteristic: 'Case weight [QA]',
+  state: 'in-control',
+  failedRules: [],
+  xbar: series(inControlTimes, [57.4, 58.6, 56.9, 57.8, 59.1, 58.2, 56.5, 57.3, 58.9, 57.6, 56.8, 58.4, 57.1, 59.0, 57.9, 56.7, 58.1, 57.5, 58.3]),
+  range: series(inControlTimes, [4.1, 3.6, 4.8, 3.9, 4.4, 5.1, 3.7, 4.2, 4.6, 3.8, 4.5, 4.0, 5.0, 4.3, 3.9, 4.7, 4.1, 3.6, 4.4]),
+  limits: { ucl: 62.59, center: 57.93, lcl: 53.28, usl: 69.84, lsl: 46.56 },
+  cp: 1.54,
+  cpk: 1.47,
   decimals: 2,
 }
 
-export const xBarRPositive: XBarRData = {
-  ...base,
-  xbar: series([12.02, 12.05, 11.98, 12.01, 12.08, 12.04, 11.97, 12.03, 12.06, 12.04, 11.99, 12.02, 12.05, 12.01, 12.03, 12.0, 12.07, 12.02, 12.04, 12.03]),
-  range: series([0.18, 0.22, 0.25, 0.19, 0.2, 0.24, 0.17, 0.21, 0.23, 0.19, 0.22, 0.18, 0.26, 0.2, 0.19, 0.23, 0.21, 0.18, 0.22, 0.2]),
-  cp: 1.58,
-  cpk: 1.46,
-}
-
-export const xBarRNegative: XBarRData = {
-  ...base,
-  location: 'Bottling Line 2 North Hall Extension',
-  characteristic: 'Fill weight, 12 oz bottle, nozzle bank B',
-  xbar: series([12.02, 12.05, 11.98, 12.06, 12.08, 12.11, 12.09, 12.13, 12.19, 12.12, 12.1, 12.14, 12.17, 12.12, 12.18, 12.11, 12.13, 12.16, 12.21, 12.14]),
-  range: series([0.18, 0.22, 0.25, 0.29, 0.31, 0.27, 0.33, 0.36, 0.48, 0.3, 0.29, 0.34, 0.38, 0.31, 0.35, 0.32, 0.37, 0.39, 0.46, 0.34]),
+// Negative scenario: out of control. A long characteristic name, the latest mean above UCL, the last
+// 9 means above the center line, wider ranges at the end.
+const outTimes = [841, 856, 872, 886, 903, 919, 934, 947, 965, 981, 996, 1010, 1027, 1043, 1058, 1076, 1090, 1106, 1121, 1138, 1151, 1167, 1182, 1196, 1212]
+export const xBarROutOfControl: XBarRData = {
+  location: 'Bottling Line 22 North Hall Extension',
+  characteristic: 'Fill weight, 12 oz bottle, nozzle bank B [QA]',
+  state: 'out-of-control',
+  failedRules: [
+    { rule: 'above-ucl', direction: 'up' },
+    { rule: 'nine-one-side', direction: 'up' },
+  ],
+  severity: 'negative',
+  xbar: series(outTimes, [354.6, 355.1, 354.3, 354.9, 355.3, 354.5, 354.8, 355.0, 354.4, 355.2, 354.7, 354.6, 355.1, 354.5, 354.7, 354.8, 355.2, 355.4, 355.1, 355.6, 355.3, 355.7, 355.4, 355.9, 357.1]),
+  range: series(outTimes, [1.4, 1.8, 1.5, 1.9, 1.6, 1.3, 1.7, 1.5, 2.0, 1.6, 1.4, 1.8, 1.5, 1.7, 1.6, 1.9, 2.3, 2.0, 2.6, 2.2, 2.8, 2.4, 2.7, 2.5, 3.3]),
+  limits: { ucl: 356.8, center: 354.9, lcl: 353.0, usl: 359.0, lsl: 351.0 },
   cp: 1.21,
   cpk: 0.84,
+  decimals: 2,
 }
