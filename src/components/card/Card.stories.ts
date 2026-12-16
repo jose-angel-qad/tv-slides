@@ -74,6 +74,21 @@ export const Facts: Story = {
   }),
 }
 
+// Fact card, detail below: the context always on its own line, in a 448 px card.
+export const FactsDetailBelow: Story = {
+  name: 'Fact card, detail below',
+  render: () => ({
+    components: { StoryFrame, FactCard },
+    setup: () => ({
+      facts: [
+        { label: 'Cycle time', value: '10:42 min', detail: '5.6 units/h' },
+        { label: 'Quality', value: '98.5%', detail: '1 reworked' },
+      ],
+    }),
+    template: `<StoryFrame :width="448"><FactCard :facts="facts" detail-below style="height: 380px" /></StoryFrame>`,
+  }),
+}
+
 // Fact card, list layout: a card wider than its content (Run speed). Label left, values on one column.
 export const FactsList: Story = {
   name: 'Fact card, list',

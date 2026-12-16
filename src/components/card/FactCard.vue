@@ -37,7 +37,8 @@ const props = withDefaults(defineProps<{ facts: Fact[]; layout?: 'stacked' | 'li
   detailBelow: false,
   compact: false,
 })
-const attention = (s?: Status) => !!s && s !== 'neutral'
+const attention = (f: Fact) => !!f.status && f.status !== 'neutral'
+const tone = (f: Fact) => (f.status && f.status !== 'neutral' ? STATUS_CONTENT_COLOR[f.status] : undefined)
 </script>
 
 <template>
@@ -46,8 +47,8 @@ const attention = (s?: Status) => !!s && s !== 'neutral'
       <span class="label">{{ f.label }}</span>
       <span class="line">
         <span class="headline">
-          <StatusIcon v-if="attention(f.status)" class="icon" :status="f.status!" :size="props.compact ? 32 : 40" :label="f.statusLabel" />
-          <span class="value" :style="{ color: attention(f.status) ? STATUS_CONTENT_COLOR[f.status!] : undefined }">{{ f.value }}</span>
+          <StatusIcon v-if="attention(f)" class="icon" :status="f.status!" :size="props.compact ? 32 : 40" :label="f.statusLabel" />
+          <span class="value" :style="{ color: attention(f) ? tone(f) : undefined }">{{ f.value }}</span>
         </span>
         <span v-if="f.detail" class="detail">{{ f.detail }}</span>
       </span>

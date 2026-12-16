@@ -13,6 +13,7 @@ import { STATUS_CONTENT_COLOR, STATUS_SUBTLE_BORDER_COLOR, STATUS_SUBTLE_COLOR, 
 // `tint` (Run (Fast Cycles) "This run"): the container takes the status subtle fill and subtle-border instead of
 // surface/raised, so the answer reads from across the room. Without a status the tint is the informational blue
 // (status/info/subtle, the neutral good state); warning and negative take their own subtle tokens.
+// `fixed`: a fixed width (176 px) instead of filling the column, left aligned: icon 32 + gap + "120%" in the value role (OEE has no cap, so three digits and the percent sign) + the cell's inline padding. The Fast Cycles OEE column is wider than the badge on purpose (its header carries the target).
 // `size="compact"` (default "cell"): a denser badge for a table that is tight on height (Shift (Fast Cycles) with 6
 // assets): vertical padding 2xs instead of xs, so it keeps clear margin to the row's top and bottom edges. Same value
 // role, icon and tint as the cell; the slide picks it from its row count.
@@ -30,6 +31,8 @@ const props = defineProps<{
   tint?: boolean
   /** Neutral badge: surface/subtle gradient and a border/subtle border, no status color (the fine state). */
   soft?: boolean
+  /** Fixed width, left aligned in its column: fits the 32 px icon and the longest value ("120%") with the cell padding, so a short value never leaves a wide empty badge. Same in `compact`. */
+  fixed?: boolean
   /** Keep the 32 px icon slot when there is no status, so values of rows with and without an icon line up. */
   reserveIcon?: boolean
 }>()
@@ -45,7 +48,7 @@ const color = () =>
 </script>
 
 <template>
-  <div class="rz-metric-cell" :class="{ inline: props.inline, compact: props.size === 'compact', tinted: props.tint, soft: props.soft }" :style="tintStyle">
+  <div class="rz-metric-cell" :class="{ inline: props.inline, compact: props.size === 'compact', tinted: props.tint, soft: props.soft, fixed: props.fixed }" :style="tintStyle">
     <span class="value" :style="{ color: color() }">
       <StatusIcon v-if="props.status" :status="props.status" :size="32" :label="props.label" />
       <span v-else-if="props.reserveIcon" class="icon-slot" aria-hidden="true" />
@@ -72,6 +75,10 @@ const color = () =>
 .rz-metric-cell.soft {
   border: 1px solid var(--rz-color-border-subtle); /* rz-raw: 1 px subtle border, as the tinted cell */
   background: var(--rz-gradient-surface-subtle);
+}
+.rz-metric-cell.fixed {
+  width: 176px; /* rz-raw: fixed geometry, 32 icon + 8 gap + about 88 for "120%" in the value role + 2 x 16 padding, with room to spare */
+  align-self: flex-start;
 }
 .rz-metric-cell.inline {
   flex-direction: row;

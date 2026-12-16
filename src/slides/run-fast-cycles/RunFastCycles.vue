@@ -1,5 +1,15 @@
 <script setup lang="ts">
 // =============================================================================================
+// ROUND 5.10 (2026-12-16, user feedback on the published slide). Latest word, over 5.9 where they differ.
+// - OEE has TWO states plus a dash: below target (rounded values) red with the octagon, AT OR ABOVE target positive with
+//   the check (the server's rule is green at or above target, and our Cycles / Run rule counts meeting the target as
+//   success). No neutral state, no amber. Only the dash (no finished cycle) has no icon. Many assets on target show many
+//   green checks (INFO-08, "values on target stay quiet" in InformationDesign.mdx): the status is not softened.
+// - The OEE target moves from the run card to the OEE column header: "OEE" plus a muted "Target 60%" on one line, where
+//   the values are compared. The run card is back to one line with its previous content ("Avg. cycle ... Target ...",
+//   progress 320 px); Cycles is unchanged.
+// =============================================================================================
+// =============================================================================================
 // ROUND 5.9 (2026-12-16, business decision after Chief feedback): OEE PER ASSET REPLACES "On target / Completed".
 // The per asset cell is the asset's OEE (OAE when the company setting says so: `metric` on the data) in the same
 // MetricCell badge, whole percent ("82%"), judged against the run's target. Three states, same rule and look as the
@@ -8,8 +18,8 @@
 // with no finished cycle reads a dash (the server sends 0, which a real 0 also is), neutral, no icon, no state.
 // The target is the run's, shared by all assets, so it is written ONCE in the run card: "Avg. cycle 3m 24s - Target
 // cycle 3m 30s - Target OEE 60%" (the cycle target is relabeled "Target cycle" only when the OEE target is given, so
-// Cycles is unchanged). The old column (360 px) is gone: Last 12 cycles grows to 520 px (wider cells, same height;
-// the strip fills its cell) and the OEE column is 220 px; Asset keeps the rest. The 80 / 50 / 5 provisional rules and
+// Cycles is unchanged). The old column (360 px) is gone: Last 12 cycles grows to 470 px (wider cells, same height;
+// the strip fills its cell) and the OEE column is 288 px; Asset keeps the rest. The 80 / 50 / 5 provisional rules and
 // the withinCount / finishedCount fields are removed. Open questions for the business: OEE vs OAE label bug in the TV,
 // rounding, 0 vs dash. Logged in docs/agent/questions.md.
 // =============================================================================================
@@ -341,7 +351,7 @@ const rows = computed(() =>
 // The target value ("Target 3:30") is written once, in the run card.
 const barsColumns = computed(() => [
   { key: 'asset', label: 'Asset', width: '370px' },
-  { key: 'oee', label: oeeName.value, width: '220px' },
+  { key: 'oee', label: oeeName.value, width: '288px' },
   { key: 'history', label: 'Last 12 cycles', width: '360px' },
   { key: 'chart', label: 'Current cycle', width: 'minmax(0, 1fr)', divider: true, sunken: true, flush: true },
   { key: 'delta', label: '', width: '328px', sunken: true }, // wide enough for "10m 02s overrun"
@@ -350,8 +360,8 @@ const barsColumns = computed(() => [
 // the history keep their sizes.
 const textColumns = computed(() => [
   { key: 'asset', label: 'Asset', width: 'minmax(0, 1fr)' },
-  { key: 'oee', label: oeeName.value, width: '220px' },
-  { key: 'history', label: 'Last 12 cycles', width: '520px' },
+  { key: 'oee', label: oeeName.value, width: '288px' },
+  { key: 'history', label: 'Last 12 cycles', width: '470px' },
   { key: 'chart', label: 'Current cycle', width: '460px', divider: true, sunken: true },
 ])
 const columns = computed(() => (bars.value ? barsColumns.value : textColumns.value))
@@ -414,8 +424,6 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
       :unit="d.unit"
       :average="d.averageSeconds != null ? formatCycleTime(d.averageSeconds) : null"
       :target="target ? formatCycleTime(target) : undefined"
-      :metric-target="`${d.metricTarget}%`"
-      :metric-name="d.metric"
       :average-status="avgStatus"
       :average-status-label="phaseLabel(avgPhase)"
     />
@@ -426,6 +434,10 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
       </template>
       <template v-if="bars" #overlay>
         <CycleTargetGuides part="line" :target="target" :grace="grace" :max="scaleMax" :gutter="GUTTER" :axis="false" />
+      </template>
+
+      <template #head-oee>
+        <span class="head-oee">{{ d.metric }}<span class="head-target">Target {{ d.metricTarget }}%</span></span>
       </template>
 
       <template #head-chart>
@@ -443,6 +455,7 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
           <MetricCell
             :tint="oeeStatus(R(row).asset.oee, d.metricTarget) === 'negative'"
             :soft="oeeStatus(R(row).asset.oee, d.metricTarget) !== 'negative'"
+            fixed
             reserve-icon
             :value="oeeText(R(row).asset.oee)"
             :status="oeeStatus(R(row).asset.oee, d.metricTarget)"
@@ -503,6 +516,16 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
 .table {
   flex: 1;
   min-height: 0;
+}
+.head-oee {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--rz-spacing-xs);
+  white-space: nowrap;
+}
+/* The run's OEE target, written once where the asset values are compared (muted, same line as the column name). */
+.head-target {
+  color: var(--rz-color-text-secondary);
 }
 .head-chart {
   margin-left: var(--rz-spacing-xs);

@@ -1,5 +1,22 @@
 <script setup lang="ts">
 // =============================================================================================
+// ROUND 4.4 (2026-12-16, user feedback on the published slide). Latest word.
+// - OEE has TWO states plus a dash: below target (rounded values) red with the octagon, AT OR ABOVE target success with
+//   the check (the server's rule is green at or above target; our Cycles / Run rule counts meeting the target as success).
+//   Same in the top OEE card and the asset badges. Only the dash (no finished cycle, no data) has no icon. Many assets on
+//   target show many green checks (INFO-08): the status is not softened. The target stays in the top OEE card
+//   (provisional); the column header only says OEE.
+// - Top KPI order carries the hierarchy: OEE PRIMARY (first), Shift units SECONDARY (second), Problems TERTIARY (third).
+//   The three cards keep the same width (equal thirds), height, value size and weight; no tint, status color only on the
+//   OEE value and icon. No width or type size is used for the hierarchy (user decision).
+// - The stories Positive, Negative and Many assets show only assets that belong to a product group. A machine with no
+//   product cannot belong to a product group (its cycles have no target to judge against), so unassigned machines go to
+//   a final neutral "No product" section (name only strip, same 4 px separator) instead of hanging under the last
+//   product. That case is shown on its own, in the story "Assets without a product", not in Positive or Negative.
+// - The badge size follows the real row budget: compact only when rows plus strips exceed 7 (the rows are then reduced
+//   to 64 px); Positive and Negative (5 rows, 2 strips) are identical in badge, row and strip heights.
+// =============================================================================================
+// =============================================================================================
 // ROUND 4.3 (2026-12-16, business decision after Chief feedback): OEE PER ASSET REPLACES "On target / Completed", as
 // Run (Fast Cycles) round 5.9 (same cell, same column widths). The cell is the asset's OEE (OAE per company setting)
 // as a whole percent in the MetricCell badge: below target red with the octagon, at target (rounded) neutral no icon,
@@ -8,7 +25,7 @@
 // an OPEN QUESTION for the business: the shift target is a weighted average of the run targets and may differ per
 // asset (per product) in a multi product shift; if the server sends it per asset the badge compares to that one.
 // The top OEE card now reads whole percent too ("82%", state judged on the rounded values). Columns: Asset the rest,
-// OEE 220, Last 12 cycles 520 (wider cells), Current cycle 460. The compact density badge stays for the Many assets story.
+// OEE 288, Last 12 cycles 470 (wider cells), Current cycle 460. The compact density badge stays for the Many assets story.
 // =============================================================================================
 // =============================================================================================
 // ROUND 4.2c (2026-12-16, user decisions): the base scenarios (Positive and Negative) show 5 asset rows, 3 on the first
@@ -327,7 +344,7 @@ const metricFact = computed<Fact>(() => ({
   value: oeeText(d.value.metricValue),
   detail: `Target ${d.value.metricTarget}%`,
   status: metricStatus.value,
-  statusLabel: metricStatus.value === 'negative' ? 'Below target' : metricStatus.value === 'positive' ? 'Above target' : undefined,
+  statusLabel: oeeStatusLabel(d.value.metricValue, d.value.metricTarget),
 }))
 const problemFact = computed<Fact>(() => ({ label: 'Problems', value: String(d.value.problemTypes), detail: d.value.problemTypes === 1 ? 'type' : 'types' }))
 
@@ -350,8 +367,8 @@ const rows = computed(() => [
 // column is 400 (icon 32 + "10m 02s overrun" + padding), text only (round 4.2).
 const columns = computed(() => [
   { key: 'asset', label: 'Asset', width: 'minmax(0, 1fr)' },
-  { key: 'oee', label: d.value.metric, width: '220px' },
-  { key: 'history', label: 'Last 12 cycles', width: '520px' },
+  { key: 'oee', label: d.value.metric, width: '288px' },
+  { key: 'history', label: 'Last 12 cycles', width: '470px' },
   { key: 'chart', label: 'Current cycle', width: '460px', divider: true, sunken: true },
 ])
 
@@ -388,8 +405,8 @@ const anyTarget = computed(() => d.value.groups.some((g) => g.targetSeconds))
 <template>
   <div class="rz-shift-fast-cycles" :data-location="d.location">
     <div class="top">
-      <FactCard compact :facts="[unitFact]" />
       <FactCard compact :facts="[metricFact]" />
+      <FactCard compact :facts="[unitFact]" />
       <FactCard compact :facts="[problemFact]" />
     </div>
 
@@ -422,6 +439,7 @@ const anyTarget = computed(() => d.value.groups.some((g) => g.targetSeconds))
             :size="dense ? 'compact' : 'cell'"
             :tint="assetStatus(R(row).asset) === 'negative'"
             :soft="assetStatus(R(row).asset) !== 'negative'"
+            fixed
             reserve-icon
             :value="oeeText(R(row).asset.oee)"
             :status="assetStatus(R(row).asset)"
