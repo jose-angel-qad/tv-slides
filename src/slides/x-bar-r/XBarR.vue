@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { XBarRData } from './types'
 
 // =============================================================================================
 // DESIGN PLAN, ROUND 4 (2026-12-16, Planner). Replaces the round 3 plan. The Builder rewrites this
@@ -193,16 +192,204 @@ import type { XBarRData } from './types'
 // run with many dots; no status (neutral "No status for this characteristic"); loading.
 // Cannot happen, not designed: no current run (slide skipped); live update during the stay (loads once).
 // =============================================================================================
-defineProps<{ data: XBarRData }>()
+import { computed, ref } from 'vue'
+import ChartCard from '../../components/card/ChartCard.vue'
+import FactCard, { type Fact } from '../../components/card/FactCard.vue'
+import KpiTile from '../../components/card/KpiTile.vue'
+import ChartLegendItem from '../../components/data-viz/ChartLegendItem.vue'
+import LineChart, { type PeriodBand, type RefLine } from '../../components/data-viz/LineChart.vue'
+import { useElementSize } from '../../utils/useElementSize'
+import { formatTime } from '../../utils/format'
+import type { FailedRule, XBarRData, XBarRule } from './types'
+
+const props = defineProps<{ data: XBarRData }>()
+const d = computed(() => props.data)
+const fmt = (n: number) => n.toFixed(d.value.decimals)
+
+// Rule words (SPC dashboard wording) and how many dots each rule reads.
+const WORDS: Record<XBarRule, (dir: 'up' | 'down') => string> = {
+  'above-ucl': () => '1 point above UCL',
+  'below-lcl': () => '1 point below LCL',
+  'nine-one-side': (dir) => `9 in a row on the ${dir === 'up' ? 'high' : 'low'} side`,
+  'six-trend': (dir) => `6 in a row ${dir === 'up' ? 'rising' : 'falling'}`,
+  'two-of-three': (dir) => `2 of 3 close to ${dir === 'up' ? 'UCL' : 'LCL'}`,
+  'four-of-five': (dir) => `4 of 5 drifting ${dir === 'up' ? 'high' : 'low'}`,
+}
+const SHORT: Record<XBarRule, (dir: 'up' | 'down') => string> = {
+  'above-ucl': () => '',
+  'below-lcl': () => '',
+  'nine-one-side': (dir) => `9 ${dir === 'up' ? 'high' : 'low'}`,
+  'six-trend': (dir) => `6 ${dir === 'up' ? 'rising' : 'falling'}`,
+  'two-of-three': (dir) => `2 of 3 ${dir === 'up' ? 'high' : 'low'}`,
+  'four-of-five': (dir) => `4 of 5 ${dir === 'up' ? 'high' : 'low'}`,
+}
+const POINTS: Record<XBarRule, number> = { 'above-ucl': 1, 'below-lcl': 1, 'nine-one-side': 9, 'six-trend': 6, 'two-of-three': 3, 'four-of-five': 5 }
+const isLimit = (r: FailedRule) => r.rule === 'above-ucl' || r.rule === 'below-lcl'
+
+// Limit rules first, then the product's priority order.
+const rules = computed(() => [...d.value.failedRules].sort((a, b) => Number(isLimit(b)) - Number(isLimit(a))))
+const limitFailed = computed(() => rules.value.some(isLimit))
+
+const hero = computed(() => {
+  if (d.value.status === 'in-control') return { value: 'In control', band: 'positive' as const, text: 'No rule failed on the latest sample' }
+  const [first, ...rest] = rules.value
+  const text = first ? WORDS[first.rule](first.direction) + (rest.length ? ` and ${rest.length} more rule${rest.length > 1 ? 's' : ''}` : '') : 'A rule failed on the latest sample'
+  return { value: 'Out of control', band: limitFailed.value ? ('negative' as const) : ('warning' as const), text }
+})
+
+// X-bar chart: limits as lines, the latest sample's flags only.
+const lines = computed<RefLine[]>(() => {
+  const l = d.value.limits
+  const out: RefLine[] = []
+  if (l.ucl != null) out.push({ value: l.ucl, label: 'UCL' })
+  if (l.lcl != null) out.push({ value: l.lcl, label: 'LCL' })
+  if (l.target != null) out.push({ value: l.target, label: 'Target', emphasis: true })
+  if (l.usl != null) out.push({ value: l.usl, label: 'USL', variant: 'spec' })
+  if (l.lsl != null) out.push({ value: l.lsl, label: 'LSL', variant: 'spec' })
+  return out
+})
+const n = computed(() => d.value.xbar.length)
+const flagIndexes = computed(() => (limitFailed.value && n.value ? [n.value - 1] : []))
+const bands = computed<PeriodBand[]>(() => {
+  const out: PeriodBand[] = []
+  const pattern = rules.value.find((r) => !isLimit(r))
+  if (pattern && n.value) {
+    const k = Math.min(POINTS[pattern.rule], n.value)
+    out.push({ from: n.value - k, to: n.value - 1, status: limitFailed.value ? 'negative' : 'warning', label: SHORT[pattern.rule](pattern.direction) })
+  }
+  return out
+})
+
+// Time labels: at most 5, the latest always labeled, the same on both charts.
+const labelAt = computed(() => {
+  const step = Math.max(1, Math.ceil(n.value / 5))
+  const set = new Set<number>()
+  for (let i = n.value - 1; i >= 0 && set.size < 5; i -= step) set.add(i)
+  return set
+})
+const xLabel = (p: { t: Date }, i: number) => (labelAt.value.has(i) ? formatTime(p.t) : '')
+
+// Both charts reserve the same right margin so each range sits under its average.
+const LABEL_W = 240 // rz-raw: fixed geometry, room for the inline labels ("Target 355.00") on both charts
+
+const facts = computed<Fact[]>(() => {
+  const x = d.value
+  const na = x.cpReason ?? 'Not available'
+  return [
+    { label: 'Cpk', value: x.cpk != null ? x.cpk.toFixed(2) : 'Not available', detail: x.cpk != null ? 'Margin to the nearest spec limit' : na },
+    { label: 'Cp', value: x.cp != null ? x.cp.toFixed(2) : 'Not available', detail: x.cp != null ? 'Margin if centered' : na },
+    { label: 'Run average', value: x.runAverage != null ? fmt(x.runAverage) : '–', detail: x.limits.target != null ? `Target ${fmt(x.limits.target)}` : 'No target set' },
+  ]
+})
+
+const xbarEl = ref<HTMLElement | null>(null)
+const rangeEl = ref<HTMLElement | null>(null)
+const xbarSize = useElementSize(xbarEl)
+const rangeSize = useElementSize(rangeEl)
 </script>
 
 <template>
-  <div class="rz-xbar-r" />
+  <div class="rz-xbar-r">
+    <KpiTile
+      class="hero"
+      :title="d.characteristic"
+      :subtitle="d.productName"
+      title-wrap
+      :value="hero.value"
+      value-role="secondary"
+      :band-status="hero.band"
+      :band-text="hero.text"
+    />
+    <ChartCard class="xbar" title="Average per sample">
+      <div ref="xbarEl" class="chart-area">
+        <LineChart
+          v-if="xbarSize.width.value && xbarSize.height.value"
+          :points="d.xbar"
+          :lines="lines"
+          :bands="bands"
+          :zero-based="false"
+          show-points
+          mark-latest
+          inline-labels
+          soft-bands
+          :y-ticks="false"
+          :flag-indexes="flagIndexes"
+          :format="fmt"
+          :x-label="xLabel"
+          :label-width="LABEL_W"
+          :label-gap="40"
+          :width="xbarSize.width.value"
+          :height="xbarSize.height.value"
+        />
+      </div>
+    </ChartCard>
+    <FactCard class="facts" :facts="facts" layout="list" />
+    <ChartCard class="range" title="Range per sample">
+      <div ref="rangeEl" class="chart-area">
+        <LineChart
+          v-if="rangeSize.width.value && rangeSize.height.value"
+          :points="d.range"
+          show-points
+          mark-latest
+          :format="fmt"
+          :x-label="xLabel"
+          :label-width="LABEL_W"
+          :label-gap="40"
+          :width="rangeSize.width.value"
+          :height="rangeSize.height.value"
+        />
+      </div>
+    </ChartCard>
+    <ul class="legend" aria-label="Legend">
+      <ChartLegendItem type="target" label="UCL, LCL: control limits, the normal range" />
+      <ChartLegendItem type="spec" label="USL, LSL: spec limits, the product tolerance" />
+      <ChartLegendItem type="target-strong" label="Target" />
+    </ul>
+  </div>
 </template>
 
 <style scoped>
 .rz-xbar-r {
   position: absolute;
   inset: 0;
+  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-lg);
+  display: grid;
+  /* rz-raw: fixed left column (760 px) for the hero and the facts, the charts take the rest */
+  grid-template-columns: 760px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 11fr) minmax(0, 9fr) auto;
+  gap: var(--rz-spacing-md);
+}
+.rz-xbar-r .hero {
+  grid-column: 1;
+  grid-row: 1;
+  height: auto;
+  min-height: 0;
+}
+.xbar {
+  grid-column: 2;
+  grid-row: 1;
+}
+.facts {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+}
+.range {
+  grid-column: 2;
+  grid-row: 2;
+}
+.chart-area {
+  flex: 1;
+  min-height: 0;
+}
+.legend {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--rz-spacing-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 </style>

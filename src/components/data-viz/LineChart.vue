@@ -11,9 +11,26 @@ import { formatCount, formatHour } from '../../utils/format'
 // text/secondary and labeled at their right end ("Target / 440", "UCL / 12.4"), INFO-16.
 // Points outside the outermost reference lines can be flagged with the negative status icon
 // (shape, not only color, A11Y-10). Counts start at zero (`zeroBased`); control charts do not.
+// Control chart finish (X-Bar R, SPC dashboard; every option is off by default and changes nothing for other charts):
+// - RefLine `variant: 'spec'`: a spec limit, solid 2 px text/secondary. It never stretches the y scale: when it falls
+//   outside the scale, or its label would collide with another label, the line is not drawn and the label pins to the
+//   top or bottom edge with a small arrow at the plot's right end ("USL 69.84" pointing up).
+// - `inlineLabels`: right end labels on one line, the name (body, text/secondary) then the value (chart target value,
+//   text/primary), at least 34 px apart.
+// - `markLatest`: the latest dot is larger (24 px) with its value above it and a surface halo: it is the sample the
+//   status judges.
+// - `flagIndexes`: flag only these points with the octagon (default: every point outside the lines, `flagOutside`).
+// - `yTicks` (default true): false hides the y gridlines and numbers, the labeled lines are the scale.
+// - A point with `value: null` leaves a gap: no dot, no segment, its x position is kept (the padding range of a
+//   moving range chart).
 export interface LinePoint {
   t: Date
   value: number
+}
+/** A chart point that may have no value (a gap). `LinePoint` is assignable to it. */
+export interface GapPoint {
+  t: Date
+  value: number | null
 }
 /**
  * A marked period, by point index (inclusive): stops (negative) and slowdowns (warning). Drawn as a
@@ -41,11 +58,13 @@ export interface RefLine {
   startLabel?: string
   /** Stronger line and caption (text/primary instead of text/secondary). Still dashed and neutral. Off by default. */
   emphasis?: boolean
+  /** `spec`: a solid spec limit that does not stretch the y scale and pins its label at the edge when off scale. */
+  variant?: 'spec'
 }
 
 const props = withDefaults(
   defineProps<{
-    points: LinePoint[]
+    points: GapPoint[]
     width: number
     height: number
     lines?: RefLine[]
@@ -57,7 +76,7 @@ const props = withDefaults(
     /** Also flag points below the lowest line. Off for range charts, whose lowest line is R-bar. */
     flagLow?: boolean
     /** Label the x axis every n hours (time series) or every n points (`xLabel`). */
-    xLabel?: (p: LinePoint, i: number) => string
+    xLabel?: (p: GapPoint, i: number) => string
     xEvery?: number
     /** Shade under the line (area chart). */
     area?: boolean
@@ -74,8 +93,16 @@ const props = withDefaults(
     labelGap?: number
     /** Lighter band tint (10% negative, 14% warning) for a band that covers many points. */
     softBands?: boolean
+    /** Reference labels on one line (name, then value), 34 px apart. */
+    inlineLabels?: boolean
+    /** Larger latest dot with its value above it. */
+    markLatest?: boolean
+    /** Flag only these point indexes with the octagon (replaces `flagOutside`). */
+    flagIndexes?: number[]
+    /** False hides the y gridlines and numbers. */
+    yTicks?: boolean
   }>(),
-  { bands: () => [], lines: () => [], flagLow: true, zeroBased: true, showPoints: false, flagOutside: false, xEvery: 1, area: false, lineWidth: 4, fadeArea: false, labelGap: 16, softBands: false, format: (n: number) => formatCount(n) },
+  { bands: () => [], lines: () => [], flagLow: true, zeroBased: true, showPoints: false, flagOutside: false, xEvery: 1, area: false, lineWidth: 4, fadeArea: false, labelGap: 16, softBands: false, inlineLabels: false, markLatest: false, yTicks: true, format: (n: number) => formatCount(n) },
 )
 
 let gradientSeq = 0
@@ -104,8 +131,9 @@ const baseline = computed(() => props.height - TICK_ROW)
 const top = computed(() => (props.bands.length ? TOP_BANDS : TOP_PLAIN))
 const plotH = computed(() => baseline.value - top.value)
 
+const valued = computed(() => props.points.flatMap((p, i) => (p.value == null ? [] : [{ i, v: p.value }])))
 const domain = computed(() => {
-  const vals = [...props.points.map((p) => p.value), ...props.lines.map((l) => l.value)]
+  const vals = [...valued.value.map((p) => p.v), ...props.lines.filter((l) => l.variant !== 'spec').map((l) => l.value)]
   let lo = Math.min(...vals)
   let hi = Math.max(...vals)
   if (props.zeroBased) lo = Math.min(0, lo)
@@ -127,13 +155,28 @@ const ticks = computed(() => {
 const y = (v: number) => baseline.value - ((v - domain.value.lo) / (domain.value.hi - domain.value.lo)) * plotH.value
 const x = (i: number) => plotX + (props.points.length < 2 ? plotW.value / 2 : (i / (props.points.length - 1)) * plotW.value)
 
-const path = computed(() => props.points.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.value)}`).join(''))
+const path = computed(() => {
+  let pen = false
+  return props.points
+    .map((p, i) => {
+      if (p.value == null) {
+        pen = false
+        return ''
+      }
+      const cmd = pen ? 'L' : 'M'
+      pen = true
+      return `${cmd}${x(i)},${y(p.value)}`
+    })
+    .join('')
+})
 const areaPath = computed(() =>
   props.points.length ? `${path.value}L${x(props.points.length - 1)},${baseline.value}L${x(0)},${baseline.value}Z` : '',
 )
 const hiLine = computed(() => (props.lines.length ? Math.max(...props.lines.map((l) => l.value)) : Infinity))
 const loLine = computed(() => (props.lines.length ? Math.min(...props.lines.map((l) => l.value)) : -Infinity))
 const outside = (v: number) => props.flagOutside && (v > hiLine.value || (props.flagLow && v < loLine.value))
+const flagged = (i: number, v: number) => (props.flagIndexes ? props.flagIndexes.includes(i) : outside(v))
+const latestIndex = computed(() => (valued.value.length ? valued.value[valued.value.length - 1].i : -1))
 
 const xTicks = computed(() =>
   props.points
@@ -141,15 +184,39 @@ const xTicks = computed(() =>
     .filter(({ p, i }) => (props.xLabel ? i % props.xEvery === 0 : p.t.getMinutes() === 0 && p.t.getHours() % props.xEvery === 0))
     .map(({ p, i }) => ({ x: x(i), text: props.xLabel ? props.xLabel(p, i) : formatHour(p.t) })),
 )
-// Reference labels are spread apart so close lines (target and UCL) do not overlap.
+// Reference labels are spread apart so close lines (target and UCL) do not overlap. Spec labels that are off
+// scale, or that would touch another label, pin to the top or bottom edge (and their line is not drawn).
+const LABEL_STEP = computed(() => (props.inlineLabels ? 34 : 64))
 const refLabels = computed(() => {
-  const sorted = props.lines.filter((l) => l.label).sort((a, b) => b.value - a.value).map((l) => ({ ...l, cy: y(l.value) }))
-  for (let i = 1; i < sorted.length; i++) sorted[i].cy = Math.max(sorted[i].cy, sorted[i - 1].cy + 64)
-  return sorted
+  const { lo, hi } = domain.value
+  const items = props.lines
+    .filter((l) => l.label)
+    .map((l) => ({ ...l, cy: y(l.value), pin: null as null | 'top' | 'bottom' }))
+  for (const it of items) if (it.variant === 'spec' && (it.value > hi || it.value < lo)) it.pin = it.value > hi ? 'top' : 'bottom'
+  const mid = (hi + lo) / 2
+  for (const it of items) {
+    if (it.variant !== 'spec' || it.pin) continue
+    const clash = items.some((o) => o !== it && !o.pin && o.variant !== 'spec' && Math.abs(o.cy - it.cy) < LABEL_STEP.value)
+    if (clash) it.pin = it.value > mid ? 'top' : 'bottom'
+  }
+  // Pinned labels start at the edge they point to; then every label is spread so none is closer than one step to
+  // the next (a pass down from the top, and a pass up from the bottom edge when the stack ran out of room).
+  items.filter((i) => i.pin === 'top').forEach((it) => (it.cy = top.value + 4))
+  items.filter((i) => i.pin === 'bottom').forEach((it) => (it.cy = baseline.value - 4))
+  const order = [...items].sort((a, b) => a.cy - b.cy || (a.pin === 'top' ? -1 : 0))
+  for (let i = 1; i < order.length; i++) order[i].cy = Math.max(order[i].cy, order[i - 1].cy + LABEL_STEP.value)
+  const limit = baseline.value + 4
+  if (order.length && order[order.length - 1].cy > limit) {
+    order[order.length - 1].cy = limit
+    for (let i = order.length - 2; i >= 0; i--) order[i].cy = Math.min(order[i].cy, order[i + 1].cy - LABEL_STEP.value)
+  }
+  return items
 })
+const pinnedValues = computed(() => new Set(refLabels.value.filter((l) => l.pin).map((l) => l.value)))
 const refSegments = computed(() =>
-  props.lines.map((l) => ({
+  props.lines.filter((l) => !(l.variant === 'spec' && pinnedValues.value.has(l.value))).map((l) => ({
     value: l.value,
+    spec: l.variant === 'spec',
     startLabel: l.startLabel,
     emphasis: l.emphasis,
     x0: l.from == null ? plotX : x(Math.max(0, l.from)),
@@ -179,10 +246,12 @@ const bandRects = computed(() => {
 <template>
   <svg class="rz-line-chart" :class="{ soft: props.softBands }" :width="props.width" :height="props.height" :viewBox="`0 0 ${props.width} ${props.height}`" role="img">
     <line :x1="plotX" :x2="plotX + plotW" :y1="baseline" :y2="baseline" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
-    <g v-for="t in ticks" :key="t">
-      <line :x1="plotX" :x2="plotX + plotW" :y1="y(t)" :y2="y(t)" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
-      <text :x="plotX - 20" :y="y(t)" text-anchor="end" class="axis">{{ props.format(t) }}</text>
-    </g>
+    <template v-if="props.yTicks">
+      <g v-for="t in ticks" :key="t">
+        <line :x1="plotX" :x2="plotX + plotW" :y1="y(t)" :y2="y(t)" stroke="var(--rz-color-data-axis)" :stroke-width="AXIS_STROKE" />
+        <text :x="plotX - 20" :y="y(t)" text-anchor="end" class="axis">{{ props.format(t) }}</text>
+      </g>
+    </template>
     <text v-for="t in xTicks" :key="t.x" :x="t.x" :y="baseline + 36" text-anchor="middle" class="axis">{{ t.text }}</text>
 
     <g v-for="b in bandRects" :key="'b' + b.k">
@@ -202,30 +271,37 @@ const bandRects = computed(() => {
     <path :d="path" class="line" :style="{ strokeWidth: props.lineWidth }" />
 
     <g v-for="(l, k) in refSegments" :key="'s' + k">
-      <line :x1="l.x0" :x2="l.x1" :y1="y(l.value)" :y2="y(l.value)" stroke="var(--rz-color-text-secondary)" :class="{ emphasis: l.emphasis }" :stroke-width="TARGET_STROKE" :stroke-dasharray="TARGET_DASH" />
+      <line :x1="l.x0" :x2="l.x1" :y1="y(l.value)" :y2="y(l.value)" stroke="var(--rz-color-text-secondary)" :class="{ emphasis: l.emphasis }" :stroke-width="l.spec ? AXIS_STROKE : TARGET_STROKE" :stroke-dasharray="l.spec ? undefined : TARGET_DASH" />
       <text v-if="l.startLabel" :x="l.x0 + 8" :y="y(l.value) - 20" class="ref-start">{{ l.startLabel }}</text>
     </g>
     <g v-for="l in refLabels" :key="l.label">
-      <text :x="plotX + plotW + gap" :y="l.cy - 15" class="ref-caption" :class="{ emphasis: l.emphasis }">{{ l.label }}</text>
-      <text :x="plotX + plotW + gap" :y="l.cy + 19" class="ref-value">{{ props.format(l.value) }}</text>
+      <text v-if="props.inlineLabels" :x="plotX + plotW + gap" :y="l.cy" class="ref-caption" :class="{ emphasis: l.emphasis }">{{ l.label }}<tspan dx="10" class="ref-value">{{ props.format(l.value) }}</tspan></text>
+      <template v-else>
+        <text :x="plotX + plotW + gap" :y="l.cy - 15" class="ref-caption" :class="{ emphasis: l.emphasis }">{{ l.label }}</text>
+        <text :x="plotX + plotW + gap" :y="l.cy + 19" class="ref-value">{{ props.format(l.value) }}</text>
+      </template>
+      <path v-if="l.pin" class="pin-arrow" :d="l.pin === 'top' ? `M${plotX + plotW - 10},${l.cy - 8}l9,14h-18z` : `M${plotX + plotW - 10},${l.cy + 8}l9,-14h-18z`" />
     </g>
 
-    <template v-if="props.showPoints || props.flagOutside">
+    <template v-if="props.showPoints || props.flagOutside || props.flagIndexes">
       <g v-for="(p, i) in props.points" :key="i">
-        <svg
-          v-if="outside(p.value)"
-          :x="x(i) - ICON / 2"
-          :y="y(p.value) - ICON / 2"
-          :width="ICON"
-          :height="ICON"
-          viewBox="0 -960 960 960"
-          class="flag"
-          aria-hidden="true"
-        >
-          <circle cx="480" cy="-480" r="420" class="flag-halo" />
-          <path :d="iconPath" />
-        </svg>
-        <circle v-else-if="props.showPoints" :cx="x(i)" :cy="y(p.value)" r="8" class="dot" />
+        <template v-if="p.value != null">
+          <svg
+            v-if="flagged(i, p.value)"
+            :x="x(i) - ICON / 2"
+            :y="y(p.value) - ICON / 2"
+            :width="ICON"
+            :height="ICON"
+            viewBox="0 -960 960 960"
+            class="flag"
+            aria-hidden="true"
+          >
+            <circle cx="480" cy="-480" r="420" class="flag-halo" />
+            <path :d="iconPath" />
+          </svg>
+          <circle v-else-if="props.showPoints" :cx="x(i)" :cy="y(p.value)" :r="props.markLatest && i === latestIndex ? 12 : 8" class="dot" />
+          <text v-if="props.markLatest && i === latestIndex" :x="Math.min(x(i), plotX + plotW)" :y="y(p.value) - 32" text-anchor="middle" class="latest-label">{{ props.format(p.value) }}</text>
+        </template>
       </g>
     </template>
   </svg>
@@ -304,6 +380,18 @@ const bandRects = computed(() => {
 }
 .band-label {
   font: var(--rz-tv-type-body-strong);
+  dominant-baseline: central;
+}
+.pin-arrow {
+  fill: var(--rz-color-text-secondary);
+}
+.latest-label {
+  font: var(--rz-tv-type-chart-target-value);
+  fill: var(--rz-color-text-primary);
+  /* Surface halo keeps the value readable over the line. */
+  stroke: var(--rz-color-surface-default);
+  stroke-width: 8;
+  paint-order: stroke;
   dominant-baseline: central;
 }
 .flag-halo {

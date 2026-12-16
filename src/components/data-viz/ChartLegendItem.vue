@@ -7,7 +7,9 @@ import ProblemMarker from './ProblemMarker.vue'
 // text/secondary base mark: a history slot with no value, e.g. a rejected cycle).
 // Type `category`: a plain square in `swatchColor` (a category color, e.g. a problem type). Type `marker`: the Problem marker
 // (`shape` circle or asterisk, text/secondary unless `swatchColor`), for a key about shapes (planned or not).
-export type LegendType = 'on-target' | 'below-target' | 'in-progress' | 'target' | 'overrun' | 'skipped' | 'icon' | 'past-grace' | 'category' | 'marker'
+export type LegendType = 'on-target' | 'below-target' | 'in-progress' | 'target' | 'overrun' | 'skipped' | 'icon' | 'past-grace' | 'category' | 'marker' | 'spec' | 'target-strong'
+// Types `spec` (a solid 2 px text/secondary line, a spec limit) and `target-strong` (the dashed line in text/primary, the Target of a
+// control chart): X-Bar R and the SPC dashboard.
 // Type `icon` shows a Material icon (`icon`, 24 px, in `color`) instead of a swatch: asset states (Active, Inactive).
 const props = defineProps<{ type: LegendType; label: string; icon?: MaterialIconName; color?: string; shape?: 'circle' | 'asterisk'; swatchColor?: string }>()
 </script>
@@ -61,6 +63,19 @@ const props = defineProps<{ type: LegendType; label: string; icon?: MaterialIcon
   margin-bottom: var(--rz-spacing-3xs);
   border-radius: 0;
   background: var(--rz-color-text-secondary);
+}
+.spec {
+  width: 32px; /* rz-raw: fixed geometry, same swatch length as the target line */
+  height: 2px; /* rz-raw: fixed geometry, the spec line is 2 px in the chart */
+  border-radius: 0;
+  background: var(--rz-color-text-secondary);
+}
+.target-strong {
+  width: 32px; /* rz-raw: fixed geometry, same swatch length as the target line */
+  height: 4px; /* rz-raw: fixed geometry, same as the target swatch */
+  border-radius: 0;
+  /* rz-raw: fixed geometry, same dash pattern as the target swatch */
+  background: repeating-linear-gradient(90deg, var(--rz-color-text-primary) 0 12px, transparent 12px 20px);
 }
 .target {
   width: 32px;

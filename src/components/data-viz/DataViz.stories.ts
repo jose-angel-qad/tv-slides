@@ -143,6 +143,32 @@ export const LineSharedWidth: StoryObj = {
   }),
 }
 
+// Line chart, control chart finish (X-Bar R): spec lines pinned at the edge, inline labels, latest dot, one flag, a gap.
+const cc = [57.4, 58.6, 56.9, 57.8, 59.1, 58.2, 56.5, 57.3, 58.9, 57.6, 56.8, 58.4].map((value, i) => ({ t: new Date(t0 + i * 1_800_000), value }))
+const ccRange = [null, 3.6, 4.8, 3.9, 4.4, 5.1, 3.7, 4.2, 4.6, 3.8, 4.5, 4.0].map((value, i) => ({ t: new Date(t0 + i * 1_800_000), value }))
+export const LineControl: StoryObj = {
+  name: 'Line chart, control chart (spec pinned, latest dot, gap)',
+  render: () => ({
+    components: { StoryFrame, LineChart },
+    setup: () => ({
+      cc,
+      ccRange,
+      lines: [
+        { value: 62.59, label: 'UCL' },
+        { value: 53.28, label: 'LCL' },
+        { value: 58.2, label: 'Target', emphasis: true },
+        { value: 69.84, label: 'USL', variant: 'spec' },
+        { value: 46.56, label: 'LSL', variant: 'spec' },
+      ],
+      f2: (n: number) => n.toFixed(2),
+    }),
+    template: `<StoryFrame>
+      <LineChart :points="cc" :lines="lines" :zero-based="false" show-points mark-latest inline-labels :y-ticks="false" :flag-indexes="[]" :format="f2" :label-width="240" :label-gap="40" :width="1792" :height="340" />
+      <LineChart :points="ccRange" show-points mark-latest :format="f2" :label-width="240" :label-gap="40" :width="1792" :height="260" />
+    </StoryFrame>`,
+  }),
+}
+
 // Bar list: ranked rows on one shared scale, value outside the bar, status icon on problem rows.
 const barRows = [
   { id: '1', label: 'Changeover', detail: 'Planned', value: 48, valueText: '48m' },

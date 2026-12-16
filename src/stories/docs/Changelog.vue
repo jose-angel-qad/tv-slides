@@ -4,6 +4,11 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 16, 2026: X-Bar R round 4 (first pass)</h2>
+    <ul>
+      <li>X-Bar R rebuilt from the round 4 plan: hero with the control status and the failed rule in the Status band, "Average per sample" with UCL, LCL, Target and the spec limits as labeled lines, "Range per sample" on the same time axis, Cpk, Cp and the run average, and a legend row under the cards.</li>
+      <li>Line chart: new reference line <code>variant: 'spec'</code> (solid, pinned at the edge when off scale), <code>inlineLabels</code>, <code>markLatest</code>, <code>flagIndexes</code>, <code>yTicks</code> and points with a null value (<code>GapPoint</code>). Defaults unchanged. Chart legend item: new types <code>spec</code> and <code>target-strong</code>. New story: Line chart, control chart.</li>
+    </ul>
     <h2>December 16, 2026: Operations round 4 (first pass)</h2>
     <ul>
       <li>Operations rebuilt from the round 4 plan: the shared run card on top (product, progress, time left), the "Waiting for action" card (Status band and three counts) and two Stat tiles, Run schedule and Shift OEE (four levels with icon and word). The per minute chart is removed.</li>
