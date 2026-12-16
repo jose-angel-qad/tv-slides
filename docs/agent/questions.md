@@ -330,3 +330,43 @@ Format per entry:
 - User question 2: No product chart cell. Change the amber band to the gray flat line of Fast Cycles (recommended: matches the gray state icon) or keep the amber band (approved in round 5).
 - User question 3: Inactive cycle within target. Show "39m left" like Active (recommended: with no "Target" header the column must say one thing, time to target; the icon says Inactive) or keep round 10's "21m inactive".
 - For Ops at close: update the Cycles row in `docs/agent/approved-slides.md` (no hatch, no Target column, state icon before the name, shared run card).
+
+## Shift (Fast Cycles) (round 4 plan, 2026-12-15)
+- Plan: "Round 4" block at the top of `src/slides/shift-fast-cycles/ShiftFastCycles.vue`. Replaces round 3 (round 3 questions on yield, problem types and units are answered by the Researcher note and kept as decisions).
+- Key question change (proposal for the guide, not edited): "Is each asset keeping its cycles within target this shift, and is the shift producing at its target?" Why: the guide's "Is the shift on cycle time target?" only partly matches the code (Researcher). The Researcher proposed "Is this shift producing at its target, and which assets are running late right now?"; the plan keeps its substance and uses the Run (Fast Cycles) wording the user approved for the per asset part, so the two slides ask the same question at two scopes.
+- Decision: the table is grouped by the product of each asset's current cycle, one product strip per group (Run card content minus progress), so the shared target line stays true per product. Assets with nothing running or a No product cycle go last without a strip.
+- Decision: average against target per product (finished GOOD cycles of that product in the shift, total time, against its T). No shift wide average (no single target with several products). Replaces "Avg. time" and "Avg. to target".
+- Decision: yield is not shown (never computed for cycle locations). The green badge is replaced by OEE or OAE with its target, negative status only below target.
+- Decision: "On target / Completed" and the last 12 cycles count the shift; each cycle is judged against the T of its own product.
+- Open: more than 6 assets (page or shrink); T per product and G not in the payload (as Run).
+- Where it shows: `src/slides/shift-fast-cycles/`
+
+## Shift (Fast Cycles) (round 4.1 plan, 2026-12-16)
+- Plan: "Round 4.1" block at the top of `src/slides/shift-fast-cycles/ShiftFastCycles.vue` (user feedback on the round 4 first pass).
+- Key question narrowed (proposal for the guide): "Is each asset keeping its cycles within target this shift?" OEE, units and problem types become shift context.
+- Decision: hero = shift total "On target / Completed" (sum of the row cells, same 80 / 50 / 5 rule, badge and icons as the row cell, no percentage). Rejected as hero: per product average (two values with two products, hides spread; stays in the strips) and OEE (output based, can be absent, does not match the rows).
+- Decision: top row 100 px: hero card (widest, tinted, 44 px value) + three compact KPI cards (32 px values, no tint). OEE red below target, neutral otherwise (not positive: the hero holds the one check).
+- Decision: rows back to 80 px. Budget on the 892 px body: 24 + 100 + 24 + table 670 (header 66, 2 strips x 56, 6 rows x 80, lines 12) + 16 + legend 40 + 16 = 890. Max 6 assets, up to 2 groups.
+- Decision: group separation: strip on background/default across all columns, 4 px border/subtle line above every strip after the first, overlay guides break at strips.
+- Open: Last 12 cycles kept; the user checks with the business whether On target / Completed covers it.
+- Open: a larger hero value (104 px) needs a 150 px top row; it only fits by dropping the legend or one row.
+
+## Shift (Fast Cycles) (round 4.2 plan, 2026-12-16, user decisions)
+- Reverses round 4.1's hero: the shift total "On target / Completed" is REMOVED. A shift can run several products, so a shift wide summary of cycles on target makes no sense; it matters per machine (the row cells). The key question stays "Is each asset keeping its cycles within target this shift?".
+- Top row: three equal cards, Shift units (with start), OEE (with target), Problems (types), value with its label to the right on one line. OEE keeps three states (red below, neutral at, restrained positive above: success value color, no icon).
+- Current cycle: text only, ONE time (left or overrun), 460 px column with the thick divider, "Rejected cycle (scrap)" and "No product assigned" on one line. Same proportions in Run (Fast Cycles).
+- Density: with 6 assets in 2 groups the On target / Completed badge uses the compact MetricCell size (clear margin to the row edges); few rows keep the Run size.
+- Guide update block (NOT applied to the guide or the Doc): Shift (Fast Cycles) "Must show" drops the shift total On target / Completed; it keeps Shift units with start, OEE or OAE with target, Problem types, the average cycle against target per product (strip) and per asset: state, product, On target / Completed, Last 12 cycles, Current cycle (time left or overrun).
+
+## Shift (Fast Cycles) (round 4.2c, 2026-12-16, user decisions)
+- Base scenarios show 5 asset rows (3 on the first product, 2 on the second); the 6 asset case moves to the story "Many assets (6, compact)". In the Negative the five rows are: pecan Kettle 1 (within), Kettle 2 (past grace), Kettle 3 (clipped 12m 40s), granola Kettle 4 (rejected) and Kettle 5 (no product, last, no strip); the granola "within" kettle was dropped to keep the no product row.
+- The On target / Completed badge keeps the Run size in the base scenarios; the compact size applies only above 7 rows plus strips.
+- Product strip height 56 to 72 px (name and code not cramped; the long granola name stays on one line).
+
+## Run and Shift (Fast Cycles) (Run round 5.9, Shift round 4.3, 2026-12-16, business decision after Chief feedback)
+- Decision: the per asset "On target / Completed" cell is removed from both slides and replaced by the asset's OEE (OAE per company setting) against the target. Source: `docs/agent/source-notes/oee-per-asset.md`. Whole percent, three states (below target red with octagon, at target neutral, above target positive with check), no amber, dash when the asset has no finished cycle. The state is judged on rounded values (the Shift top OEE card now also reads whole, "82%").
+- Target shown once: Run in the run card ("Target cycle 3m 30s - Target OEE 60%"); Shift uses the top OEE card target for every asset (tentative).
+- Removed: the 80 / 50 / 5 provisional rules and the withinCount / finishedCount fields. Kept: the compact badge density (the Many assets story still needs it).
+- Columns (both slides): Asset the rest, OEE 220, Last 12 cycles 520 (was 360 + 400), Current cycle 460.
+- Guide update block (NOT applied to the guide or the Doc): "Must show" per asset = state, OEE (OAE) against the target with its status, last 12 cycles, current cycle (time left or overrun). Run also shows the OEE target once in the run card.
+- Open for the business: (1) Shift with several products: the shift target is a weighted average and may differ per asset; show one shift target (as now) or ask the server for the target per asset. (2) The TV reads the OEE number even when the company uses OAE (label bug to fix when building). (3) Rounding (72.5 shows 72 or 73) and which target counts (plain or with the company offset). (4) 0 vs dash: an asset with no finished cycle is sent as 0, so a real 0 cannot be told apart; the design shows a dash for "no finished cycle" only if the server can tell them apart. (5) Four level status (star, green, amber, red) per asset: not shown, only below, at and above.

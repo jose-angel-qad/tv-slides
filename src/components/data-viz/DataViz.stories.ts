@@ -12,6 +12,8 @@ import RaceTrack from './RaceTrack.vue'
 import RaceCar from './RaceCar.vue'
 import CycleHistoryCells from './CycleHistoryCells.vue'
 import CycleBars from './CycleBars.vue'
+import CurrentCycleText from './CurrentCycleText.vue'
+import { formatCycleTime } from '../../slides/_shared/cycleTiming'
 import CycleTargetGuides from './CycleTargetGuides.vue'
 import { cycleScaleMax } from './chartGeometry'
 
@@ -312,6 +314,25 @@ export const CycleHistory: StoryObj = {
         <CycleHistoryCells :cycles="full" label="Last 12 cycles, 10 within target" />
         <CycleHistoryCells :cycles="few" label="Last 4 cycles" />
         <CycleHistoryCells :cycles="mixed" label="Last 12 cycles, mixed" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Current cycle text: the Current cycle column of Run and Shift (Fast Cycles), text only. T 3m 30s, grace 30 s.
+export const CurrentCycleTextStates: StoryObj = {
+  name: 'Current cycle text, states',
+  render: () => ({
+    components: { StoryFrame, CurrentCycleText },
+    setup: () => ({ formatCycleTime }),
+    template: `<StoryFrame>
+      <div style="display: grid; gap: 24px; width: 400px">
+        <CurrentCycleText :elapsed="132" :target="210" :grace="30" :format="formatCycleTime" />
+        <CurrentCycleText :elapsed="221" :target="210" :grace="30" :format="formatCycleTime" />
+        <CurrentCycleText :elapsed="760" :target="158" :grace="30" :format="formatCycleTime" />
+        <CurrentCycleText :elapsed="48" :format="formatCycleTime" />
+        <CurrentCycleText :format="formatCycleTime" :muted="{ text: 'No cycle running', icon: 'pause_fill' }" />
+        <CurrentCycleText :format="formatCycleTime" :muted="{ text: 'No product assigned', icon: 'block_fill' }" />
       </div>
     </StoryFrame>`,
   }),

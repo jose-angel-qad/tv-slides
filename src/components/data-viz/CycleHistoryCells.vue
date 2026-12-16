@@ -10,8 +10,9 @@ import type { CyclePhase } from '../../slides/_shared/cycleTiming'
 // status/warning/fill, past grace = status/negative/fill. Only the cycles you pass are drawn: the slide leaves out
 // Rejected and No product, so the next older cycle fills the slot. With fewer cycles than `slots`, the missing
 // (oldest) slots are empty outlines (2 px border/subtle, no fill) on the left, so the strip keeps one fixed length.
-// Fixed geometry: 22 x 36 px cells, 4 px gap, 12 slots by default.
-const props = withDefaults(defineProps<{ cycles: CyclePhase[]; slots?: number; label?: string }>(), { slots: 12 })
+// Fixed geometry: 22 x 36 px cells, 4 px gap, 12 slots by default. `fill` (Fast Cycles tables): the strip takes the width of its
+// cell and the 12 cells share it (wider cells, same 36 px height, never narrower than 22 px).
+const props = withDefaults(defineProps<{ cycles: CyclePhase[]; slots?: number; label?: string; fill?: boolean }>(), { slots: 12 })
 const shown = computed(() => props.cycles.slice(-props.slots))
 const empty = computed(() => Math.max(0, props.slots - shown.value.length))
 const FILL: Record<CyclePhase, string> = {
@@ -22,7 +23,7 @@ const FILL: Record<CyclePhase, string> = {
 </script>
 
 <template>
-  <div class="rz-history-cells" role="img" :aria-label="props.label">
+  <div class="rz-history-cells" :class="{ fill: props.fill }" role="img" :aria-label="props.label">
     <span v-for="i in empty" :key="`e${i}`" class="cell empty" />
     <span v-for="(c, i) in shown" :key="i" class="cell" :style="{ background: FILL[c] }" />
   </div>
@@ -32,6 +33,14 @@ const FILL: Record<CyclePhase, string> = {
 .rz-history-cells {
   display: flex;
   gap: 4px; /* rz-raw: fixed geometry, history cell gap */
+}
+.rz-history-cells.fill {
+  width: 100%;
+}
+.rz-history-cells.fill .cell {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 22px; /* rz-raw: fixed geometry, the narrowest history cell */
 }
 .cell {
   flex: none;

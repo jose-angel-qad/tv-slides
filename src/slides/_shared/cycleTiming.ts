@@ -43,9 +43,16 @@ export function cycleDelta(elapsed: number | undefined | null, target: number | 
   return { phase: phaseOf(elapsed, target, grace), amount: Math.abs(target - elapsed), over: elapsed > target }
 }
 
-/** Cycle time in seconds as "m:ss" ("3:41"); from 60 minutes "1h 05m". */
-export function formatCycleClock(seconds: number): string {
+/**
+ * Cycle time in seconds with its units, for the Fast Cycles slides (user decision 2026-12-16, so the text never jumps
+ * while it ticks): under 60 s "48s" (never "0m 48s"); from 1 minute to under 1 hour "2m 12s", "3m 02s" (seconds always
+ * two digits, so the width does not change every second); from 1 hour "1h 05m" (two digit minutes, no seconds).
+ * Cycles (slow cycles) is in minutes and keeps its own formatter (formatDuration in utils/format: "38m", "1h 35m").
+ */
+export function formatCycleTime(seconds: number): string {
   const s = Math.round(Math.abs(seconds))
-  if (s < 3600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-  return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`
+  const two = (n: number) => String(n).padStart(2, '0')
+  if (s < 60) return `${s}s`
+  if (s < 3600) return `${Math.floor(s / 60)}m ${two(s % 60)}s`
+  return `${Math.floor(s / 3600)}h ${two(Math.floor((s % 3600) / 60))}m`
 }

@@ -45,8 +45,8 @@ Branch: `main` for published slides, `agent/slides` for the rest. Updated is the
 | Units/Man Hour | published | main | - | 2026-12-14 |
 | Run Speed | published | main | - | 2026-12-14 |
 | Cycles | published | main | Updated to the shared cycle design (Cycle run card, state icon, solid bars). Still approved; the update goes out with the PR. | 2026-12-15 |
-| Run (Fast Cycles) | approved | agent/slides | Approved by the user on 2026-12-15 (pending publication until the PR merges). | 2026-12-15 |
-| Shift (Fast Cycles) | not started | agent/slides | Back to research: the design predates the code context. Research with the code, re-plan from the data (no generic cards) and rebuild. | 2026-12-15 |
+| Run (Fast Cycles) | published | main | - | 2026-12-16 |
+| Shift (Fast Cycles) | published | main | - | 2026-12-16 |
 | Discrete Location | published | main | - | 2026-12-14 |
 | Discrete Station | published | main | - | 2026-12-14 |
 | Line Balance | published | main | - | 2026-12-14 |

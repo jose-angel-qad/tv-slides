@@ -34,7 +34,8 @@ A general table in one card: the header row and all body rows share one grid, so
 - `overlayColumn` (a column key) adds two full-height layers in that column, from the header through the last row: slot `underlay` (behind the cells) and slot `overlay` (over them). They use the column's padding as insets, ignore pointer events and are clipped by the card corners. Used for the target lines and excess zone of Cycles.
 - `overlayBreaks` (row ids): the layers are drawn in segments that skip those rows, for a row whose cell must stay clean (a message band). Segments keep the same x.
 - Column options: `divider` (4 px `border/subtle` line at the column's left edge), `sunken` (the column, header included, sits on `surface/sunken`, one level deeper than the card) and `flush` (no left padding, so layers start right after the divider). Run (Fast Cycles) uses all three on Current cycle.
-- Props: `columns`, `rows`, `fill`, `rowMin`, `rowMax`, `overlayColumn`, `overlayBreaks`.
+- Group rows: a row with `group: true` renders the `group` slot across every column (a product strip in Shift (Fast Cycles)), sized by its content, with a faint top hairline and no box. `groupMin` sets its minimum height (default 56 px; Shift (Fast Cycles) uses 72 when there is room and 56 when the table is dense). It does not count as a body row for the height, the sunken section and the layers stop at it and restart under it, and `underlay` / `overlay` receive `group` (the id of the group row, null for the header segment), so each group draws its own target line and zones.
+- Props: `columns`, `rows` (`group`), `fill`, `rowMin`, `rowMax`, `overlayColumn`, `overlayBreaks`.
 
 ### Usage
 
@@ -52,6 +53,8 @@ The row hero: the one value per row that answers the slide's question. Hierarchy
 - Line 2: the target ("Target 80%") in Inter 28, `text/secondary`.
 - Place it right after the location name. Other cells stay plain text and neutral unless they need attention.
 - `tint` (`info` default, `warning`, `negative`): the cell takes that status' `subtle` background and `subtle-border`. `soft`: quiet look, `border/subtle` and `gradient/surface/subtle` background, for an on-target value. `reserveIcon`: keeps the empty 32 px icon slot so values line up across rows that have no icon.
-- Props: `value`, `target`, `status`, `label`, `tint`, `soft`, `reserveIcon`.
+- `size="compact"` (off by default): a denser badge for a table that is tight on height (vertical padding 2xs instead of xs), so it keeps clear margin to the row edges. The slide picks it from its row count (Shift (Fast Cycles) with 6 assets).
+- Props: `value`, `target`, `status`, `label`, `tint`, `soft`, `reserveIcon`, `size`.
 
 <Stories />
+

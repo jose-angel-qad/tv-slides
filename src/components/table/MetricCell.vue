@@ -13,7 +13,11 @@ import { STATUS_CONTENT_COLOR, STATUS_SUBTLE_BORDER_COLOR, STATUS_SUBTLE_COLOR, 
 // `tint` (Run (Fast Cycles) "This run"): the container takes the status subtle fill and subtle-border instead of
 // surface/raised, so the answer reads from across the room. Without a status the tint is the informational blue
 // (status/info/subtle, the neutral good state); warning and negative take their own subtle tokens.
+// `size="compact"` (default "cell"): a denser badge for a table that is tight on height (Shift (Fast Cycles) with 6
+// assets): vertical padding 2xs instead of xs, so it keeps clear margin to the row's top and bottom edges. Same value
+// role, icon and tint as the cell; the slide picks it from its row count.
 const props = defineProps<{
+  size?: 'cell' | 'compact'
   value: string
   /** Second line, for example "Target 80%". */
   target?: string
@@ -41,7 +45,7 @@ const color = () =>
 </script>
 
 <template>
-  <div class="rz-metric-cell" :class="{ inline: props.inline, tinted: props.tint, soft: props.soft }" :style="tintStyle">
+  <div class="rz-metric-cell" :class="{ inline: props.inline, compact: props.size === 'compact', tinted: props.tint, soft: props.soft }" :style="tintStyle">
     <span class="value" :style="{ color: color() }">
       <StatusIcon v-if="props.status" :status="props.status" :size="32" :label="props.label" />
       <span v-else-if="props.reserveIcon" class="icon-slot" aria-hidden="true" />
@@ -97,5 +101,9 @@ const color = () =>
   font-variant-numeric: var(--rz-tv-figures-table);
   color: var(--rz-color-text-secondary);
   overflow-wrap: anywhere;
+}
+.rz-metric-cell.compact {
+  padding-top: var(--rz-spacing-2xs);
+  padding-bottom: var(--rz-spacing-2xs);
 }
 </style>

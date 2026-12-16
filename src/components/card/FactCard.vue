@@ -9,8 +9,9 @@ import { STATUS_CONTENT_COLOR, type Status } from '../status/status'
 // Same frame as the tiles: 380 px tall (fills its grid cell), gradient surface, 1 px border/subtle,
 // radius/lg, elevation/card. Rows split the height evenly, separated by space only (BRAND-08). Row: label in Inter 28 (body, text/secondary); value in Geist Medium 44 (KPI primary
 // unit role) with its context after it in Inter 28 (body, text/secondary).
-// Status economy: a fact shows a status only when it needs attention (warning or negative), with the
-// icon before the value and the value in status/{status}/content. On-target facts stay neutral.
+// Status economy: a fact shows a status only when it is set (warning, negative, or positive when it beats its target),
+// with the icon before the value (same slot and size for every status) and the value in status/{status}/content.
+// On-target facts stay neutral: no icon, no color.
 export interface Fact {
   label: string
   value: string
@@ -28,20 +29,24 @@ export interface Fact {
 // detailBelow (off by default): the context always sits on its own line under the value, in every layout but
 // `list`. Without it a stacked fact puts the detail after the value when the card is wide enough and wraps
 // it under otherwise, so one scenario can read differently from another.
-const props = withDefaults(defineProps<{ facts: Fact[]; layout?: 'stacked' | 'list' | 'columns'; detailBelow?: boolean }>(), {
+// compact (off by default): a small secondary card for a top row: padding sm / md, label over the value in the
+// chart value role (32 / 36) with its context after it, status icon 32 px, one centered fact that hugs its content
+// (nowrap). Use one card per fact. Shift (Fast Cycles) uses three.
+const props = withDefaults(defineProps<{ facts: Fact[]; layout?: 'stacked' | 'list' | 'columns'; detailBelow?: boolean; compact?: boolean }>(), {
   layout: 'stacked',
   detailBelow: false,
+  compact: false,
 })
-const attention = (s?: Status) => s === 'warning' || s === 'negative'
+const attention = (s?: Status) => !!s && s !== 'neutral'
 </script>
 
 <template>
-  <section class="rz-fact-card" :class="{ list: props.layout === 'list', columns: props.layout === 'columns', below: props.detailBelow }">
+  <section class="rz-fact-card" :class="{ list: props.layout === 'list', columns: props.layout === 'columns', below: props.detailBelow, compact: props.compact }">
     <div v-for="f in props.facts" :key="f.label" class="fact">
       <span class="label">{{ f.label }}</span>
       <span class="line">
         <span class="headline">
-          <StatusIcon v-if="attention(f.status)" class="icon" :status="f.status!" :size="40" :label="f.statusLabel" />
+          <StatusIcon v-if="attention(f.status)" class="icon" :status="f.status!" :size="props.compact ? 32 : 40" :label="f.statusLabel" />
           <span class="value" :style="{ color: attention(f.status) ? STATUS_CONTENT_COLOR[f.status!] : undefined }">{{ f.value }}</span>
         </span>
         <span v-if="f.detail" class="detail">{{ f.detail }}</span>
@@ -158,5 +163,22 @@ const attention = (s?: Status) => s === 'warning' || s === 'negative'
 /* The context sits under the value, and the status icon stays on the value's line. */
 .columns .detail {
   flex-basis: 100%;
+}
+
+/* Compact: one small fact in a top row card. */
+.compact {
+  justify-content: center;
+  gap: 0;
+  padding: var(--rz-spacing-sm) var(--rz-spacing-md);
+}
+.compact .line {
+  flex-wrap: nowrap;
+  column-gap: var(--rz-spacing-xs);
+}
+.compact .value {
+  font: var(--rz-tv-type-chart-value);
+}
+.compact .detail {
+  white-space: nowrap;
 }
 </style>
