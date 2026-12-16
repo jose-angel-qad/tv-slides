@@ -1,5 +1,35 @@
 <script setup lang="ts">
 // =============================================================================================
+// ROUND 5.9 (2026-12-16, business decision after Chief feedback): OEE PER ASSET REPLACES "On target / Completed".
+// The per asset cell is the asset's OEE (OAE when the company setting says so: `metric` on the data) in the same
+// MetricCell badge, whole percent ("82%"), judged against the run's target. Three states, same rule and look as the
+// Shift top OEE card: below target red with the octagon, at target (rounded equal) neutral without icon, above target
+// positive with the success check. No amber (the server's four level rule does not reach the TV per asset). An asset
+// with no finished cycle reads a dash (the server sends 0, which a real 0 also is), neutral, no icon, no state.
+// The target is the run's, shared by all assets, so it is written ONCE in the run card: "Avg. cycle 3m 24s - Target
+// cycle 3m 30s - Target OEE 60%" (the cycle target is relabeled "Target cycle" only when the OEE target is given, so
+// Cycles is unchanged). The old column (360 px) is gone: Last 12 cycles grows to 520 px (wider cells, same height;
+// the strip fills its cell) and the OEE column is 220 px; Asset keeps the rest. The 80 / 50 / 5 provisional rules and
+// the withinCount / finishedCount fields are removed. Open questions for the business: OEE vs OAE label bug in the TV,
+// rounding, 0 vs dash. Logged in docs/agent/questions.md.
+// =============================================================================================
+// =============================================================================================
+// ROUND 5.8 (2026-12-16, user decision with the Gemini spec): SIMPLIFIED CURRENT CYCLE. This is the FINAL design.
+// - The Current cycle column is text only (CurrentCycleText): no bars, no target line, no zones, no separate delta
+//   column. Per asset, in this priority: no cycle running (muted "No cycle running"); no product / rejected (muted,
+//   existing wording and icons); no target (neutral, the elapsed time); within T (neutral, "1m 18s left"; no second time); overrun within grace (warning icon, "11s overrun"); past grace (negative icon, "1m 03s overrun";
+//   with grace 0 any overrun is critical). T = round(TMIN / OEE target), null without TMIN; grace from the location
+//   (0 when unset). The mock keeps T and grace as given (tentative, the server does not send them yet).
+// - Time format (cycleTiming.formatCycleTime): "48s", "2m 12s", "3m 02s", "1h 05m" (also in the run card, "Avg. cycle 3m
+//   24s • Target 3m 30s", and the legend "Past grace period (30s)"). Cycles keeps its minute format.
+// - Layout: Asset takes the freed width (the rest), On target / Completed 340 and Last 12 cycles 400 keep their sizes,
+//   Current cycle is one sunken column of 400 px with the thick divider (round 5.8b: ONE time only, the elapsed time is dropped). Open: the Asset column is wide for short
+//   names; a future column (for example the product or the cycle start) could use it.
+// - The legend stays: the Last 12 cycles cells still use within, overrun and past grace colors.
+// - SECONDARY OPTION: the previous design (bars, one target line, zones, delta) stays in this component behind the prop
+//   currentCycleView="bars", published as the stories "Alternative with bars, Positive / Negative".
+// =============================================================================================
+// =============================================================================================
 // ROUND 5.7: bar labels are back to the right of the bar always, with a text halo in the sunken surface (CycleBars `halo`).
 //   The delta is [icon][time][word], time and word left aligned in two columns close together. CycleRunCard emphasizes
 //   only the Target number and shows one muted "m" unit at the end of the avg/target group.
@@ -271,25 +301,30 @@ import { computed } from 'vue'
 import CycleRunCard from '../../components/card/CycleRunCard.vue'
 import ChartLegendItem from '../../components/data-viz/ChartLegendItem.vue'
 import CycleBars, { type CycleBarsMessage } from '../../components/data-viz/CycleBars.vue'
+import CurrentCycleText from '../../components/data-viz/CurrentCycleText.vue'
 import CycleHistoryCells from '../../components/data-viz/CycleHistoryCells.vue'
 import CycleTargetGuides from '../../components/data-viz/CycleTargetGuides.vue'
 import MaterialIcon from '../../components/icon/MaterialIcon.vue'
 import StatusIcon from '../../components/status/StatusIcon.vue'
 import DataTable from '../../components/table/DataTable.vue'
 import MetricCell from '../../components/table/MetricCell.vue'
-import { formatCount } from '../../utils/format'
-import { cycleDelta, formatCycleClock, phaseOf, type CyclePhase } from '../_shared/cycleTiming'
+import { oeeStatus, oeeStatusLabel, oeeText } from '../_shared/assetOee'
+import { cycleDelta, formatCycleTime, phaseOf, type CyclePhase } from '../_shared/cycleTiming'
 import type { FastCycleAssetRow, RunFastCyclesData } from './types'
 
-const props = defineProps<{ data: RunFastCyclesData }>()
+// currentCycleView: 'text' (default, the FINAL design, user decision 2026-12-16): the Current cycle column is text only.
+// 'bars': the previous design (bars, one target line, zones, inline delta), kept as the secondary alternative.
+const props = withDefaults(defineProps<{ data: RunFastCyclesData; currentCycleView?: 'text' | 'bars' }>(), { currentCycleView: 'text' })
+const bars = computed(() => props.currentCycleView === 'bars')
 const d = computed(() => props.data)
 const target = computed(() => d.value.targetSeconds)
+const oeeName = computed(() => d.value.metric)
 const grace = computed(() => d.value.graceSeconds)
 const elapsedOf = (a: FastCycleAssetRow) => (a.current && 'elapsedSeconds' in a.current ? a.current.elapsedSeconds : undefined)
 // One time scale for the whole run: 0 to (T + G) x 1.25 (the longest bar when there is no target).
 // Narrower than the Cycles scale (x 1.25): headroom x 1.1, so the section stays compact; a longer bar clamps with the cut mark.
 const SCALE_HEADROOM = 1.1
-const GUTTER = 92 // px, room for a clamped bar's label ("12:40")
+const GUTTER = 128 // px, room for a clamped bar's label ("12m 40s")
 const scaleMax = computed(() => (target.value ? (target.value + grace.value) * SCALE_HEADROOM : Math.max(...d.value.assets.map((a) => elapsedOf(a) ?? 0), 1) * 1.25))
 
 const rows = computed(() =>
@@ -304,40 +339,34 @@ const rows = computed(() =>
 // starts at the line) and the inline delta 316 (icon 32 + time 92 + word 132, right aligned + gaps, the cell padding and the sheet
 // padding at the right edge).
 // The target value ("Target 3:30") is written once, in the run card.
-const columns = [
+const barsColumns = computed(() => [
   { key: 'asset', label: 'Asset', width: '370px' },
-  { key: 'run', label: 'On target / Completed', width: '340px' },
-  { key: 'history', label: 'Last 12 cycles', width: '400px' },
+  { key: 'oee', label: oeeName.value, width: '220px' },
+  { key: 'history', label: 'Last 12 cycles', width: '360px' },
   { key: 'chart', label: 'Current cycle', width: 'minmax(0, 1fr)', divider: true, sunken: true, flush: true },
-  { key: 'delta', label: '', width: '288px', sunken: true },
-]
+  { key: 'delta', label: '', width: '328px', sunken: true }, // wide enough for "10m 02s overrun"
+])
+// Text view: the bars and the delta are gone, so one sunken Current cycle column of 460 px (icon 32 + "Rejected cycle (scrap)" on ONE line + padding) and the freed width goes to the Asset column (a long name stays on one line). The run card and
+// the history keep their sizes.
+const textColumns = computed(() => [
+  { key: 'asset', label: 'Asset', width: 'minmax(0, 1fr)' },
+  { key: 'oee', label: oeeName.value, width: '220px' },
+  { key: 'history', label: 'Last 12 cycles', width: '520px' },
+  { key: 'chart', label: 'Current cycle', width: '460px', divider: true, sunken: true },
+])
+const columns = computed(() => (bars.value ? barsColumns.value : textColumns.value))
+// Text view: muted state of the open cycle (no cycle, no product, rejected), else undefined.
+const mutedOf = (a: FastCycleAssetRow) => {
+  const f = flat(a)
+  if (f) return { text: f.text, icon: f.icon ?? ('pause_fill' as const) }
+  return message(a) ? { text: message(a)!.text, icon: message(a)!.icon } : undefined
+}
 type Row = { asset: FastCycleAssetRow; delta: ReturnType<typeof cycleDelta> }
 const R = (r: unknown) => r as Row
 
-// "This run" color rule, PROPOSED and pending business confirmation (the 80 / 50 / 5 values are provisional, user
-// decision 2026-12-15): share = finished good cycles of the run within T / finished good cycles of the run.
-//   share >= 80%        neutral blue (info tint, no icon)
-//   50% to under 80%    warning: amber tint, triangle icon, value in warning content
-//   under 50%           negative: red tint, octagon icon, value in negative content
-//   fewer than 5 finished cycles: neutral blue, too few to judge. 0 finished: text "No finished cycles yet".
-// Rejected and No product do not count (they are not in the finished good cycles).
-const COMPLIANCE_WARNING = 0.8
-const COMPLIANCE_NEGATIVE = 0.5
-const COMPLIANCE_MIN_CYCLES = 5
-// Ratio >= 80% with at least one finished cycle is positive (the success check badge), whatever the count. Amber and
-// red need COMPLIANCE_MIN_CYCLES (5) finished cycles: with fewer, a ratio under 80% is neutral (no icon, too few to
-// judge). No finished cycle: neutral, "No cycles yet".
-const complianceStatus = (a: FastCycleAssetRow) => {
-  if (!a.finishedCount) return undefined
-  const share = a.withinCount / a.finishedCount
-  if (share >= COMPLIANCE_WARNING) return 'positive'
-  if (a.finishedCount < COMPLIANCE_MIN_CYCLES) return undefined
-  return share < COMPLIANCE_NEGATIVE ? 'negative' : 'warning'
-}
-const complianceLabel = (a: FastCycleAssetRow) => {
-  const st = complianceStatus(a)
-  return st === 'negative' ? 'Far below target' : st === 'warning' ? 'Below target' : st === 'positive' ? 'On target' : undefined
-}
+// OEE per asset (business decision after Chief feedback, 2026-12-16): replaces On target / Completed. The target is the
+// run's, shared by every asset, so it is written once, in the run card. Whole percent, three states (below target red,
+// at target neutral, above target positive), a dash when the asset has no finished cycle. Shared with Shift (assetOee.ts).
 // Asset state icon (always one): Active, Inactive, Rejected, No product.
 const STATE_ICON = {
   active: { name: 'play_arrow_fill', label: 'Active' },
@@ -364,12 +393,10 @@ const rowLabel = (r: Row) => {
   const state = `, ${STATE_ICON[a.state].label}`
   let now: string
   if (m) now = m.text
-  else if (!r.delta) now = `cycle ${formatCycleClock(elapsedOf(a)!)}, no target`
-  else now = `cycle ${formatCycleClock(elapsedOf(a)!)}, ${formatCycleClock(r.delta.amount)} ${r.delta.over ? phaseLabel(r.delta.phase).toLowerCase() : 'left'}`
+  else if (!r.delta) now = `cycle ${formatCycleTime(elapsedOf(a)!)}, no target`
+  else now = `cycle ${formatCycleTime(elapsedOf(a)!)}, ${formatCycleTime(r.delta.amount)} ${r.delta.over ? phaseLabel(r.delta.phase).toLowerCase() : 'left'}`
   const count = (p: CyclePhase) => a.history.filter((x) => x === p).length
-  const run = a.finishedCount
-    ? `This run ${formatCount(a.withinCount)} of ${formatCount(a.finishedCount)} finished cycles within target${complianceLabel(a) ? `, ${complianceLabel(a)!.toLowerCase()}` : ''}.`
-    : 'No finished cycles yet.'
+  const run = a.oee == null ? `No ${d.value.metric} yet.` : `${d.value.metric} ${oeeText(a.oee)}${oeeStatusLabel(a.oee, d.value.metricTarget) ? `, ${oeeStatusLabel(a.oee, d.value.metricTarget)!.toLowerCase()}` : ', at target'}.`
   return `${a.name}${state}: ${now}. ${run} Last ${a.history.length}: ${count('within')} within, ${count('overrun')} overrun, ${count('past-grace')} past grace.`
 }
 // Run average of finished cycles: the same thresholds as the bars (amber past T, red past T + G), icon and color only then.
@@ -385,23 +412,24 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
       :completed="d.completed"
       :planned="d.planned"
       :unit="d.unit"
-      :average="d.averageSeconds != null ? formatCycleClock(d.averageSeconds) : null"
-      :target="target ? formatCycleClock(target) : undefined"
-      unit-minutes
+      :average="d.averageSeconds != null ? formatCycleTime(d.averageSeconds) : null"
+      :target="target ? formatCycleTime(target) : undefined"
+      :metric-target="`${d.metricTarget}%`"
+      :metric-name="d.metric"
       :average-status="avgStatus"
       :average-status-label="phaseLabel(avgPhase)"
     />
 
-    <DataTable class="table" :columns="columns" :rows="rows" overlay-column="chart" :overlay-breaks="breaks" :row-min="80" :row-max="140">
-      <template #underlay>
+    <DataTable class="table" :columns="columns" :rows="rows" :overlay-column="bars ? 'chart' : undefined" :overlay-breaks="breaks" :row-min="80" :row-max="140">
+      <template v-if="bars" #underlay>
         <CycleTargetGuides part="zone" :target="target" :grace="grace" :max="scaleMax" :gutter="GUTTER" contained />
       </template>
-      <template #overlay>
+      <template v-if="bars" #overlay>
         <CycleTargetGuides part="line" :target="target" :grace="grace" :max="scaleMax" :gutter="GUTTER" :axis="false" />
       </template>
 
       <template #head-chart>
-        <span class="head-chart">Current cycle</span>
+        <span class="head-chart" :class="{ now: !bars }">Current cycle</span>
       </template>
 
       <template #cell-asset="{ row }">
@@ -410,23 +438,26 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
           <span class="name">{{ R(row).asset.name }}</span>
         </div>
       </template>
-      <template #cell-run="{ row }">
-        <div class="card" :class="{ empty: !R(row).asset.finishedCount }">
+      <template #cell-oee="{ row }">
+        <div class="card" :class="{ empty: R(row).asset.oee == null }">
           <MetricCell
-            :tint="complianceStatus(R(row).asset) === 'warning' || complianceStatus(R(row).asset) === 'negative'"
-            :soft="complianceStatus(R(row).asset) !== 'warning' && complianceStatus(R(row).asset) !== 'negative'"
+            :tint="oeeStatus(R(row).asset.oee, d.metricTarget) === 'negative'"
+            :soft="oeeStatus(R(row).asset.oee, d.metricTarget) !== 'negative'"
             reserve-icon
-            :value="R(row).asset.finishedCount ? `${formatCount(R(row).asset.withinCount)} / ${formatCount(R(row).asset.finishedCount)}` : 'No cycles yet'"
-            :status="complianceStatus(R(row).asset)"
-            :label="complianceLabel(R(row).asset)"
+            :value="oeeText(R(row).asset.oee)"
+            :status="oeeStatus(R(row).asset.oee, d.metricTarget)"
+            :label="oeeStatusLabel(R(row).asset.oee, d.metricTarget)"
           />
         </div>
       </template>
       <template #cell-history="{ row }">
-        <div class="history"><CycleHistoryCells :cycles="R(row).asset.history" :slots="12" /></div>
+        <div class="history"><CycleHistoryCells :cycles="R(row).asset.history" :slots="12" :fill="!bars" /></div>
       </template>
       <template #cell-chart="{ row }">
-        <div v-if="flat(R(row).asset)" class="idle" role="img" :aria-label="rowLabel(R(row))">
+        <div v-if="!bars" class="now">
+          <CurrentCycleText :elapsed="elapsedOf(R(row).asset)" :target="target" :grace="grace" :format="formatCycleTime" :muted="mutedOf(R(row).asset)" />
+        </div>
+        <div v-else-if="flat(R(row).asset)" class="idle" role="img" :aria-label="rowLabel(R(row))">
           <MaterialIcon v-if="flat(R(row).asset)!.icon" :name="flat(R(row).asset)!.icon!" :size="32" />
           <span>{{ flat(R(row).asset)!.text }}</span>
         </div>
@@ -438,7 +469,7 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
           :max="scaleMax"
           :gutter="GUTTER"
           halo="var(--rz-color-surface-sunken)"
-          :format="formatCycleClock"
+          :format="formatCycleTime"
           :message="message(R(row).asset)"
           :label="rowLabel(R(row))"
         />
@@ -447,7 +478,7 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
         <span v-if="R(row).delta" class="delta" :class="R(row).delta!.over ? PHASE_STATUS[R(row).delta!.phase as 'overrun' | 'past-grace'] : ''">
           <StatusIcon v-if="R(row).delta!.over" :status="PHASE_STATUS[R(row).delta!.phase as 'overrun' | 'past-grace']" :size="32" :label="phaseLabel(R(row).delta!.phase)" />
           <span v-else class="icon-slot" />
-          <span class="txt"><span class="num">{{ formatCycleClock(R(row).delta!.amount) }}</span><span class="word">{{ R(row).delta!.over ? 'overrun' : 'left' }}</span></span>
+          <span class="txt"><span class="num">{{ formatCycleTime(R(row).delta!.amount) }}</span><span class="word">{{ R(row).delta!.over ? 'overrun' : 'left' }}</span></span>
         </span>
       </template>
     </DataTable>
@@ -455,7 +486,7 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
     <ul class="legend" aria-label="Legend">
       <ChartLegendItem type="on-target" label="Within target" />
       <ChartLegendItem v-if="target && grace" type="overrun" label="Overrun" />
-      <ChartLegendItem v-if="target" type="past-grace" :label="grace ? `Past grace period (${formatCycleClock(grace)})` : 'Overrun'" />
+      <ChartLegendItem v-if="target" type="past-grace" :label="grace ? `Past grace period (${formatCycleTime(grace)})` : 'Overrun'" />
     </ul>
   </div>
 </template>
@@ -475,6 +506,10 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
 }
 .head-chart {
   margin-left: var(--rz-spacing-xs);
+}
+/* Text view: the content starts a little after the thick divider. */
+.now {
+  margin-left: var(--rz-spacing-md);
 }
 .asset {
   display: flex;
@@ -552,11 +587,12 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? undefined : PHAS
 }
 /* A wider gap between the last cell and the divider, so the two charts do not look joined. */
 .history {
-  margin-right: var(--rz-spacing-md);
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: var(--rz-spacing-md);
 }
 .card.empty :deep(.value) {
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
+  color: var(--rz-color-text-secondary); /* the dash: no finished cycle, no state */
 }
 .card :deep(.rz-metric-cell) {
   padding-top: var(--rz-spacing-sm);

@@ -4,6 +4,28 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 16, 2026: OEE per asset (Run round 5.9, Shift round 4.3)</h2>
+    <ul>
+      <li>Run and Shift (Fast Cycles): the "On target / Completed" column is replaced by the asset's OEE (OAE per company setting) as a whole percent in the Metric cell: below target red with the octagon, at target neutral, above target positive with the check, a dash when there is no finished cycle. Last 12 cycles widens to 520 px. Cycle history cells: <code>fill</code> prop (the 12 cells share the width of their column, wider cells). Cycle run card: <code>metricTarget</code> and <code>metricName</code> add "Target OEE 60%" after the cycle target, which then reads "Target cycle" (Cycles is unchanged). The Shift top OEE card reads a whole percent.</li>
+    </ul>
+    <h2>December 16, 2026: reviewer fixes (Shift and Run)</h2>
+    <ul>
+      <li>Current cycle text: "No cycle running" gets a neutral pause icon; the Current cycle header aligns with the icon. Cycle run card: no <code>average</code> prop hides the Avg. cycle group (a strip with only a name). Shift: assets with no product sit in their own trailing "No product" group; paused assets show no running cycle.</li>
+    </ul>
+    <h2>December 16, 2026: simplified Current cycle (Run round 5.8, Shift round 4.2)</h2>
+    <ul>
+      <li>New: Current cycle text (one short text: time left or overrun with warning and negative icons, no second time; the column is 400 px). Run and Shift (Fast Cycles) use it instead of the bars, target line and zones; Run keeps the bars as the secondary option (<code>currentCycleView="bars"</code>, stories "Alternative with bars").</li>
+      <li>Cycle time format of the Fast Cycles slides (<code>formatCycleTime</code>): "48s", "2m 12s", "3m 02s" (two digit seconds, so the width does not jump), "1h 05m". Cycles keeps its minute format ("38m", "1h 35m").</li>
+    </ul>
+    <h2>December 16, 2026: Shift (Fast Cycles) round 4.1</h2>
+    <ul>
+      <li>Shift (Fast Cycles) round 4.2: the shift total hero is removed (the top row is three equal Fact cards). Metric cell: <code>size="compact"</code> (denser badge for a tight table, chosen by the slide from its row count). Fact card: <code>compact</code> (small card, 32 px value, label to the right of the value); a positive fact shows the success check like the negative one shows its icon (same slot). The Current cycle column of Run and Shift is 460 px so "Rejected cycle (scrap)" fits on one line. Data table: group rows sit on the page background across every column, with a thick 4 px line above every group after the first, <code>groupMin</code> prop (56 px default, 72 px in Shift when there is room).</li>
+    </ul>
+    <h2>December 15, 2026: Shift (Fast Cycles) round 4 and one time style</h2>
+    <ul>
+      <li>Times carry their units in Cycles, Run (Fast Cycles) and Shift (Fast Cycles): "38m", "1h 35m", "3m 24s", "48s" (<code>formatCycleTime</code> in the shared cycle timing, <code>formatDuration</code> in Cycles). Cycle run card: <code>unitMinutes</code> removed (no lone "m" after the target), new <code>strip</code> form (frameless, for a Data table group row) and optional progress (<code>completed</code> and <code>planned</code>).</li>
+      <li>Data table: group rows (<code>group: true</code>, slot <code>group</code>) with the sunken section and the layers split per group; <code>underlay</code> and <code>overlay</code> receive <code>group</code>.</li>
+    </ul>
     <h2>December 15, 2026: Cycles consistency update (round 11)</h2>
     <ul>
       <li>Cycles: shared Cycle run card on top (whole minutes, one muted "m": "Avg. cycle 56 • Target 60 m"), asset state as one icon before the name, chart header "Current cycle", empty delta header (Target moves to the card), legend "Within target" and "Past grace period" (fill red). Inactive bars are solid (color = timing); an Inactive cycle within the target reads "left". No product is the flat gray line, not the amber band. The time and word of the delta are left aligned.</li>

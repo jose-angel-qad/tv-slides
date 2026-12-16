@@ -112,7 +112,7 @@ export const CycleRunCardWithin: Story = {
   render: () => ({
     components: { StoryFrame, CycleRunCard },
     template: `<StoryFrame :width="1840">
-      <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="91" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="3:24" target="3:30" unit-minutes />
+      <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="91" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="3m 24s" target="3m 30s" />
     </StoryFrame>`,
   }),
 }
@@ -122,21 +122,33 @@ export const CycleRunCardOver: Story = {
     components: { StoryFrame, CycleRunCard },
     template: `<StoryFrame :width="1840">
       <div style="display: grid; gap: 24px">
-        <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="82" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="3:12" target="2:38" unit-minutes average-status="negative" average-status-label="Overrun, past the grace period" />
-        <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="82" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="2:50" target="2:38" unit-minutes average-status="warning" average-status-label="Overrun, within the grace period" />
+        <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="82" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="3m 12s" target="2m 38s" average-status="negative" average-status-label="Overrun, past the grace period" />
+        <CycleRunCard product="Buttery pecan mix" code="BPM-340" :completed="82" :planned="120" :unit="{ singular: 'batch', plural: 'batches' }" average="2m 50s" target="2m 38s" average-status="warning" average-status-label="Overrun, within the grace period" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+export const CycleRunCardStrip: Story = {
+  name: 'Cycle run card, strip (group row, no progress)',
+  render: () => ({
+    components: { StoryFrame, CycleRunCard },
+    template: `<StoryFrame :width="1840">
+      <div style="display: grid; gap: 24px">
+        <CycleRunCard strip product="Buttery pecan mix" code="BPM-340" average="3m 24s" target="3m 30s" />
+        <CycleRunCard strip product="Almond cranberry granola clusters, family size" code="ACG-310" average="4m 48s" target="4m 30s" average-status="warning" average-status-label="Overrun, within the grace period" />
       </div>
     </StoryFrame>`,
   }),
 }
 export const CycleRunCardMinutes: Story = {
-  name: 'Cycle run card, whole minutes with the unit',
+  name: 'Cycle run card, minutes and hours with the unit',
   render: () => ({
     components: { StoryFrame, CycleRunCard },
     setup: () => ({ lots }),
     template: `<StoryFrame :width="1840">
       <div style="display: grid; gap: 24px">
-        <CycleRunCard product="Salsa Frosties" code="K-24" :completed="8" :planned="50" :unit="lots" average="56" target="60" unit-minutes />
-        <CycleRunCard product="Salsa Frosties" code="K-24" :completed="0" :planned="50" :unit="lots" :average="null" target="90" unit-minutes />
+        <CycleRunCard product="Salsa Frosties" code="K-24" :completed="8" :planned="50" :unit="lots" average="56m" target="1h" />
+        <CycleRunCard product="Salsa Frosties" code="K-24" :completed="0" :planned="50" :unit="lots" :average="null" target="1h 30m" />
       </div>
     </StoryFrame>`,
   }),

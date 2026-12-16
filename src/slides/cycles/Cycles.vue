@@ -631,9 +631,8 @@ const avgStatus = computed(() => (avgPhase.value === 'within' ? null : PHASE_STA
       :completed="p.completed"
       :planned="p.planned"
       :unit="p.unit"
-      :average="p.averageMinutes != null ? String(p.averageMinutes) : null"
-      :target="target ? String(target) : undefined"
-      unit-minutes
+      :average="p.averageMinutes != null ? formatDuration(p.averageMinutes) : null"
+      :target="target ? formatDuration(target) : undefined"
       :average-status="avgStatus ?? undefined"
       :average-status-label="phaseLabel(avgPhase)"
     />
