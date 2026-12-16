@@ -21,7 +21,7 @@ const base: RunFastCyclesData = {
   assets: [
     { id: 'k1', name: 'Kettle 1', state: 'active', current: { elapsedSeconds: 132 }, history: h('wwwwwowwwwww'), oee: 88 },
     { id: 'k2', name: 'Kettle 2', state: 'active', current: { elapsedSeconds: 221 }, history: h('wowwwowpwwow'), oee: 60 },
-    { id: 'k3', name: 'Kettle 3, stainless 200 gal', state: 'active', current: { elapsedSeconds: 48 }, history: h('wwwwwwwwwwww'), oee: 96 },
+    { id: 'k3', name: 'Kettle 3, stainless 200 gal', state: 'active', current: { elapsedSeconds: 48 }, history: h('wwwwwwwwwwww'), oee: 100 },
     { id: 'k4', name: 'Kettle 4', state: 'inactive', current: null, history: h('wwwowwwwwwow'), oee: 71 },
     { id: 'k5', name: 'Kettle 5, steam jacketed 400 gal', state: 'active', current: { elapsedSeconds: 182 }, history: h('wwwwwwowwwww'), oee: 91 },
     { id: 'k6', name: 'Kettle 6', state: 'active', current: { elapsedSeconds: 100 }, history: h(''), oee: null },

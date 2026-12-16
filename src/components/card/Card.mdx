@@ -33,12 +33,11 @@ Two to four secondary facts in one card next to a hero tile, when each fact is a
 - Row: label in Inter 28 `text/secondary`; value in Geist Medium 44 (KPI primary unit role) with its context after it in Inter 28 `text/secondary`.
 - Status only when a fact needs attention (warning, negative): icon before the value, value in `status/{status}/content`. On-target facts stay neutral.
 - `layout="list"` (off by default) for a card wider than its content: one row per fact across the full width, label at the left, values right aligned on one column with the detail as a second line under the value, rows spread evenly, faint `data/axis` hairlines between rows. Used by Run speed.
-- `compact` (off by default): a small card for a top row: label over the value in the chart value role (32 px) with its context after it, one fact per card, hugging its content. A fact with a status (warning, negative, positive) shows the icon in the same 32 px slot and the value in `status/{status}/content`; neutral has neither. Used by Shift (Fast Cycles).
-- Props: `facts` (`label`, `value`, `detail`, `status`, `statusLabel`), `layout`, `compact`.
+- `detailBelow` (off by default): the context always takes its own line under the value, so every scenario reads the same in a narrow card (Discrete location, 448 px).
+- `compact` (off by default): a small card for a top row: label over the value in the chart value role (32 px) with its context after it, one fact per card, hugging its content. A fact with a status (warning, negative, positive) shows the icon in the same 32 px slot and the value in `status/{status}/content`; neutral has neither. Used by Shift (Fast Cycles): OEE, Shift units, Problems, in that order (the order carries the hierarchy).
+- Props: `facts` (`label`, `value`, `detail`, `status`, `statusLabel`), `layout`, `detailBelow`, `compact`.
 
 ## Cycle run card
-
-Run (Fast Cycles) passes `metricTarget` (and `metricName`, "OEE" or "OAE"): the card shows "Target cycle 3m 30s" and then "Target OEE 60%", the OEE target shared by every asset of the run, written once instead of per row. The progress track narrows to 160 px to make room. Without it the card is unchanged ("Target 3m 30s").
 
 The run header of Run (Fast Cycles) and Cycles: one line with the product, its progress and the run's average cycle. Pending approval.
 

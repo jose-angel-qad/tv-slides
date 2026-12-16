@@ -51,7 +51,7 @@ const base: ShiftFastCyclesData = {
 export const shiftFastCyclesPositive: ShiftFastCyclesData = base
 
 // Same shift, rough: the pecan product at the same T = 3:30, but the kettles run long, OEE below target, five problem types.
-// 5 rows: pecan 3 (within, past grace, a clipped 12m 40s), granola 1 (rejected) and one No product row last.
+// 5 rows: pecan 3 (within, past grace, a long 9m 10s), granola 2 (a rejected cycle, one within).
 export const shiftFastCyclesNegative: ShiftFastCyclesData = {
   ...base,
   shiftUnits: 2406.4,
@@ -71,13 +71,16 @@ export const shiftFastCyclesNegative: ShiftFastCyclesData = {
     {
       ...granola,
       averageSeconds: 288, // 4:48, past T, within T + G (5:00)
-      assets: [{ id: 'k4', name: 'Kettle 4', state: 'rejected', current: { message: 'rejected' }, history: h('wowp'), oee: 52 }],
+      assets: [
+        { id: 'k4', name: 'Kettle 4', state: 'rejected', current: { message: 'rejected' }, history: h('wowp'), oee: 52 },
+        { id: 'k5', name: 'Kettle 5', state: 'active', current: { elapsedSeconds: 190 }, history: h('wwwwwowwwwwo'), oee: 80 },
+      ],
     },
   ],
-  unassigned: [{ id: 'k5', name: 'Kettle 5', state: 'no-product', current: { message: 'no-product' }, history: h('wwwwwowwwwwo'), oee: 80 }],
+  unassigned: [],
 }
 
-// Many assets: 6 kettles on two products (4 + 1, one idle at the end). Rows plus strips exceed the budget, so the
+// Many assets: 6 kettles on two products (4 + 2, one idle at the end). Rows plus strips exceed the budget, so the
 // On target / Completed badge steps down to the compact size (the density mechanism of the slide).
 export const shiftFastCyclesMany: ShiftFastCyclesData = {
   ...base,
@@ -96,8 +99,22 @@ export const shiftFastCyclesMany: ShiftFastCyclesData = {
     {
       ...granola,
       averageSeconds: 252,
-      assets: [{ id: 'k5', name: 'Kettle 5', state: 'active', current: { elapsedSeconds: 100 }, history: h(''), oee: null }],
+      assets: [
+        { id: 'k5', name: 'Kettle 5', state: 'active', current: { elapsedSeconds: 100 }, history: h(''), oee: null },
+        { id: 'k6', name: 'Kettle 6', state: 'inactive', current: null, history: h('wwwwwowwwwwo'), oee: 80 },
+      ],
     },
   ],
-  unassigned: [{ id: 'k6', name: 'Kettle 6', state: 'inactive', current: null, history: h('wwwwwowwwwwo'), oee: 80 }],
+  unassigned: [],
+}
+
+// Assets without a product: a machine with no product cannot belong to a product group, so it goes to a final neutral
+// "No product" section. Case story, not Positive or Negative. 4 rows, 3 strips (the base row height holds).
+export const shiftFastCyclesNoProduct: ShiftFastCyclesData = {
+  ...base,
+  groups: [
+    { ...base.groups[0], assets: base.groups[0].assets.slice(0, 2) },
+    { ...base.groups[1], assets: base.groups[1].assets.slice(1, 2) },
+  ],
+  unassigned: [{ id: 'k6', name: 'Kettle 6', state: 'no-product', current: { message: 'no-product' }, history: h('wwwwwowwwwwo'), oee: 80 }],
 }
