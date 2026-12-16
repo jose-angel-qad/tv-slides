@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { MaterialIconName } from '../icon/MaterialIcon.vue'
 import StatusLine from '../status/StatusLine.vue'
 import type { Status } from '../status/status'
 
@@ -15,6 +16,8 @@ const props = withDefaults(
     unit?: string
     status?: Status
     statusText?: string
+    /** Replaces the status glyph in the footer (Operations: the star level of the shift OEE). */
+    statusIcon?: MaterialIconName
     showStatus?: boolean
     /** Leaves the footer's height empty and transparent (no band) so the value sits on the same baseline as a neighbor tile that shows a status. */
     reserveFooter?: boolean
@@ -63,7 +66,7 @@ watch(() => [props.value, props.unit, props.fit], () => fitValue())
       </div>
     </div>
     <div v-if="props.showStatus && props.statusText" class="footer">
-      <StatusLine :status="props.status" :text="props.statusText" />
+      <StatusLine :status="props.status" :text="props.statusText" :icon="props.statusIcon" />
     </div>
     <div v-else-if="props.reserveFooter" class="footer spacer" aria-hidden="true" />
   </section>

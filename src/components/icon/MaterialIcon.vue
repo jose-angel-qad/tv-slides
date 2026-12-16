@@ -38,6 +38,11 @@ import doNotDisturbOnFill from '@material-symbols/svg-600/outlined/do_not_distur
 import blockFill from '@material-symbols/svg-600/outlined/block-fill.svg?raw'
 import deleteFill from '@material-symbols/svg-600/outlined/delete-fill.svg?raw'
 import pauseFill from '@material-symbols/svg-600/outlined/pause-fill.svg?raw'
+// Operations: row identity icons (outlined, not status) and the star level of the shift OEE (filled, like the status glyphs).
+import flag from '@material-symbols/svg-600/outlined/flag.svg?raw'
+import assignment from '@material-symbols/svg-600/outlined/assignment.svg?raw'
+import build from '@material-symbols/svg-600/outlined/build.svg?raw'
+import starFill from '@material-symbols/svg-600/outlined/star-fill.svg?raw'
 
 // Inlined as SVG so they render crisply on TVs without a web font. Color is currentColor.
 const ICONS = {
@@ -72,6 +77,10 @@ const ICONS = {
   block_fill: blockFill,
   delete_fill: deleteFill,
   pause_fill: pauseFill,
+  flag,
+  assignment,
+  build,
+  star_fill: starFill,
 } as const
 export type MaterialIconName = keyof typeof ICONS
 

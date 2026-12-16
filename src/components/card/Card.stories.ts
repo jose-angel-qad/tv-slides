@@ -5,6 +5,7 @@ import KpiTile from './KpiTile.vue'
 import StatTile from './StatTile.vue'
 import FactCard from './FactCard.vue'
 import CycleRunCard from './CycleRunCard.vue'
+import AttentionCountCard from './AttentionCountCard.vue'
 import SpeedGauge from '../data-viz/SpeedGauge.vue'
 
 const meta: Meta = { title: 'Components/Card' }
@@ -164,6 +165,65 @@ export const CycleRunCardMinutes: Story = {
       <div style="display: grid; gap: 24px">
         <CycleRunCard product="Salsa Frosties" code="K-24" :completed="8" :planned="50" :unit="lots" average="56m" target="1h" />
         <CycleRunCard product="Salsa Frosties" code="K-24" :completed="0" :planned="50" :unit="lots" :average="null" target="1h 30m" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Cycle run card with the generic right fact (Operations): clock, "Time left", the value. Complete: the label alone.
+export const CycleRunCardFact: Story = {
+  name: 'Cycle run card, generic fact (time left)',
+  render: () => ({
+    components: { StoryFrame, CycleRunCard },
+    setup: () => ({ unit: { singular: 'POUCH', plural: 'POUCH' } }),
+    template: `<StoryFrame :width="1840">
+      <div style="display: grid; gap: 24px">
+        <CycleRunCard product="RZ Apple Sauce Pouch 3.2 oz Cinnamon Variety 12 Pack" code="76797" :completed="4210" :planned="12000" :unit="unit" :fact="{ icon: 'schedule', label: 'Time left', value: '7h 5m' }" />
+        <CycleRunCard product="RZ Apple Sauce Pouch 3.2 oz Cinnamon Variety 12 Pack" code="76797" :completed="12000" :planned="12000" :unit="unit" :fact="{ label: 'Run complete' }" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Attention count card: the hero of a queue slide. Band on top, rows with fixed height.
+const attentionRows = [
+  { label: 'Problems waiting for a reason', count: 7, icon: 'flag' },
+  { label: 'Data sheets open', count: 2, icon: 'assignment' },
+  { label: 'Maintenance checks open', count: 0, icon: 'build' },
+]
+export const AttentionCountCardWaiting: Story = {
+  name: 'Attention count card, work waiting',
+  render: () => ({
+    components: { StoryFrame, AttentionCountCard },
+    setup: () => ({ attentionRows }),
+    template: `<StoryFrame :width="1090">
+      <AttentionCountCard title="Waiting for action" :rows="attentionRows" :band="{ status: 'warning', text: '9 items waiting' }" style="height: 656px" />
+    </StoryFrame>`,
+  }),
+}
+export const AttentionCountCardNothing: Story = {
+  name: 'Attention count card, nothing waiting and fewer rows',
+  render: () => ({
+    components: { StoryFrame, AttentionCountCard },
+    setup: () => ({ attentionRows }),
+    template: `<StoryFrame :width="1090">
+      <div style="display: grid; gap: 24px">
+        <AttentionCountCard title="Waiting for action" :rows="attentionRows.map((r) => ({ ...r, count: 0 }))" :band="{ status: 'positive', text: 'Nothing waiting' }" style="height: 656px" />
+        <AttentionCountCard title="Waiting for action" :rows="attentionRows.slice(0, 1)" :band="{ status: 'warning', text: '7 problems waiting' }" style="height: 656px" />
+      </div>
+    </StoryFrame>`,
+  }),
+}
+
+// Stat tile with the star level of the shift OEE (status icon override).
+export const StatTileStar: Story = {
+  name: 'Stat tile, star level (status icon override)',
+  render: () => ({
+    components: { StoryFrame, StatTile },
+    template: `<StoryFrame :width="932">
+      <div style="display: grid; gap: 24px">
+        <StatTile title="Shift OEE" value="96.0%" status="positive" status-text="Above stretch target" status-icon="star_fill" />
+        <StatTile title="Shift OEE" value="84.2%" status="warning" status-text="Below target" />
       </div>
     </StoryFrame>`,
   }),

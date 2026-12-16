@@ -49,4 +49,19 @@ The run header of Run (Fast Cycles) and Cycles: one line with the product, its p
 - No finished cycle: the average shows "–". No target: "Avg. cycle 3:24" alone.
 - Props: `product`, `code`, `completed`, `planned`, `unit`, `average`, `target`, `averageStatus`, `averageStatusLabel`, `strip` (`completed` and `planned` optional).
 
+- `fact` (optional): a generic right group in place of the cycle average: icon (`text/secondary`), label and value (chart value, proportional figures). Operations uses it for "Time left 7h 5m"; with `value` left out the label stands alone ("Run complete", no icon). Props: `fact` (`label`, `value`, `icon`).
+
+## Attention count card
+
+The hero of a queue slide (Operations): up to three counts of things waiting for a person, in one card. Pending approval.
+
+- Same frame as the Fact card: gradient surface, 1 px `border/subtle`, `radius/lg`, `elevation/card`. Top to bottom: title (chart title, 36 px), an optional Status band (full bleed, the slide's one primary feedback, in words) and the rows.
+- Row: count in Geist Bold 136 (KPI primary value role), the warning icon, the row's identity icon (outlined, `text/secondary`) and the label in the card title role. A count above 0 uses the warning icon and `status/warning/content`. A 0 shows "None" in `text/secondary`, no icon, no green and no check.
+- Rows have one fixed height, a third of the body. With fewer rows the card keeps its size and the empty space stays at the bottom.
+- Props: `rows` (`label`, `count`, `icon`), `title`, `band` (`status`, `text`).
+
+## Stat tile: status icon
+
+`statusIcon` (optional) replaces the status glyph in the footer with another filled icon in the same status color. Used only for the star level of the shift OEE in Operations ("Above stretch target", `star_fill`, `status/positive/content`): the star shape and the word carry the difference from green, so it is never color alone.
+
 <Stories />

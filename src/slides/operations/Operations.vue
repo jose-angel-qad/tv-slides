@@ -135,18 +135,146 @@
 // OEE "–", problems 0, data sheets and maintenance still counted); no run ("No run", schedule tile "–"); run complete;
 // target rate 0 ("No target rate", time left "–"); exactly on schedule; long product name (two lines); large counts
 // (3 digits) and large units (5 digits); summary request failed (EmptyState); Light and Dark for all.
-import type { OperationsData } from './types'
+import { computed } from 'vue'
+import AttentionCountCard, { type AttentionRow } from '../../components/card/AttentionCountCard.vue'
+import CycleRunCard from '../../components/card/CycleRunCard.vue'
+import StatTile from '../../components/card/StatTile.vue'
+import type { MaterialIconName } from '../../components/icon/MaterialIcon.vue'
+import type { Status } from '../../components/status/status'
+import { formatCount, formatDuration } from '../../utils/format'
+import type { OeeLevel, OperationsData } from './types'
 
-defineProps<{ data: OperationsData }>()
+const props = defineProps<{ data: OperationsData }>()
+const d = computed(() => props.data)
+
+// Waiting for action: the rows shown follow the module flags, the band sums the rows shown.
+const rows = computed<AttentionRow[]>(() => {
+  const r: AttentionRow[] = [{ label: 'Problems waiting for a reason', count: d.value.problemsWaiting, icon: 'flag' }]
+  if (d.value.compliance) r.push({ label: 'Data sheets open', count: d.value.dataSheetsOpen, icon: 'assignment' })
+  if (d.value.reliability) r.push({ label: 'Maintenance checks open', count: d.value.maintenanceOpen, icon: 'build' })
+  return r
+})
+const band = computed(() => {
+  const total = rows.value.reduce((sum, r) => sum + r.count, 0)
+  if (total === 0) return { status: 'positive' as const, text: 'Nothing waiting' }
+  const onlyProblems = rows.value.length === 1
+  const noun = onlyProblems ? (total === 1 ? 'problem' : 'problems') : total === 1 ? 'item' : 'items'
+  return { status: 'warning' as const, text: `${formatCount(total)} ${noun} waiting` }
+})
+
+// Run card: product, progress and time left. Complete: "Run complete" replaces the time left.
+const run = computed(() => d.value.run)
+const complete = computed(() => !!run.value && run.value.completed >= run.value.planned)
+const runFact = computed(() => {
+  if (!run.value) return undefined
+  if (complete.value) return { label: 'Run complete' }
+  return { label: 'Time left', value: run.value.timeLeftMinutes != null ? formatDuration(run.value.timeLeftMinutes) : '–', icon: 'schedule' as MaterialIconName }
+})
+
+// Run schedule tile.
+const schedule = computed(() => {
+  const r = run.value
+  if (!r) return { value: '–', unit: undefined, text: 'No run', status: undefined as Status | undefined }
+  if (complete.value) return { value: '–', unit: undefined, text: 'Run complete', status: undefined }
+  if (!d.value.hasTargetRate) return { value: '–', unit: undefined, text: 'No target rate', status: undefined }
+  const n = d.value.unitsVsSchedule ?? 0
+  if (n === 0) return { value: '0', unit: r.unit, text: 'On schedule', status: undefined }
+  if (n < 0) return { value: formatCount(-n), unit: `${r.unit} behind`, text: 'Behind schedule', status: 'negative' as Status }
+  return { value: formatCount(n), unit: `${r.unit} ahead`, text: 'Ahead of schedule', status: undefined }
+})
+
+// Shift OEE tile: four levels (two without target offsets), each with its icon and word.
+const LEVEL: Record<OeeLevel, { status: Status; text: string; icon?: MaterialIconName }> = {
+  star: { status: 'positive', text: 'Above stretch target', icon: 'star_fill' },
+  green: { status: 'positive', text: 'On target' },
+  amber: { status: 'warning', text: 'Below target' },
+  red: { status: 'negative', text: 'Below minimum' },
+}
+const oee = computed(() => {
+  const dd = d.value
+  if (dd.shift.state !== 'active' || dd.shiftOee == null || !dd.oeeLevel) {
+    const text = dd.shift.state === 'scheduled' ? `Shift starts at ${dd.shift.startsAt}` : 'No shift'
+    return { value: '–', ...{ status: undefined as Status | undefined, text, icon: undefined as MaterialIconName | undefined } }
+  }
+  const level = !dd.hasTargetOffsets && dd.oeeLevel === 'red' ? { ...LEVEL.red, text: 'Below target' } : LEVEL[dd.oeeLevel]
+  return { value: `${dd.shiftOee.toFixed(1)}%`, ...level }
+})
 </script>
 
 <template>
-  <div class="rz-operations" />
+  <div class="rz-operations">
+    <CycleRunCard
+      v-if="run"
+      class="run"
+      :product="run.product"
+      :code="run.code"
+      :completed="run.completed"
+      :planned="run.planned"
+      :unit="{ singular: run.unit, plural: run.unit }"
+      :fact="runFact"
+    />
+    <section v-else class="run no-run">No run</section>
+    <AttentionCountCard class="waiting" title="Waiting for action" :rows="rows" :band="band" />
+    <div class="tiles">
+      <StatTile
+        class="tile"
+        title="Run schedule"
+        :value="schedule.value"
+        :unit="schedule.unit"
+        :status="schedule.status"
+        :status-text="schedule.text"
+        fit
+      />
+      <StatTile
+        class="tile"
+        title="Shift OEE"
+        :value="oee.value"
+        :status="oee.status"
+        :status-text="oee.text"
+        :status-icon="oee.icon"
+        fit
+      />
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .rz-operations {
   position: absolute;
   inset: 0;
+  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-lg);
+  display: grid;
+  /* About 60 / 40: the answer is the largest block, the run context sits right. */
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--rz-spacing-md);
+}
+.run {
+  grid-column: 1 / -1;
+}
+.waiting {
+  min-height: 0;
+}
+.tiles {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--rz-spacing-md);
+}
+/* The tile frame is 380 px tall for the tile row of other slides; here two tiles share the column. */
+.rz-operations .tile {
+  height: auto;
+  min-height: 0;
+}
+.no-run {
+  display: flex;
+  align-items: center;
+  padding: var(--rz-spacing-md) var(--rz-spacing-xl);
+  border: 1px solid var(--rz-color-border-subtle); /* rz-raw: 1 px card border, the card style */
+  border-radius: var(--rz-radius-lg);
+  background: var(--rz-gradient-surface-default);
+  box-shadow: var(--rz-elevation-card);
+  font: var(--rz-tv-type-card-title);
+  color: var(--rz-color-text-secondary);
 }
 </style>

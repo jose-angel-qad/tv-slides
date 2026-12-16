@@ -34,6 +34,7 @@ export const Line: Story = {
       <StatusLine status="positive" text="On schedule" />
       <StatusLine status="warning" text="14m late" />
       <StatusLine status="negative" text="Below target 6.2" />
+      <StatusLine status="positive" icon="star_fill" text="Above stretch target" />
     </StoryFrame>`,
   }),
 }

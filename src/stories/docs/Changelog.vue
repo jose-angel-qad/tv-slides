@@ -4,6 +4,11 @@ import DocPage from './DocPage.vue'
 
 <template>
   <DocPage title="Changelog" lead="Changes to Redzone TV foundations and components.">
+    <h2>December 16, 2026: Operations round 4 (first pass)</h2>
+    <ul>
+      <li>Operations rebuilt from the round 4 plan: the shared run card on top (product, progress, time left), the "Waiting for action" card (Status band and three counts) and two Stat tiles, Run schedule and Shift OEE (four levels with icon and word). The per minute chart is removed.</li>
+      <li>Attention count card: new <code>title</code>, <code>band</code> (Status band on top), row <code>icon</code> (identity), "None" for 0 and three fixed row slots. Cycle run card: new <code>fact</code> (generic right group, for example "Time left 7h 5m" or "Run complete"). Status line: new <code>icon</code> override, and Stat tile: new <code>statusIcon</code> (star level only). Icon: <code>flag</code>, <code>assignment</code>, <code>build</code>, <code>star_fill</code> added. Defaults unchanged.</li>
+    </ul>
     <h2>December 16, 2026: one container header</h2>
     <ul>
       <li>Foundations: new size <code>font/size/md-plus</code> (<code>--rz-tv-font-size-md-plus</code>, 36 px), used only by the Chart card title role (<code>chart-title</code>, Geist SemiBold, line height 40, tracking -1%). Container titles no longer match the 44 px slide title, so the two do not compete. The scale now has 6 sizes.</li>

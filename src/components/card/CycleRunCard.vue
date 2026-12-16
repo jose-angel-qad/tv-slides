@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ProgressBar from '../data-display/ProgressBar.vue'
-import MaterialIcon from '../icon/MaterialIcon.vue'
+import MaterialIcon, { type MaterialIconName } from '../icon/MaterialIcon.vue'
 import StatusIcon from '../status/StatusIcon.vue'
 import { STATUS_CONTENT_COLOR } from '../status/status'
 import { formatCount } from '../../utils/format'
@@ -21,6 +21,9 @@ import { formatCount } from '../../utils/format'
 // product): no border, background or shadow (the table is the container), the table's own inline padding. The
 // progress is optional: it shows only when `completed` and `planned` are both given, so a strip without a planned
 // quantity is just product | average and target.
+// `fact` (optional): a generic right group, icon (text/secondary) + label + value, used instead of the cycle average
+// (Operations: clock, "Time left", "7h 5m"). With `fact` the "Avg. cycle" group is not drawn. `value` left out shows the
+// label alone ("Run complete"); `icon` left out draws no icon.
 const props = defineProps<{
   product: string
   code?: string
@@ -35,6 +38,8 @@ const props = defineProps<{
   averageStatusLabel?: string
   /** Frameless form for a group row of a Data table. */
   strip?: boolean
+  /** Generic right group in place of the average (Operations: time left). */
+  fact?: { label: string; value?: string; icon?: MaterialIconName }
 }>()
 const unitName = computed(() => (props.unit ? (props.planned === 1 ? props.unit.singular : props.unit.plural) : ''))
 const hasProgress = computed(() => props.completed != null && props.planned != null)
@@ -47,7 +52,12 @@ const hasProgress = computed(() => props.completed != null && props.planned != n
       <div class="progress"><ProgressBar size="sm" :value="props.completed!" :max="props.planned!" /></div>
       <span class="count"><strong>{{ formatCount(props.completed!) }}</strong> of {{ formatCount(props.planned!) }}{{ unitName ? ` ${unitName}` : '' }}</span>
     </div>
-    <div v-if="props.average !== undefined" class="avg" :style="props.averageStatus ? { color: STATUS_CONTENT_COLOR[props.averageStatus] } : undefined">
+    <div v-if="props.fact" class="avg">
+      <MaterialIcon v-if="props.fact.icon" class="clock" :name="props.fact.icon" :size="32" />
+      <span class="label">{{ props.fact.label }}</span>
+      <span v-if="props.fact.value" class="value fact-value">{{ props.fact.value }}</span>
+    </div>
+    <div v-else-if="props.average !== undefined" class="avg" :style="props.averageStatus ? { color: STATUS_CONTENT_COLOR[props.averageStatus] } : undefined">
       <StatusIcon v-if="props.averageStatus" :status="props.averageStatus" :size="32" :label="props.averageStatusLabel" />
       <MaterialIcon v-else class="clock" name="schedule" :size="32" />
       <span class="label">Avg. cycle</span>
@@ -142,6 +152,10 @@ const hasProgress = computed(() => props.completed != null && props.planned != n
   font: var(--rz-tv-type-chart-value);
   font-variant-numeric: var(--rz-tv-figures-table);
   color: var(--rz-color-text-primary);
+}
+.value.fact-value {
+  /* Proportional figures: a time left is not a table column. */
+  font-variant-numeric: normal;
 }
 .value.tinted {
   color: inherit;
