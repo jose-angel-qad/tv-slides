@@ -222,12 +222,12 @@ const { width, height } = useElementSize(chartEl)
 
 <template>
   <div class="rz-counts">
-    <ChartCard class="chart" :title="title" large>
+    <ChartCard class="chart" :title="title">
       <template #actions>
-        <div class="current">
+        <p class="current">
           <StatusValue :status="current.status" :text="current.text" />
           <span class="caption">{{ current.caption }}</span>
-        </div>
+        </p>
       </template>
       <div ref="chartEl" class="chart-area">
         <LineChart
@@ -261,11 +261,15 @@ const { width, height } = useElementSize(chartEl)
   min-width: 0;
   min-height: 0;
 }
+/* Container summary, one line: the value (StatusValue) first, the rest in text/secondary body. */
 .current {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--rz-spacing-3xs);
+  align-items: center;
+  gap: var(--rz-spacing-sm);
+  /* Optical correction: the title and this line share a baseline; the status icon makes the line sit 4 px high. */
+  transform: translateY(var(--rz-spacing-3xs));
+  margin: 0;
+  white-space: nowrap;
 }
 .caption {
   font: var(--rz-tv-type-body);

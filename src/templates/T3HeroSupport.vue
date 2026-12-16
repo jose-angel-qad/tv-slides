@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // T3 Hero + support: a hero card, up to three support cards, and a chart card.
 // Lives inside TvShell, which owns the header and footer.
+// The chart slot is a column: the chart card (flex 1) and, optionally, the legend row under it, outside the card.
 </script>
 
 <template>
@@ -15,7 +16,7 @@
 .rz-t3 {
   position: absolute;
   inset: 0;
-  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-xl);
+  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-lg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 380px minmax(0, 1fr);
@@ -35,6 +36,8 @@
 .chart {
   grid-column: 1 / -1;
   min-height: 0;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rz-spacing-md);
 }
 </style>

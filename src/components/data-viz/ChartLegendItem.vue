@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import MaterialIcon, { type MaterialIconName } from '../icon/MaterialIcon.vue'
+import ProblemMarker from './ProblemMarker.vue'
 // Inventory: "Chart legend item" (Data viz). Swatch + label, Inter Regular 28/34 in text/secondary.
 // Types match the Hourly bar states, plus Target (the dashed target line, in text/secondary) and Overrun
 // (status/warning/fill square: Cycles' bar past its target, inside the grace period), and Skipped (a short
 // text/secondary base mark: a history slot with no value, e.g. a rejected cycle).
-export type LegendType = 'on-target' | 'below-target' | 'in-progress' | 'target' | 'overrun' | 'skipped' | 'icon' | 'past-grace'
+// Type `category`: a plain square in `swatchColor` (a category color, e.g. a problem type). Type `marker`: the Problem marker
+// (`shape` circle or asterisk, text/secondary unless `swatchColor`), for a key about shapes (planned or not).
+export type LegendType = 'on-target' | 'below-target' | 'in-progress' | 'target' | 'overrun' | 'skipped' | 'icon' | 'past-grace' | 'category' | 'marker'
 // Type `icon` shows a Material icon (`icon`, 24 px, in `color`) instead of a swatch: asset states (Active, Inactive).
-const props = defineProps<{ type: LegendType; label: string; icon?: MaterialIconName; color?: string }>()
+const props = defineProps<{ type: LegendType; label: string; icon?: MaterialIconName; color?: string; shape?: 'circle' | 'asterisk'; swatchColor?: string }>()
 </script>
 
 <template>
   <li class="rz-legend-item">
     <MaterialIcon v-if="props.type === 'icon' && props.icon" :name="props.icon" :size="24" :style="{ color: props.color }" />
-    <span v-else class="swatch" :class="props.type" aria-hidden="true" />
+    <ProblemMarker v-else-if="props.type === 'marker'" :shape="props.shape" :color="props.swatchColor ?? 'var(--rz-color-text-secondary)'" />
+    <span v-else class="swatch" :style="props.type === 'category' ? { background: props.swatchColor } : undefined" :class="props.type" aria-hidden="true" />
     <span>{{ props.label }}</span>
   </li>
 </template>

@@ -45,7 +45,26 @@ Ranked or ordered horizontal bars: Pareto problems, Leaderboard points, top prob
 - Row: label (Inter SemiBold 28, wraps, never cut) with an optional detail line, a 32 px bar on one shared scale from zero, and the value outside the bar (Geist SemiBold 32). Rows 24 px apart; end corners from Chart geometry.
 - Bars `data/neutral`. Warning or negative rows color the bar and value with `status/{status}/content` and show the status icon (secondary feedback). In-progress rows are hatched.
 - Optional `target`: one dashed `text/secondary` line across every row; label it in the card legend.
-- Props: `rows` (`id`, `label`, `detail`, `value`, `valueText`, `status`, `inProgress`), `max`, `target`, `labelWidth`.
+- `variant="behind"` (compact list, Top problems; default variant unchanged): the bar is the label's own box, so the text always sits on the fill. It starts at the row's left edge, is as tall as the label (long labels wrap), is a neutral pill (`surface/raised`) and ends in a 4 px solid `text/secondary` rounded edge that carries the length. An optional `marker` (circle = unplanned, asterisk = planned, colored by problem type; see Problem marker) opens the row. `prefix` (the count, "9 ×", `text/secondary`) comes before the label (`text/primary`, Inter SemiBold 28); the value sits outside at the right (Geist SemiBold 32). Length is the value over the largest value shown but never shorter than the text, so the edge never cuts through the words; 0 draws no fill. This is the one exception to the same bar thickness in every list. Row accessible name from `ariaLabel`. The "+N more" line belongs to the slide.
+- Props: `rows` (`id`, `label`, `detail`, `value`, `valueText`, `status`, `inProgress`, `prefix`, `marker`, `ariaLabel`), `max`, `target`, `labelWidth`, `variant`.
+
+## Problem marker
+
+The symbol before a problem in the compact list and in its legend: a filled circle (unplanned) or an asterisk (planned), colored by the problem type, as in the platform's Problems list. Used by Discrete station's Top problems. Pending approval.
+
+- 24 px, decorative (`aria-hidden`): the row's accessible name and the legend say the type and the planned flag in words, so color and shape are never the only signal.
+- The slide picks the color from existing tokens, because no category tokens exist: Availability `status/negative/content`, Performance `status/warning/content`, Quality `data/neutral`, Unallocated `text/primary`; no type is a neutral circle (`text/secondary`).
+- Props: `shape` (`circle`, `asterisk`), `color`.
+
+## Bar cell
+
+One horizontal bar with its aligned figures, for a table cell. Used by Pareto's Output lost column. Pending approval.
+
+- Bar list owns a whole list layout and cannot sit in a Data table column; Progress bar means progress toward a goal (track and remainder). A Bar cell is a plain quantity: no goal, no remainder, no track.
+- Geometry from Chart geometry: 32 px thick, end corners `min(10, thickness x 0.15)`, neutral gray `text/secondary` (not the blue `data/neutral`, which would read as a category). The length is the true share of `max` (the largest value shown, so the first row is full), from zero. A value above 0 never draws less than a stub of two radii; 0 draws no bar.
+- The figures sit in a block at the cell's right edge, in fixed columns so they line up row to row: the number (right aligned), its unit (left aligned), a middle dot and the time (right aligned). Geist SemiBold 32 with tabular figures (`--rz-tv-figures-table`); number and unit `text/primary`, dot and time `text/secondary`. No `time`: the dot and time slots stay empty so the numbers still line up. `muted` sets everything to `text/secondary` (a summary row; with value 0 there is no bar). `numberChars`, `unitChars` and `timeChars` size the columns in characters (a tabular digit is 1 ch), from the widest value on the slide.
+- The cell is one image for assistive technology: `label` (default the value text) is its accessible name.
+- Props: `value`, `max`, `number`, `unit`, `time`, `muted`, `numberChars`, `unitChars`, `timeChars`, `label`.
 
 ## Step flow chart
 
@@ -115,7 +134,7 @@ One asset's open cycle on a time scale shared by every row of a run (Cycles). Pe
 - Bars: 32 px thick, end corners `min(10, thickness x 0.15)`, centered in a 64 px block (same y in every row).
 - `message` (Rejected, No product) replaces the bar with a band: 64 px high, radius md, `status/{status}/subtle` background and `subtle-border`, icon 32 px and label in `status/{status}/content`. Secondary feedback, never a Status band.
 - Props: Cycle bars `elapsed` (same unit as `target`, `grace`, `max`), `target`, `grace`, `max`, `format` (label text, default `formatDuration`; the Fast Cycles slides pass `formatCycleTime`, "3m 24s"), `gutter`, `halo`, `message`, `label`. Guides `part`, `target`, `grace`, `max`, `contained`, `gutter`, `axis`.
-- Chart legend item: types `overrun` (warning fill square), `past-grace` (negative fill square), `skipped` and `icon` (props `icon`, `color`). `below-target` stays the content red for hourly charts; `total` was removed.
+- Chart legend item: types `overrun` (warning fill square), `past-grace` (negative fill square), `skipped` and `icon` (props `icon`, `color`). new types `category` (a plain square in `swatchColor`, for a color key such as problem types) and `marker` (the Problem marker, props `shape`, `swatchColor`, neutral `text/secondary` by default, for a shape key such as planned or unplanned). `below-target` stays the content red for hourly charts; `total` was removed.
 
 ## Current cycle text
 

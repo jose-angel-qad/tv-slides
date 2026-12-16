@@ -63,13 +63,6 @@ const { width, height } = useElementSize(chartEl)
     <CrewSizeIndicator v-if="d.crewTarget > 0" class="crew" :crew="d.crew" :target="d.crewTarget" />
     <StatTile v-else class="crew" title="Average crew" subtitle="No crew target" :value="formatRate(d.crew)" unit="people" :show-status="false" />
     <ChartCard class="chart" :title="`${cap(d.unit.plural)} per hour`">
-      <template #actions>
-        <ul class="legend">
-          <ChartLegendItem type="on-target" label="On target" />
-          <ChartLegendItem type="below-target" label="Below target" />
-          <ChartLegendItem type="in-progress" label="In progress" />
-        </ul>
-      </template>
       <div ref="chartEl" class="chart-area">
         <HourlyBarChart
           v-if="width && height"
@@ -82,6 +75,11 @@ const { width, height } = useElementSize(chartEl)
         />
       </div>
     </ChartCard>
+    <ul class="legend" aria-label="Legend">
+      <ChartLegendItem type="on-target" label="On target" />
+      <ChartLegendItem type="below-target" label="Below target" />
+      <ChartLegendItem type="in-progress" label="In progress" />
+    </ul>
   </div>
 </template>
 
@@ -90,10 +88,11 @@ const { width, height } = useElementSize(chartEl)
 .rz-shift-throughput {
   position: absolute;
   inset: 0;
-  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-xl);
+  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-lg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 430px;
-  grid-template-rows: 380px minmax(0, 1fr);
+  /* rz-raw: fixed top row height of the slide family (380 px), the legend row is auto */
+  grid-template-rows: 380px minmax(0, 1fr) auto;
   gap: var(--rz-spacing-md);
 }
 .chart {
@@ -105,8 +104,10 @@ const { width, height } = useElementSize(chartEl)
   min-height: 0;
 }
 .legend {
+  grid-column: 1 / -1;
   display: flex;
-  gap: var(--rz-spacing-lg);
+  align-items: center;
+  gap: var(--rz-spacing-xl);
   margin: 0;
   padding: 0;
   list-style: none;

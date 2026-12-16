@@ -142,3 +142,24 @@ Review findings not applied because they change the user's wireframe (B3) and ne
 
 User decisions, 2026-12-08 (Cycles round 5): approved (1) soft tint, border and content tokens for the Rejected and No product bands (no fill exception), (2) target values only in the column headers with a line key (no labels on the lines), (3) No product as warning.
 
+## Pareto (rounds 1 to 3)
+- Question: with sub-locations, show only the top groups or all of them? And should the slide have a primary status when losses have no target?
+- Options: one list of the top 7 for the location; one page per sub-location; a status against a loss budget.
+- Assumption used: one list of the top 7 problems by time lost for the location, with "N more not shown". No status anywhere (INFO-03: no target, stays neutral). Problem type is a text label, not a color.
+- Where it shows: `src/slides/pareto/`
+- Redesign (Dec 3), planner blocked on: (1) the guide says "sorted by time lost", but every capture ranks and sizes bars by units lost, and Speed loss rows have units but no time ("-"); which measure ranks the list? (2) the guide note "use the same legends as productivity" names a legend that no repo source defines; which one is it?
+- Redesign plan (Dec 4), after the code research (`docs/agent/source-notes/pareto.md`). Decided in the plan, open for the user to overturn:
+  - Ranking: by potential units lost ("output lost"), as the product does, not by time lost as the guide says. Reason: it is the only measure that covers every problem (Speed loss has no time, quality losses have little), so it answers "what is costing this line the most". Time lost stays on each row as text.
+  - "Same legends as productivity": read as the same five types the guide and the product legend use (Performance, Quality, Availability, Unallocated, Planned). Shown as a direct text label on each row, not as colors plus a legend (INFO-14, A11Y-10). Open: if the note means the category colors of the Productivity report, the user must say so, since that breaks INFO-14.
+  - Unallocated (No reason, Speed loss) stays neutral like every other row (INFO-03, no target). The product shows it red. Open: should Unallocated rows carry a warning, since the crew can act on them by entering a reason?
+  - Asset sections (top 5 per asset): left out; the location list answers the question and they are not in Must show. Open: Cycle and Step locations have only asset sections in the product; the user must say what those locations show.
+
+## Pareto (round 4 plan, 2026-12-16)
+- Key question changed from the guide: "What cost this line the most output this shift?" (Researcher's proposal kept). Reason: the product ranks and sizes bars by potential units lost, not time lost; Speed loss has no time; the TV always reads the current shift. Guide update block given to the user for approval.
+- Shift or run: the TV always shows the current shift (server `findCurrentShift`, no option). The Shift / Run toggle in the user's capture is the platform's interactive Problems panel. Question: does the business want a run option on the TV? Options: keep shift / add a configurable run window (new research: other endpoint) / follow the slideshow's run or shift setting if one exists. Assumption used: shift.
+- Money impact: the TV decodes cost fields but never shows them; their meaning, currency and empty cases are not researched. Question: show Impact? Options: not now / ask the Researcher to confirm the cost fields, then add an Impact column. Assumption used: not shown, nothing invented.
+- Planned and OEE: the note shows planned stops are counted in the bars and totals, and that the expected output behind Speed loss already leaves planned (non-Performance) stops out. That is consistent with planned stops not counting against OEE, but the OEE formula was not read. Assumption used: the asterisk only marks "planned"; the row stays in the ranking as in the product. Open: confirm with the Researcher if the user wants planned stops out of the ranking.
+- Machine sections: question. Options: one location list for every line type (machine already in each row name) / location list plus a second page of compact machine cards / today's layout per line type. Assumption used: one location list for every line type (the location list exists on every type: the slide is skipped when it is empty). Sections cannot scroll on a TV (A11Y-15).
+- Problem type colors: reuses the platform symbology already approved in Discrete station (marker color = type, asterisk = planned, circle = unplanned, same token map). Bars stay neutral. This reverses round 3's "type as a word on each row". Unallocated uses text/primary, not orange (orange is too close to Performance amber).
+- Units lost (scrap) not shown as its own number: it is already inside output lost.
+- Form: one table like Fast Cycles (Problem, Output lost bar + value, Time lost), name outside the bar so the bar is true. New component: Bar cell.

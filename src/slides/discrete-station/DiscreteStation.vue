@@ -4,7 +4,7 @@ import ChartCard from '../../components/card/ChartCard.vue'
 import KpiTile from '../../components/card/KpiTile.vue'
 import StatTile from '../../components/card/StatTile.vue'
 import FactCard, { type Fact } from '../../components/card/FactCard.vue'
-import ProblemMarker from '../../components/data-viz/ProblemMarker.vue'
+import ChartLegendItem from '../../components/data-viz/ChartLegendItem.vue'
 import BarList, { type BarListRow } from '../../components/data-viz/BarList.vue'
 import { evenGrid } from '../../components/data-viz/chartGeometry'
 import HourlyBarChart from '../../components/data-viz/HourlyBarChart.vue'
@@ -238,7 +238,7 @@ const TYPE_COLOR: Record<ProblemCategory, string> = {
   Unallocated: 'var(--rz-color-text-primary)',
 }
 const TYPE_SHORT: Record<ProblemCategory, string> = { Availability: 'Avl', Performance: 'Perf', Quality: 'Qual', Unallocated: 'Unalloc' }
-// The card is 424 px tall: with the legend and the "+N more" line there is room for about 5 text lines in the rows. A row
+// The card is about 374 px tall (the legend row sits under the card, outside it): with the "+N more" line there is room for about 5 text lines in the rows. A row
 // takes ceil(characters / 22) lines (the label column fits about 22 characters of body-strong with the marker), and rows
 // are added, three at most, while they fit; the rest goes to the "+N more" line, so nothing is ever clipped.
 const MAX_LINES = 5
@@ -318,15 +318,17 @@ const { width, height } = useElementSize(chartEl)
     </ChartCard>
     <ChartCard class="problems" title="Top problems">
       <template v-if="rows.length">
-        <ul class="legend" aria-label="Problem types and symbols">
-          <li v-for="t in legendTypes" :key="t" :aria-label="t"><ProblemMarker :color="TYPE_COLOR[t]" />{{ TYPE_SHORT[t] }}</li>
-          <li v-if="legendPlanned" aria-label="Planned problem"><ProblemMarker shape="asterisk" />Planned</li>
-        </ul>
         <BarList variant="behind" :rows="rows" />
         <p v-if="more" class="more">{{ more }}</p>
       </template>
       <p v-else class="empty">No problems logged this shift</p>
     </ChartCard>
+    </div>
+    <div v-if="rows.length" class="legend-row">
+      <ul class="legend" aria-label="Problem types and symbols">
+        <ChartLegendItem v-for="t in legendTypes" :key="t" type="marker" shape="circle" :swatch-color="TYPE_COLOR[t]" :label="TYPE_SHORT[t]" />
+        <ChartLegendItem v-if="legendPlanned" type="marker" shape="asterisk" label="Planned" />
+      </ul>
     </div>
   </div>
 </template>
@@ -339,9 +341,10 @@ const { width, height } = useElementSize(chartEl)
 .rz-discrete-station {
   position: absolute;
   inset: 0;
-  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-xl);
+  padding: var(--rz-spacing-md) var(--rz-spacing-xl) var(--rz-spacing-lg);
   display: grid;
-  grid-template-rows: 380px minmax(0, 1fr);
+  /* rz-raw: fixed top row height of the slide family (380 px), the legend row is auto */
+  grid-template-rows: 380px minmax(0, 1fr) auto;
   gap: var(--rz-spacing-md);
 }
 .top,
@@ -360,21 +363,20 @@ const { width, height } = useElementSize(chartEl)
   flex: 1;
   min-height: 0;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rz-spacing-3xs) var(--rz-spacing-md);
-  margin: 0;
-  padding: 0 0 var(--rz-spacing-xs);
-  list-style: none;
-  font: var(--rz-tv-type-body);
-  color: var(--rz-color-text-secondary);
+.legend-row {
+  /* Same two columns as the bottom row: the key sits under the Top problems card it explains. */
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--rz-spacing-md);
 }
-.legend li {
+.legend {
+  grid-column: 2;
   display: flex;
   align-items: center;
-  gap: var(--rz-spacing-2xs);
-  white-space: nowrap;
+  gap: var(--rz-spacing-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .more {
   margin: 0;

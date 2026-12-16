@@ -126,7 +126,7 @@ import type { LineBalanceData } from './types'
 //   ~0.71 em): 32 px = 0.57 in caps, readable as text to ~14 ft, as a key value to ~6 ft; 44 px (lg) = 0.78 in,
 //   ~19 ft / ~8 ft. md is chosen because the node width it allows fits up to 6 stations; lg would cap the line
 //   at 5. Same limit as the approved hourly charts' 32 px values. User may ask for lg.
-// Q6 Header summary: body role (28 px Inter regular), text/secondary, right side of the header:
+// Q6 Header summary (container header round): one line, label in body (text/secondary), the value in card-title (text/primary), right side of the header:
 //   "Work in progress (WIP) alerts: Low ≤ 2 · High ≥ 5 units". Explains "WIP" once (INFO-24), real ≤ ≥
 //   glyphs, middle dot separator, "alerts" because the nodes say High/Low (not "thresholds"). Single bound:
 //   "Work in progress (WIP) alert: High ≥ 5 units" / "...: Low ≤ 2 units". None: hidden (brief). Order Low then
@@ -224,12 +224,9 @@ const summary = computed(() => wipAlertSummary(props.data.lowerWipWarning, props
 
 <template>
   <div class="rz-line-balance">
-    <ChartCard class="card" title="Steps completed per station" large>
+    <ChartCard class="card" title="Steps completed per station">
       <template v-if="summary" #actions>
-        <div class="summary">
-          <span class="summary-label">{{ summary.label }}</span>
-          <span class="summary-value">{{ summary.value }}</span>
-        </div>
+        <p class="summary">{{ summary.label }}: <span class="summary-value">{{ summary.value }}</span></p>
       </template>
       <StepFlowChart
         :steps="props.data.steps"
@@ -252,20 +249,15 @@ const summary = computed(() => wipAlertSummary(props.data.lowerWipWarning, props
   flex: 1;
   min-width: 0;
 }
+/* Container summary, one line: the label in text/secondary body, the value in text/primary. */
 .summary {
-  /* Counts pattern: a label line and its value below, right aligned. */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--rz-spacing-3xs);
-  white-space: nowrap;
-}
-.summary-label {
-  font: var(--rz-tv-type-chart-value);
-  color: var(--rz-color-text-primary);
-}
-.summary-value {
+  margin: 0;
   font: var(--rz-tv-type-body);
   color: var(--rz-color-text-secondary);
+  white-space: nowrap;
+}
+.summary-value {
+  font: var(--rz-tv-type-card-title);
+  color: var(--rz-color-text-primary);
 }
 </style>

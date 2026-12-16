@@ -369,3 +369,15 @@ Breadth first: every slide redesigned and passing the review gate before extra s
 - Review: no Reviewer or Gemini call for this polish round is on file; the change follows the user's feedback on the published slides (rounds 5.10 for Run and 4.4 for Shift in the slide files).
 - Checks: npm run gates on a clean worktree from origin/main with exactly the committed set; publish-mode Storybook index keeps the Run and Shift stories.
 - Open: the OEE target for Shift is still the shift target shown in the top card (provisional); many green checks on a shift with many assets on target are not softened and may need a user review.
+
+### Pareto and the container header rule (published, 2026-12-16)
+- Question and hero: what cost this line the most output this shift. The hero is the Output lost bar (neutral Bar cell) on one ranked table in a Chart card; the total sits in the card header.
+- Layout chosen and why: one table without a header row, Problem (marker by type, count, name and the tablet's short type word) and Output lost with number, unit and time in fixed columns at the right edge, so the figures line up row to row. The problems not shown fold into a muted last row without a bar. The legend sits under the card (Color and Shape groups). Bars are neutral gray: round 1 returned the slide because a blue bar read as the Quality category.
+- What was left out: a Time lost column, a money impact column, a Shift or Run toggle (the TV always shows the current shift), machine sections, units lost as its own number.
+- Stories: Default, Many problems, No problems. Alternatives are not published.
+- Components reused: Chart card, Data table (new `header` prop), Chart legend item (new types `category` and `marker`), Problem marker, Empty state, Material icon (`check_circle`). Created: Bar cell.
+- Container header rule (user decision, 36 px): new size `font/size/md-plus` (36 px) used only by the chart title role; Chart card drops `large` and `baseline` (title and actions slot always share a baseline); the actions slot holds one line of summary at most; legends sit under the card. Applied to Counts, Hourly counts, Hourly OEE, Units per man hour, Line balance, Shift throughput, Run throughput, Discrete station and Leaderboard (the points key only).
+- Review: round 1 RETURN (1 blocker: bar color equal to the Quality swatch; Gemini QUESTION AT RISK, same root cause as the blocker), round 2 PASS (blocker resolved, Gemini not run for budget). Rule IDs failed: not listed in the reports.
+- Left out of the commit: Operations, X-Bar R, Attention count card, Location table, Mini hourly bars, Data display, agent definitions, the slide design guide and redzone-tv-context.md (separate changes). Shift throughput keeps its 430 px support column; only its legend move and the bottom padding came from the header rule.
+- Checks: npm run gates in a clean worktree from origin/main.
+- Open: Leaderboard is not published and only got its key edit; bar column width varies between Pareto stories; a long line name truncates in the shell header; Light red against amber under color blindness is covered by the type word after each name.

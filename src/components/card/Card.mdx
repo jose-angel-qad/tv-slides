@@ -22,7 +22,8 @@ Two optional additions for a hero whose graphic already says what it is. Used by
 Optional additions to the Chart card. Used by the Run speed track. Pending approval.
 
 - `subtitle` (prop or slot) under the title, same left edge, body `text/secondary`.
-- `large`: the title uses slide title role (lg, 44 px bold) instead of the chart title role. Off by default; only Counts sets it, because its title names the measure.
+- Every container title uses the chart title role (Geist SemiBold 36, `font/size/md-plus`), so it does not compete with the 44 px slide title. There is no `large` prop. The title and the actions slot share one text baseline.
+- Actions slot: one line of summary at most, the value in `text/primary` and the rest in `text/secondary` (body strong or chart value). Legends never go in the header: they sit in a row under the card, outside it (Chart legend item).
 - `oneLine`: the title stays on one line, cut with an ellipsis, and the full text is its `title` attribute. Off by default so product names still wrap (INFO-23); Run speed's header is an accepted exception.
 
 ## Fact card

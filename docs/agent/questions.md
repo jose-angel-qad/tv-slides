@@ -65,17 +65,13 @@ Format per entry:
 - Assumption used: new slides put the full product name where it can wrap (progress bar label, table cell) and keep the tile subtitle short (SKU, shift, start time). Run throughput is unchanged.
 - Where it shows: Run speed, Run dashboard, Up/Down stream.
 
-## Pareto
-- Question: with sub-locations, show only the top groups or all of them? And should the slide have a primary status when losses have no target?
-- Options: one list of the top 7 for the location; one page per sub-location; a status against a loss budget.
-- Assumption used: one list of the top 7 problems by time lost for the location, with "N more not shown". No status anywhere (INFO-03: no target, stays neutral). Problem type is a text label, not a color.
-- Where it shows: `src/slides/pareto/`
-- Redesign (Dec 3), planner blocked on: (1) the guide says "sorted by time lost", but every capture ranks and sizes bars by units lost, and Speed loss rows have units but no time ("-"); which measure ranks the list? (2) the guide note "use the same legends as productivity" names a legend that no repo source defines; which one is it?
-- Redesign plan (Dec 4), after the code research (`docs/agent/source-notes/pareto.md`). Decided in the plan, open for the user to overturn:
-  - Ranking: by potential units lost ("output lost"), as the product does, not by time lost as the guide says. Reason: it is the only measure that covers every problem (Speed loss has no time, quality losses have little), so it answers "what is costing this line the most". Time lost stays on each row as text.
-  - "Same legends as productivity": read as the same five types the guide and the product legend use (Performance, Quality, Availability, Unallocated, Planned). Shown as a direct text label on each row, not as colors plus a legend (INFO-14, A11Y-10). Open: if the note means the category colors of the Productivity report, the user must say so, since that breaks INFO-14.
-  - Unallocated (No reason, Speed loss) stays neutral like every other row (INFO-03, no target). The product shows it red. Open: should Unallocated rows carry a warning, since the crew can act on them by entering a reason?
-  - Asset sections (top 5 per asset): left out; the location list answers the question and they are not in Must show. Open: Cycle and Step locations have only asset sections in the product; the user must say what those locations show.
+## Pareto (round 4.1, 2026-12-16)
+- Output lost vs time lost: an equivalence only for downtime stops with no units entered (output = time x the run's rate). Stops with scrap add the units; slowdowns subtract what the line still made; Quality is mostly units; Speed loss has no time. Decision: both numbers on one label, "380 cases · 27m" (middle dot, not "="), Time lost column removed; total in the same format.
+- Column header row removed: card title "Lost output by problem this shift", units written on every value.
+- "+N more" is the last table row, muted, no bar (a sum of several problems could outgrow real bars and break the ranking), "3 more problems" and "130 cases · 18m".
+- Legend moved to the bottom (Fast Cycles slot): "Color:" square swatches for the four types | divider | "Shape:" neutral circle Unplanned, neutral asterisk Planned. New ChartLegendItem type `marker` and swatch color.
+- Empty: EmptyState (as News and Welcome), icon check_circle, "No problems this shift", detail "Stops, slowdowns and rejects logged on {location} appear here."; total and legend hidden.
+- Still open (user): Light red (Availability) vs amber (Performance) under color blindness. Options: keep color only / write the type in each row after the name ("· Availability", body, text/secondary). Recommendation: the row word, only if the A11Y-12 check fails.
 
 ## Operations
 - Question: what are the units value (-390 EA) and the time next to the sunrise icon? Do Data sheets and Maintenance show counts?

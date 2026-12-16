@@ -69,14 +69,7 @@ const { width, height } = useElementSize(chartEl)
     </template>
 
     <template #chart>
-      <ChartCard :title="`${cap(d.unit.plural)} per hour`">
-        <template #actions>
-          <ul class="legend">
-            <ChartLegendItem type="on-target" label="On target" />
-            <ChartLegendItem type="below-target" label="Below target" />
-            <ChartLegendItem type="in-progress" label="In progress" />
-          </ul>
-        </template>
+      <ChartCard class="chart-card" :title="`${cap(d.unit.plural)} per hour`">
         <div ref="chartEl" class="chart-area">
           <HourlyBarChart
             v-if="width && height"
@@ -88,6 +81,11 @@ const { width, height } = useElementSize(chartEl)
           />
         </div>
       </ChartCard>
+      <ul class="legend" aria-label="Legend">
+        <ChartLegendItem type="on-target" label="On target" />
+        <ChartLegendItem type="below-target" label="Below target" />
+        <ChartLegendItem type="in-progress" label="In progress" />
+      </ul>
     </template>
   </T3HeroSupport>
 </template>
@@ -97,9 +95,14 @@ const { width, height } = useElementSize(chartEl)
   flex: 1;
   min-height: 0;
 }
+.chart-card {
+  flex: 1;
+  min-height: 0;
+}
 .legend {
   display: flex;
-  gap: var(--rz-spacing-lg);
+  align-items: center;
+  gap: var(--rz-spacing-xl);
   margin: 0;
   padding: 0;
   list-style: none;
